@@ -1,0 +1,123 @@
+{{define "content"}}
+<h2 class="text-2xl font-semibold tracking-tight mb-6">Cyber Incident Response Plan</h2>
+
+<!-- Stats Cards -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+    <div class="bg-surface-2 border border-surface-3 rounded-xl p-5">
+        <p class="text-zds-dim text-xs uppercase">Active Plans</p>
+        <p class="text-2xl font-bold tabular-nums text-status-success">{{.ActivePlans}}</p>
+    </div>
+    <div class="bg-surface-2 border border-surface-3 rounded-xl p-5">
+        <p class="text-zds-dim text-xs uppercase">Draft Plans</p>
+        <p class="text-2xl font-bold tabular-nums text-status-warning">{{.DraftPlans}}</p>
+    </div>
+    <div class="bg-surface-2 border border-surface-3 rounded-xl p-5">
+        <p class="text-zds-dim text-xs uppercase">Exercises This Year</p>
+        <p class="text-2xl font-bold tabular-nums text-sev-info">{{.CompletedThisYear}}</p>
+    </div>
+    <div class="bg-surface-2 border border-surface-3 rounded-xl p-5">
+        <p class="text-zds-dim text-xs uppercase">Required (CMMC)</p>
+        <p class="text-2xl font-bold tabular-nums text-zds-text">2/year</p>
+    </div>
+</div>
+
+<!-- CIRP Plans Table -->
+<div class="mb-8">
+    <div class="flex justify-between items-center mb-3">
+        <h3 class="text-lg font-semibold">Response Plans</h3>
+        <span class="text-xs text-zds-dim">NIST 800-171 3.6.1 | CMMC L2</span>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Organization</th>
+                    <th>Industry</th>
+                    <th>Version</th>
+                    <th>Status</th>
+                    <th>Approved By</th>
+                    <th>Review Date</th>
+                    <th>Created</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Plans}}
+                <tr>
+                    <td class="font-mono">{{.ID}}</td>
+                    <td class="font-medium">{{.OrgName}}</td>
+                    <td>{{if .Industry}}{{.Industry}}{{else}}<span class="text-zds-dim">-</span>{{end}}</td>
+                    <td>v{{.Version}}</td>
+                    <td>
+                        <span class="px-2 py-0.5 rounded text-xs font-medium
+                            {{if eq .Status "active"}}status-active
+                            {{else if eq .Status "draft"}}status-pending
+                            {{else if eq .Status "archived"}}status-closed
+                            {{else}}status-pending{{end}}">
+                            {{.Status}}
+                        </span>
+                    </td>
+                    <td>{{if .ApprovedBy}}{{.ApprovedBy}}{{else}}<span class="text-zds-dim">pending</span>{{end}}</td>
+                    <td>{{if .ReviewDate}}{{.ReviewDate}}{{else}}<span class="text-zds-dim">-</span>{{end}}</td>
+                    <td class="text-xs">{{.CreatedAt.Format "2006-01-02 15:04"}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="8" class="text-center text-zds-dim py-8">No CIRP plans found. Create one via the API.</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Recent Exercises -->
+<div>
+    <div class="flex justify-between items-center mb-3">
+        <h3 class="text-lg font-semibold">Recent Tabletop Exercises</h3>
+        <a href="/tabletop" class="text-sm text-zds-link hover:underline">View All</a>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Facilitator</th>
+                    <th>Status</th>
+                    <th>Score</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Exercises}}
+                <tr>
+                    <td class="font-mono">{{.ID}}</td>
+                    <td class="font-medium">{{truncate .Title 50}}</td>
+                    <td>{{if .Facilitator}}{{.Facilitator}}{{else}}<span class="text-zds-dim">-</span>{{end}}</td>
+                    <td>
+                        <span class="px-2 py-0.5 rounded text-xs font-medium
+                            {{if eq .Status "completed"}}status-completed
+                            {{else if eq .Status "in_progress"}}status-in_progress
+                            {{else if eq .Status "scheduled"}}status-pending
+                            {{else if eq .Status "cancelled"}}status-closed
+                            {{else}}status-pending{{end}}">
+                            {{.Status}}
+                        </span>
+                    </td>
+                    <td>
+                        {{if and (eq .Status "completed") (gt .OverallScore 0)}}
+                        <span class="font-mono tabular-nums
+                            {{if ge .OverallScore 80}}text-sev-low
+                            {{else if ge .OverallScore 60}}text-sev-medium
+                            {{else}}text-sev-critical{{end}}">{{.OverallScore}}/100</span>
+                        {{else}}<span class="text-zds-dim">-</span>{{end}}
+                    </td>
+                    <td class="text-xs">{{.CreatedAt.Format "2006-01-02 15:04"}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="6" class="text-center text-zds-dim py-8">No exercises yet</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+{{end}}

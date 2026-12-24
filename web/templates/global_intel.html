@@ -1,0 +1,117 @@
+{{define "content"}}
+<div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+    <div>
+        <p class="text-[11px] font-mono uppercase tracking-[0.18em] text-zds-dim">Global Threat Telemetry</p>
+        <div class="flex items-center gap-3 mt-0.5">
+            <h2 class="text-3xl font-semibold tracking-tight">Global Threat Map</h2>
+            {{if .Connected}}
+            <span class="px-2.5 py-0.5 text-[11px] status-success">Live · SignalHunter</span>
+            {{else}}
+            <span class="px-2.5 py-0.5 text-[11px] status-success">Built-in Standalone Engine</span>
+            {{end}}
+        </div>
+        <p class="text-xs text-zds-dim mt-1">Interactive 3D orbital globe, 2D tactical world map, ASCII atlas, and live local threat signal</p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-1.5">
+        {{if .Connected}}
+        <a href="/global-intel?mode=globe" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors {{if eq .Mode "globe"}}bg-zds-text text-surface-0 font-semibold{{else}}bg-white/5 text-zds-muted hover:bg-white/10 hover:text-zds-text{{end}}">3D Globe</a>
+        <a href="/global-intel?mode=2d" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors {{if eq .Mode "2d"}}bg-zds-text text-surface-0 font-semibold{{else}}bg-white/5 text-zds-muted hover:bg-white/10 hover:text-zds-text{{end}}">2D Map</a>
+        <a href="/global-intel?mode=ascii" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors {{if eq .Mode "ascii"}}bg-zds-text text-surface-0 font-semibold{{else}}bg-white/5 text-zds-muted hover:bg-white/10 hover:text-zds-text{{end}}">ASCII Atlas</a>
+        <a href="/global-intel?mode=matrix" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors {{if eq .Mode "matrix"}}bg-zds-text text-surface-0 font-semibold{{else}}bg-white/5 text-zds-muted hover:bg-white/10 hover:text-zds-text{{end}}">Matrix</a>
+        <a href="/global-intel?mode=graph" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors {{if eq .Mode "graph"}}bg-zds-text text-surface-0 font-semibold{{else}}bg-white/5 text-zds-muted hover:bg-white/10 hover:text-zds-text{{end}}">Graph</a>
+        <a href="/global-intel?mode=briefs" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors {{if eq .Mode "briefs"}}bg-zds-text text-surface-0 font-semibold{{else}}bg-white/5 text-zds-muted hover:bg-white/10 hover:text-zds-text{{end}}">Daily Brief</a>
+        <a href="/global-intel?mode=exposure" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors {{if eq .Mode "exposure"}}bg-zds-text text-surface-0 font-semibold{{else}}bg-white/5 text-zds-muted hover:bg-white/10 hover:text-zds-text{{end}}">Exposure</a>
+        <a href="{{.DirectURL}}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/5 text-zds-muted hover:bg-white/10 hover:text-zds-text">Fullscreen</a>
+        {{else}}
+        <a href="/global-intel?mode=globe" data-gi-mode="globe" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors {{if eq .Mode "globe"}}bg-zds-text text-surface-0 font-semibold{{else}}bg-white/5 text-zds-muted hover:bg-white/10 hover:text-zds-text{{end}}">3D Globe</a>
+        <a href="/global-intel?mode=2d" data-gi-mode="2d" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors {{if eq .Mode "2d"}}bg-zds-text text-surface-0 font-semibold{{else}}bg-white/5 text-zds-muted hover:bg-white/10 hover:text-zds-text{{end}}">2D Map</a>
+        <a href="/global-intel?mode=ascii" data-gi-mode="ascii" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors {{if eq .Mode "ascii"}}bg-zds-text text-surface-0 font-semibold{{else}}bg-white/5 text-zds-muted hover:bg-white/10 hover:text-zds-text{{end}}">ASCII Atlas</a>
+        <a href="/threatintel" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/5 text-zds-muted hover:bg-white/10 hover:text-zds-text">Feeds &amp; IOCs</a>
+        {{end}}
+    </div>
+</div>
+
+{{if .Connected}}
+<div class="zds-card overflow-hidden" style="background:#070a10">
+    <iframe
+        title="ZDS Global Threat Intelligence"
+        src="{{.FrameURL}}"
+        sandbox="allow-scripts allow-same-origin allow-downloads"
+        style="width:100%;height:calc(100vh - 180px);min-height:680px;border:0;display:block;background:#070a10">
+    </iframe>
+</div>
+{{else}}
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <!-- Main 3D / 2D / ASCII Viewport -->
+    <div class="lg:col-span-8 zds-card relative min-h-[560px] flex flex-col justify-between overflow-hidden">
+        <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pointer-events-none">
+            <span id="gi-viewport-hint" class="px-3 py-1 rounded-full bg-surface-0/80 border border-white/10 text-[10px] font-mono uppercase tracking-[0.14em] text-zds-muted">
+                3D ORBITAL THREAT GLOBE · DRAG TO ROTATE · CLICK NODE TO INSPECT
+            </span>
+            <div class="flex items-center gap-3 px-3 py-1 rounded-full bg-surface-0/80 border border-white/10 text-[10px] font-mono text-zds-dim">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-zds-rosso"></span>Critical</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sev-high"></span>High</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-status-success"></span>Nominal</span>
+            </div>
+        </div>
+
+        <canvas id="zds-global-canvas" class="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+        <pre id="zds-global-ascii" class="hidden relative z-10 flex-1 p-5 m-4 rounded-2xl bg-surface-0/85 border border-white/10 font-mono text-[11px] leading-[1.35] text-zds-text overflow-x-auto"></pre>
+
+        <div class="relative z-10 px-5 pb-4 flex items-center justify-between text-[11px] font-mono text-zds-dim pointer-events-none">
+            <span>{{.AssetCount}} tracked hosts · {{len .IOCs}} active IOCs · {{.FeedCount}} threat feeds</span>
+            <span>Standalone offline-ready engine</span>
+        </div>
+    </div>
+
+    <!-- Right: Apple Glass Node Telemetry + Live Threat Signal Feed -->
+    <div class="lg:col-span-4 flex flex-col gap-5">
+        <div class="zds-card">
+            <div class="zds-card-header">
+                <div class="flex items-center justify-between mb-2">
+                    <span id="gi-insp-sev" class="inline-flex items-center px-2.5 py-0.5 text-[10px] uppercase sev-badge-critical">● SELECTED NODE</span>
+                    <span id="gi-insp-coords" class="font-mono text-[10px] text-zds-dim">0.0°, 0.0°</span>
+                </div>
+                <h3 id="gi-insp-title" class="text-xl font-semibold tracking-tight">—</h3>
+                <p id="gi-insp-sub" class="font-mono text-xs text-zds-dim mt-0.5">—</p>
+            </div>
+            <div class="zds-card-body space-y-3">
+                <p id="gi-insp-detail" class="text-xs text-zds-muted leading-relaxed">Click any glowing node on the 3D globe or 2D map to inspect corridor telemetry.</p>
+                <div class="flex gap-2 pt-2">
+                    <a href="/findings" class="zds-btn zds-btn-primary flex-1 !min-h-0 !py-2 !text-xs">View Findings</a>
+                    <a href="/actions" class="zds-btn zds-btn-ghost !min-h-0 !py-2 !px-3.5 !text-xs">Sync Feeds</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="zds-card flex-1 flex flex-col overflow-hidden">
+            <div class="zds-card-header flex items-center justify-between">
+                <h3 class="text-sm font-semibold">Live Local Threat Feed</h3>
+                <span class="font-mono text-[10px] text-zds-dim">{{len .Findings}} signals</span>
+            </div>
+            <div class="divide-y divide-white/5 max-h-[300px] overflow-y-auto">
+                {{range .Findings}}
+                <a href="/findings?severity={{.Finding.Severity}}" class="flex items-start justify-between gap-3 px-5 py-3 hover:bg-white/[0.03] transition-colors">
+                    <div class="min-w-0">
+                        <p class="text-xs font-medium text-zds-text truncate">{{.Finding.Title}}</p>
+                        <p class="font-mono text-[10px] text-zds-dim mt-0.5">{{.AssetIP}}{{if .Finding.CVEID}} · {{.Finding.CVEID}}{{end}}</p>
+                    </div>
+                    <span class="shrink-0 px-2 py-0.5 text-[10px] uppercase
+                        {{if eq .Finding.Severity "critical"}}sev-badge-critical
+                        {{else if eq .Finding.Severity "high"}}sev-badge-high
+                        {{else if eq .Finding.Severity "medium"}}sev-badge-medium
+                        {{else}}sev-badge-low{{end}}">{{.Finding.Severity}}</span>
+                </a>
+                {{else}}
+                <div class="p-5 text-xs text-zds-dim">No local findings yet — run a discovery scan or sync CISA KEV from <a href="/actions" class="underline text-zds-text">Actions</a>.</div>
+                {{end}}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="application/json" id="zds-global-intel-data">{{.IntelDataJSON}}</script>
+<script src="/static/global_intel.js?v=6"></script>
+{{end}}
+{{end}}

@@ -1,0 +1,1135 @@
+{
+  "benchmark": {
+    "id": "Cisco_ASA_NDM_STIG",
+    "version": "2; Release: 5 Benchmark Date: 01 Jul 2026",
+    "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+    "source_sha256": "3953975d221848224b5145151205700ac7555b4fc63d3fa7ac788c419f380195",
+    "total_requirements": 47,
+    "implemented_requirements": 9,
+    "evaluated_requirements": 0
+  },
+  "profile": "disa",
+  "device_version": "9.16(4)",
+  "schema": "zds.network-assurance/v1",
+  "engine": "0.4.0",
+  "identity": {
+    "customer": "synthetic",
+    "asset": "asa"
+  },
+  "platform": "cisco-asa",
+  "generated_at": "2026-09-23T22:48:52.109599931Z",
+  "config_sha256": "f637545fb45a1e8eb6adf551a8838e5a4763f5a81558f637ca6d18f23d85598c",
+  "coverage": {
+    "input_lines": 6,
+    "recognized_lines": 0,
+    "unassessed_lines": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "passed": 0,
+    "failed": 0,
+    "not_assessed": 47
+  },
+  "checks": [
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-000010 / SV-239896r960735_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-000010",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to limit the number of concurrent management sessions to an organization-defined number.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239896r960735_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "fd50b5456a2c55e8c5bb19afc32475ed54cf5fe28f990253e66fa178ec3266f0"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-000090 / SV-239897r960777_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-000090",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to automatically audit account creation.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239897r960777_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "f5ec7c820c29095c8e441a97f232aca7dfc90ae67018879093119b737e9a8d1c"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-000100 / SV-239898r960780_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-000100",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to automatically audit account modification.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239898r960780_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "cbd7152e8b78df030fcc36443bed70b74fbc38a147b26a4db4b4c50b21fb372d"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-000110 / SV-239899r960783_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-000110",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to automatically audit account-disabling actions.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239899r960783_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "967b7041b8670176617c4035dec9ff238925da163a00b839bc3626e221644bdf"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-000120 / SV-239900r960786_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-000120",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to automatically audit account removal actions.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239900r960786_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "988a1440ad3455851422d6fec55bc120760f2d604a7a20d6574481dfb3df7d8b"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-000140 / SV-239901r1137875_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-000140",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to enforce approved authorizations for controlling the flow of management information within the Cisco ASA based on information flow control policies.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239901r1137875_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "dec67797de2ffbf235e28486f49228acfd9e23c87e3aa706d7f16b99a2469d78"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-000160 / SV-239902r960843_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-000160",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to display the Standard Mandatory DoD Notice and Consent Banner before granting access to the device.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239902r960843_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "9fea27ec317bd211ccf3cbe5787f46a5e4a9771d968a0eab5f0e6a0bd571a0a6"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-000210 / SV-239903r960864_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-000210",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to protect against an individual (or process acting on behalf of an individual) falsely denying having performed organization-defined actions to be covered by non-repudiation.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239903r960864_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "fc2a891c23522159997c7f31dbbdc85a8d74699fc17a8824c8e49a87ba09dc05"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-000240 / SV-239904r960885_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-000240",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to generate audit records when successful/unsuccessful attempts to access privileges occur.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239904r960885_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "1372319d45d24b7a9fa6b30c9cf3035bf29fbfc98fd8a8e3df20e83cbc754d49"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-000260 / SV-239905r960891_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-000260",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to produce audit log records containing sufficient information to establish what type of event occurred.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239905r960891_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "16e76bb7b91b020c69ba3d130dc68db54b7370c7479304014e2356a5adaae839"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-000270 / SV-239906r960894_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-000270",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to produce audit records containing information to establish when (date and time) the events occurred.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239906r960894_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "c1769e52b179cff272ab60e974c5691f38cddecec2ce6219b49c50ec61126be4"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-000280 / SV-239907r960897_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-000280",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to produce audit records containing information to establish where the events occurred.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239907r960897_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "9861f697a7be51ecfcb1278588a5d995d122e3db8878920aee0ae900fefe162b"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-000290 / SV-239908r960900_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-000290",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to produce audit log records containing information to establish the source of events.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239908r960900_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "2f2dc12d4e0542d7002d9363f33b2a1aea93af21a57f7559bc1e7f7b176c0262"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-000300 / SV-239909r960903_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-000300",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to produce audit records that contain information to establish the outcome of the event.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239909r960903_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "a7f9148ab41b3be5690f429eb1573f87be6540632778ca275f0c5ca9beeb775d"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-000320 / SV-239910r960909_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-000320",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to generate audit records containing the full-text recording of privileged commands.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239910r960909_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "8dcc71f4326848005272535b8643307e9da8537660946c35bbf089d45101a540"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-000430 / SV-239911r1043177_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-000430",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to prohibit the use of all unnecessary and/or non-secure functions, ports, protocols, and/or services.",
+      "status": "not_assessed",
+      "severity": "high",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239911r1043177_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "05c3205c4694ebec2791deb7b16662cbe32d57322f2790891696dcb19c1d13c2"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-000450 / SV-239912r1051115_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-000450",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured with only one local account to be used as the account of last resort in the event the authentication server is unavailable.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239912r1051115_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "50cb9a61d68acc9de8b5c670f229fb5bb6f20a042800a2017021b48437d8e0fb"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-000470 / SV-239913r960993_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-000470",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to implement replay-resistant authentication mechanisms for network access to privileged accounts.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239913r960993_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "7bd160af24478f17e7ce5982ec579ce0f1d5066e177212c4b158b6fdf278ed53"
+    },
+    {
+      "evaluation": "automated_configuration",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-000490 / SV-239914r1015256_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        },
+        {
+          "publisher": "Manufacturer",
+          "url": "https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/I-R/asa-command-ref-I-R/pa-pn-commands.html",
+          "mapping": "Command syntax and applicability reference; the benchmark threshold comes from DISA, not a separate manufacturer compliance verdict.",
+          "version": "Verify the actual device release"
+        }
+      ],
+      "id": "CASA-ND-000490",
+      "scope": "global",
+      "title": "The Cisco ASA must be configured to enforce a minimum 15-character password length.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "Checks the explicit local password-policy threshold in the selected DISA procedure. Existing passwords and external authentication policy are not verified.",
+      "lines": [],
+      "remediation": "Review local account applicability, then configure password-policy minimum-length 15 or a supported stronger value. Review existing credentials separately.",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "16fad77e2f3447e5b01b64fc11f0de2cb2e43a6d8c9a239d0786ed84f0ee389f"
+    },
+    {
+      "evaluation": "automated_configuration",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-000520 / SV-239915r1015257_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        },
+        {
+          "publisher": "Manufacturer",
+          "url": "https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/I-R/asa-command-ref-I-R/pa-pn-commands.html",
+          "mapping": "Command syntax and applicability reference; the benchmark threshold comes from DISA, not a separate manufacturer compliance verdict.",
+          "version": "Verify the actual device release"
+        }
+      ],
+      "id": "CASA-ND-000520",
+      "scope": "global",
+      "title": "The Cisco ASA must be configured to enforce password complexity by requiring that at least one uppercase character be used.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "Checks the explicit local password-policy threshold in the selected DISA procedure. Existing passwords and external authentication policy are not verified.",
+      "lines": [],
+      "remediation": "Review local account applicability, then configure password-policy minimum-uppercase 1 or a supported stronger value. Review existing credentials separately.",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "64e1f9bafc57eef954d41086d10c2e80b0fc6584c098c3243113610bab58489a"
+    },
+    {
+      "evaluation": "automated_configuration",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-000530 / SV-239916r1015258_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        },
+        {
+          "publisher": "Manufacturer",
+          "url": "https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/I-R/asa-command-ref-I-R/pa-pn-commands.html",
+          "mapping": "Command syntax and applicability reference; the benchmark threshold comes from DISA, not a separate manufacturer compliance verdict.",
+          "version": "Verify the actual device release"
+        }
+      ],
+      "id": "CASA-ND-000530",
+      "scope": "global",
+      "title": "The Cisco ASA must be configured to enforce password complexity by requiring that at least one lowercase character be used.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "Checks the explicit local password-policy threshold in the selected DISA procedure. Existing passwords and external authentication policy are not verified.",
+      "lines": [],
+      "remediation": "Review local account applicability, then configure password-policy minimum-lowercase 1 or a supported stronger value. Review existing credentials separately.",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "7ed2fdc0c5e409a69d3212637da5f3a47b07f759a14fd5378679bc04c2f8aff5"
+    },
+    {
+      "evaluation": "automated_configuration",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-000550 / SV-239917r1015259_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        },
+        {
+          "publisher": "Manufacturer",
+          "url": "https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/I-R/asa-command-ref-I-R/pa-pn-commands.html",
+          "mapping": "Command syntax and applicability reference; the benchmark threshold comes from DISA, not a separate manufacturer compliance verdict.",
+          "version": "Verify the actual device release"
+        }
+      ],
+      "id": "CASA-ND-000550",
+      "scope": "global",
+      "title": "The Cisco ASA must be configured to enforce password complexity by requiring that at least one numeric character be used.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "Checks the explicit local password-policy threshold in the selected DISA procedure. Existing passwords and external authentication policy are not verified.",
+      "lines": [],
+      "remediation": "Review local account applicability, then configure password-policy minimum-numeric 1 or a supported stronger value. Review existing credentials separately.",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "5be7e26730aff29cf56ecff15293de1becab919076ac08ea4203b8c9b7337f42"
+    },
+    {
+      "evaluation": "automated_configuration",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-000570 / SV-239918r1015260_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        },
+        {
+          "publisher": "Manufacturer",
+          "url": "https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/I-R/asa-command-ref-I-R/pa-pn-commands.html",
+          "mapping": "Command syntax and applicability reference; the benchmark threshold comes from DISA, not a separate manufacturer compliance verdict.",
+          "version": "Verify the actual device release"
+        }
+      ],
+      "id": "CASA-ND-000570",
+      "scope": "global",
+      "title": "The Cisco ASA must be configured to enforce password complexity by requiring that at least one special character be used.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "Checks the explicit local password-policy threshold in the selected DISA procedure. Existing passwords and external authentication policy are not verified.",
+      "lines": [],
+      "remediation": "Review local account applicability, then configure password-policy minimum-special 1 or a supported stronger value. Review existing credentials separately.",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "e4cf620535c7908c725f75314207cfa29c144c5bd82cd398f6e12dfac75864c6"
+    },
+    {
+      "evaluation": "automated_configuration",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-000580 / SV-239919r1043189_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        },
+        {
+          "publisher": "Manufacturer",
+          "url": "https://www.cisco.com/c/en/us/td/docs/security/asa/asa-cli-reference/I-R/asa-command-ref-I-R/pa-pn-commands.html",
+          "mapping": "Command syntax and applicability reference; the benchmark threshold comes from DISA, not a separate manufacturer compliance verdict.",
+          "version": "Verify the actual device release"
+        }
+      ],
+      "id": "CASA-ND-000580",
+      "scope": "global",
+      "title": "The Cisco ASA must be configured to require that when a password is changed, the characters are changed in at least eight of the positions within the password.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "Checks the explicit local password-policy threshold in the selected DISA procedure. Existing passwords and external authentication policy are not verified.",
+      "lines": [],
+      "remediation": "Review local account applicability, then configure password-policy minimum-changes 8 or a supported stronger value. Review existing credentials separately.",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "28d67f094510616c3a274e4d77668d0d6af58eff281519476cd6e56c0ac395e5"
+    },
+    {
+      "evaluation": "automated_configuration",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-000690 / SV-239920r961068_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        },
+        {
+          "publisher": "Manufacturer",
+          "url": "https://sec.cloudapps.cisco.com/security/center/resources/firewall_best_practices",
+          "mapping": "Command syntax and applicability reference; the benchmark threshold comes from DISA, not a separate manufacturer compliance verdict.",
+          "version": "Verify the actual device release"
+        }
+      ],
+      "id": "CASA-ND-000690",
+      "scope": "global",
+      "title": "The Cisco ASA must be configured to terminate all network connections associated with a device management session at the end of the session, or the session must be terminated after five minutes of inactivity except to fulfill documented and validated mission requirements.",
+      "status": "not_assessed",
+      "severity": "high",
+      "evidence": "Evaluates the three explicit timeout settings in the publisher procedure. Missing values and mission exceptions require review.",
+      "lines": [],
+      "remediation": "Review the selected Cisco ASA NDM STIG requirement and any documented mission exception.",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "3870cf6f362e597e7174862d6f9066acf400b3fa87312b94c8e8068b4b18489d"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-000910 / SV-239921r961362_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-000910",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to audit the execution of privileged functions.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239921r961362_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "b48671da32fc1db753e60bf7f891ce0e05cd77fc21dbbe1935cb9acb8a56e956"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-000920 / SV-239922r961392_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-000920",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to allocate audit record storage capacity in accordance with organization-defined audit record storage requirements.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239922r961392_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "16f18ce06239ef30bdbedae31a2e7cd40c0f71e3893c215b67cc05101601f15c"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-000930 / SV-239923r991812_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-000930",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to generate an immediate real-time alert of all audit failure events requiring real-time alerts.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239923r991812_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "fb3be01d40c2923dea0f8f8952d6e0a9e05f7c03562110758f6026b8c2083cee"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-000940 / SV-239924r1015262_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-000940",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to synchronize its clock with the primary and secondary time sources using redundant authoritative time sources.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239924r1015262_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "ddea9daa63c9482173a8b5efdeca149e4832dd8631b7b491152abe122f55a0ab"
+    },
+    {
+      "evaluation": "automated_configuration",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-000970 / SV-239925r961446_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        },
+        {
+          "publisher": "Manufacturer",
+          "url": "https://sec.cloudapps.cisco.com/security/center/resources/firewall_best_practices",
+          "mapping": "Command syntax and applicability reference; the benchmark threshold comes from DISA, not a separate manufacturer compliance verdict.",
+          "version": "Verify the actual device release"
+        }
+      ],
+      "id": "CASA-ND-000970",
+      "scope": "global",
+      "title": "The Cisco ASA must be configured to record time stamps for audit records that meet a granularity of one second for a minimum degree of precision.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "No unique supported explicit setting was found. Defaults are not inferred.",
+      "lines": [],
+      "remediation": "Review the cited sources for this device release and verify the effective setting and management recovery path.",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "a5d51054ce4d74149cb57e46d7f1ee2ba6e95bbedf65a59bb2e5784ba4a633af"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-001050 / SV-239927r961506_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-001050",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to authenticate Simple Network Management Protocol (SNMP) messages using a FIPS-validated Keyed-Hash Message Authentication Code (HMAC).",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239927r961506_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "c53ce2c8fcbf351ccae2aad5c87cc897770b23c0003c81411cb88b4520799ef8"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-001070 / SV-239928r961506_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-001070",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to encrypt Simple Network Management Protocol (SNMP) messages using a FIPS 140-2 approved algorithm.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239928r961506_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "c5b6be9b4208aac1aa0c4f96ad010b92cd00ed2bff55b4e45ff970c33268fb6f"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-001080 / SV-239929r1167249_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-001080",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to authenticate Network Time Protocol (NTP) sources using authentication with FIPS-compliant algorithms.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239929r1167249_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "4de9c39a5ee3e6e854b7a2f30daa2e2335155494df122bea0d8b7dce33c5ae76"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-001140 / SV-239930r961554_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-001140",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to use FIPS-validated Keyed-Hash Message Authentication Code (HMAC) to protect the integrity of non-local maintenance and diagnostic communications.",
+      "status": "not_assessed",
+      "severity": "high",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239930r961554_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "625c2ede22308b703ef9f3af21565acdfa6923b00d929bc16a7b9ae0b6c2d562"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-001150 / SV-239931r961557_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-001150",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to implement cryptographic mechanisms using a FIPS 140-2 approved algorithm to protect the confidentiality of remote maintenance sessions.",
+      "status": "not_assessed",
+      "severity": "high",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239931r961557_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "5865bd5ba2e9cd788a0dd7954f0992f5a4115b4479f90d4e3379091c225e0611"
+    },
+    {
+      "evaluation": "automated_configuration",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-001180 / SV-239932r961620_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        },
+        {
+          "publisher": "Manufacturer",
+          "url": "https://sec.cloudapps.cisco.com/security/center/resources/firewall_best_practices",
+          "mapping": "Command syntax and applicability reference; the benchmark threshold comes from DISA, not a separate manufacturer compliance verdict.",
+          "version": "Verify the actual device release"
+        }
+      ],
+      "id": "CASA-ND-001180",
+      "scope": "global",
+      "title": "The Cisco ASA must be configured to protect against known types of denial-of-service (DoS) attacks by enabling the Threat Detection feature.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "No unique supported explicit setting was found. Defaults are not inferred.",
+      "lines": [],
+      "remediation": "Review the cited sources for this device release and verify the effective setting and management recovery path.",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "8fb68433e23db95ba9771f9a54861f7aefbc2035ae37d0137aa332e71fba312d"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-001200 / SV-239933r961800_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-001200",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to generate audit records when successful/unsuccessful attempts to modify administrator privileges occur.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239933r961800_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "9cd5430da214729dab3c99aa98e3b83bf5e320b9ca02e559f981737baa000d62"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-001210 / SV-239934r961812_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-001210",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to generate audit records when successful/unsuccessful attempts to delete administrator privileges occur.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239934r961812_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "51b72969be1e8400cdf41ea352ad2a3d91e0139e6aa76a268c4a48bbac009d13"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-001220 / SV-239935r961824_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-001220",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to generate audit records when successful/unsuccessful logon attempts occur.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239935r961824_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "eb98de3a4a85fcee1d5144d65f904fbee2b70cc3617e5a902495891b13825f6f"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-001230 / SV-239936r961827_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-001230",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to generate audit records for privileged activities or other system-level access.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239936r961827_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "6ea44b57601f682db2ed2fb8c3046934ffea7318be27361bd19f5573cdd53ece"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-001240 / SV-239937r961830_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-001240",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to generate audit records showing starting and ending time for administrator access to the system.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239937r961830_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "d6c2ea25895bef8c8f751aa0c96a9b4e8b9d8b882623c800fe510da75c1a9114"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-001250 / SV-239938r961833_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-001250",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to generate audit records when concurrent logons from different workstations occur.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239938r961833_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "accfd8a4533fb289520a4b73ceb8309ac68a4492271d1b78b7e8bf13d4dab72b"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-001310 / SV-239940r1137887_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-001310",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to use at least two authentication servers to authenticate users prior to granting administrative access.",
+      "status": "not_assessed",
+      "severity": "high",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239940r1137887_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "94331f9bc0bbad1ded6c998b96e45c5996109e45dd33e04a0b41e6e2ba88272e"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-001350 / SV-239941r1205824_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-001350",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to conduct backups of system-level information contained in the information system when changes occur.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239941r1205824_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "e125aa58292850d687078be1b6a08f7115885b0f3b1f5bf6e9e0112a6e47b1d5"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-001370 / SV-239942r991816_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-001370",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to obtain its public key certificates from an appropriate certificate policy through an approved service provider.",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239942r991816_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "a8f79ba1148946d0471d2824a6ad4167d685a792e37abb7907db23ee1b1e1ff5"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-001410 / SV-239943r1137890_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-001410",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be configured to send log data to at least two central log servers for the purpose of forwarding alerts to organization-defined personnel and/or the firewall administrator.",
+      "status": "not_assessed",
+      "severity": "high",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239943r1137890_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "088d9e7a4547534816d8073b52cb9bf80f3af6a5f595d36b79e3097ce09cf322"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "DISA",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+          "mapping": "CASA-ND-001420 / SV-239944r961863_rule; configuration procedure only",
+          "version": "2; Release: 5 Benchmark Date: 01 Jul 2026"
+        }
+      ],
+      "id": "CASA-ND-001420",
+      "scope": "benchmark",
+      "title": "The Cisco ASA must be running an operating system release that is currently supported by Cisco Systems.",
+      "status": "not_assessed",
+      "severity": "high",
+      "evidence": "This publisher requirement has no implemented evaluator. No pass, failure or applicability decision is inferred.",
+      "lines": [],
+      "remediation": "Collect and review the evidence required by this exact DISA rule: SV-239944r961863_rule",
+      "reference": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Cisco_ASA_Y26M07_STIG.zip",
+      "fingerprint": "711d7ff41f987bbc234bd5b51563ab67e8a9902e0cd5bf746bfd156526e41325"
+    }
+  ],
+  "limitations": [
+    "Only the named configuration predicates were evaluated. No overall security, compliance, supported-lifecycle or live reachability verdict is made.",
+    "Absent defaults, contradictory settings and unsupported syntax remain not assessed. All-version support has not been established.",
+    "CISA and NIST references are guidance alignment, not vendor-specific certified benchmarks or full control satisfaction.",
+    "NAT, routing, rule ordering, inherited policy, runtime state, CVE applicability and identity-provider enforcement need additional analysis.",
+    "Source names and credentials are not copied into results. Opaque scope identifiers and source line numbers identify local evidence.",
+    "DISA profile covers the selected NDM benchmark inventory without source Profile tailoring. Only explicitly implemented predicates run; missing/default/runtime/exception evidence remains unassessed. This is not SCAP validation.",
+    "Version evidence: Public ASA 9.2(2)4 and 9.12(4)67 examples"
+  ]
+}

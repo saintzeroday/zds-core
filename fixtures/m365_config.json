@@ -1,0 +1,119 @@
+{
+  "collected": {"users": true, "security_defaults": true, "sharepoint": true, "conditional_access": true, "directory_roles": true, "mfa_enforcement": true, "sspr": true, "dkim": true, "mail_flow": true, "anti_phish": true, "safe_attachments": true, "audit_log": true, "teams": true},
+  "conditional_access_policies": [
+    {
+      "id": "policy-001",
+      "displayName": "Require MFA for all users",
+      "state": "enabled",
+      "grantControls": ["mfa"],
+      "includeUsers": ["All"],
+      "excludeUsers": [],
+      "includeApplications": ["All"],
+      "blockLegacyAuth": false,
+      "requireMfa": true,
+      "requireCompliantDevice": false
+    },
+    {
+      "id": "policy-002",
+      "displayName": "Block legacy auth",
+      "state": "enabled",
+      "grantControls": ["block"],
+      "includeUsers": ["All"],
+      "excludeUsers": [],
+      "includeApplications": ["All"],
+      "blockLegacyAuth": true,
+      "requireMfa": false,
+      "requireCompliantDevice": false
+    },
+    {
+      "id": "policy-003",
+      "displayName": "Require compliant device",
+      "state": "enabled",
+      "grantControls": ["compliantDevice"],
+      "includeUsers": ["All"],
+      "excludeUsers": [],
+      "includeApplications": ["All"],
+      "blockLegacyAuth": false,
+      "requireMfa": false,
+      "requireCompliantDevice": true
+    }
+  ],
+  "users": [
+    {
+      "id": "user-001",
+      "displayName": "Admin One",
+      "userPrincipalName": "admin1@contoso.com",
+      "userType": "Member",
+      "accountEnabled": true,
+      "mfaEnabled": true,
+      "isGlobalAdmin": true,
+      "assignedRoles": ["Global Administrator"]
+    },
+    {
+      "id": "user-002",
+      "displayName": "Admin Two",
+      "userPrincipalName": "admin2@contoso.com",
+      "userType": "Member",
+      "accountEnabled": true,
+      "mfaEnabled": true,
+      "isGlobalAdmin": true,
+      "assignedRoles": ["Global Administrator"]
+    },
+    {
+      "id": "user-003",
+      "displayName": "Regular User",
+      "userPrincipalName": "user@contoso.com",
+      "userType": "Member",
+      "accountEnabled": true,
+      "mfaEnabled": true,
+      "isGlobalAdmin": false,
+      "assignedRoles": []
+    }
+  ],
+  "mail_flow_rules": [
+    {
+      "id": "rule-001",
+      "name": "Internal routing",
+      "state": "Enabled",
+      "bypassSpamFilter": false,
+      "allowExternalForward": false
+    }
+  ],
+  "sharing_policies": [
+    {
+      "siteUrl": "",
+      "externalSharingEnabled": false,
+      "anonymousLinksAllowed": false
+    }
+  ],
+  "teams_policies": [
+    {
+      "id": "teams-001",
+      "displayName": "Default",
+      "allowExternalAccess": false,
+      "allowGuestAccess": false,
+      "guestAccessRestricted": false
+    }
+  ],
+  "security_defaults": {
+    "isEnabled": true
+  },
+  "dkim_configs": [
+    {
+      "domain": "contoso.com",
+      "enabled": true
+    }
+  ],
+  "anti_phish_policies": [
+    {
+      "id": "antiphish-001",
+      "name": "Default Anti-Phish Policy",
+      "enabled": true,
+      "phishThresholdLevel": 3,
+      "impersonationProtection": true
+    }
+  ],
+  "audit_log_enabled": true,
+  "safe_attachments_enabled": true,
+  "sspr_enabled": true
+}

@@ -1,0 +1,79 @@
+{{define "content"}}
+<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div>
+        <p class="text-[11px] font-mono uppercase tracking-[0.18em] text-zds-dim">Fleet &amp; Perimeter</p>
+        <h2 class="text-3xl font-semibold tracking-tight mt-0.5">Asset Inventory</h2>
+        <p class="text-xs text-zds-dim mt-1">Discovered hosts, exposure context, and live risk posture</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+        <input id="asset-search" type="search" placeholder="Filter by IP, hostname, or OS..."
+            class="w-56 sm:w-64 rounded-full bg-white/5 border border-white/10 px-4 py-2 text-xs text-zds-text placeholder:text-zds-dim focus:outline-none focus:border-zds-focus">
+        <a href="/actions" class="zds-btn zds-btn-primary !min-h-0 !py-2 !px-4 !text-xs">Discover Hosts</a>
+    </div>
+</div>
+
+<div class="zds-card">
+    <div class="zds-card-header flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-zds-text">Managed Assets</h3>
+        {{if .Assets}}<span class="text-xs font-mono text-zds-dim tabular-nums">{{len .Assets}} total</span>{{end}}
+    </div>
+    <div class="overflow-x-auto">
+        <table class="zds-table" id="assets-table">
+            <thead>
+                <tr>
+                    <th>IP Address</th>
+                    <th>Hostname</th>
+                    <th>OS</th>
+                    <th>Context</th>
+                    <th>Criticality</th>
+                    <th class="text-right">Findings</th>
+                    <th>Last Seen</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Assets}}
+                <tr data-search="{{.IPAddress}} {{.Hostname}} {{.OSFamily}} {{.Context}}">
+                    <td class="font-mono text-zds-link text-xs">{{.IPAddress}}</td>
+                    <td class="font-medium">{{if .Hostname}}{{.Hostname}}{{else}}<span class="text-zds-dim">—</span>{{end}}</td>
+                    <td class="text-zds-muted">{{if .OSFamily}}{{.OSFamily}}{{else}}<span class="text-zds-dim">—</span>{{end}}</td>
+                    <td>
+                        <span class="px-2.5 py-0.5 text-[11px] {{if eq .Context "external"}}sev-badge-critical{{else}}sev-badge-low{{end}}">{{.Context}}</span>
+                    </td>
+                    <td>
+                        {{if .Criticality}}
+                        <span class="px-2.5 py-0.5 text-[11px]
+                            {{if eq .Criticality "critical"}}sev-badge-critical
+                            {{else if eq .Criticality "high"}}sev-badge-high
+                            {{else if eq .Criticality "medium"}}sev-badge-medium
+                            {{else}}sev-badge-low{{end}}">
+                            {{.Criticality}}
+                        </span>
+                        {{else}}<span class="text-zds-dim">—</span>{{end}}
+                    </td>
+                    <td class="text-right font-mono tabular-nums {{if .Total}}font-semibold text-zds-text{{else}}text-zds-dim{{end}}">{{.Total}}</td>
+                    <td class="whitespace-nowrap font-mono text-xs text-zds-muted">{{if .LastSeen}}{{.LastSeen}}{{else}}—{{end}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="7" class="text-center text-zds-dim py-12">
+                    <p class="text-sm text-zds-text">No assets discovered yet</p>
+                    <p class="text-xs mt-1.5">Launch a discovery scan from <a href="/actions" class="underline text-zds-text">Actions</a> or run <code>zds-core internal discover --target 10.0.0.0/24</code>.</p>
+                </td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+(function () {
+  var inp = document.getElementById('asset-search');
+  if (!inp) return;
+  inp.addEventListener('input', function () {
+    var q = inp.value.trim().toLowerCase();
+    document.querySelectorAll('#assets-table tbody tr[data-search]').forEach(function (tr) {
+      tr.style.display = (!q || tr.getAttribute('data-search').toLowerCase().indexOf(q) !== -1) ? '' : 'none';
+    });
+  });
+})();
+</script>
+{{end}}

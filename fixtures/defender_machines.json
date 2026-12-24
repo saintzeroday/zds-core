@@ -1,0 +1,59 @@
+{
+  "value": [
+    {
+      "id": "mde-machine-001",
+      "computerDnsName": "DC01.contoso.com",
+      "lastIpAddress": "10.0.0.1",
+      "lastExternalIpAddress": "203.0.113.100",
+      "osPlatform": "WindowsServer2022",
+      "version": "21H2",
+      "osBuild": 20348,
+      "healthStatus": "Active",
+      "onboardingStatus": "Onboarded",
+      "agentVersion": "10.8760.19041.2545",
+      "lastSeen": "2026-03-09T12:00:00Z",
+      "machineTags": ["domain-controller", "tier-0"],
+      "rbacGroupName": "Servers",
+      "exposureLevel": "Medium",
+      "isAadJoined": true,
+      "aadDeviceId": "aad-dev-001"
+    },
+    {
+      "id": "mde-machine-002",
+      "computerDnsName": "LAPTOP-SALES01.contoso.com",
+      "lastIpAddress": "10.0.10.50",
+      "lastExternalIpAddress": "203.0.113.101",
+      "osPlatform": "Windows11",
+      "version": "23H2",
+      "osBuild": 22631,
+      "healthStatus": "Active",
+      "onboardingStatus": "Onboarded",
+      "agentVersion": "10.8760.19041.2545",
+      "lastSeen": "2026-03-09T11:50:00Z",
+      "machineTags": ["sales"],
+      "rbacGroupName": "Workstations",
+      "exposureLevel": "Low",
+      "isAadJoined": true,
+      "aadDeviceId": "aad-dev-002"
+    },
+    {
+      "id": "mde-machine-003",
+      "computerDnsName": "SERVER-LEGACY.contoso.com",
+      "lastIpAddress": "10.0.0.50",
+      "lastExternalIpAddress": "",
+      "osPlatform": "WindowsServer2016",
+      "version": "1607",
+      "osBuild": 14393,
+      "healthStatus": "Inactive",
+      "onboardingStatus": "Onboarded",
+      "agentVersion": "10.8760.19041.2000",
+      "lastSeen": "2026-02-28T06:00:00Z",
+      "machineTags": ["legacy"],
+      "rbacGroupName": "Servers",
+      "exposureLevel": "High",
+      "isAadJoined": false,
+      "aadDeviceId": ""
+    }
+  ],
+  "@odata.count": 3
+}

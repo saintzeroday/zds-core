@@ -1,0 +1,9 @@
+# Local validation of production network boundaries
+
+The existing staging configuration gains an explicit `hardening-local-v1` object. It fixes tenant 1/environment staging-local and numeric IPv4 loopback. TLS listener addresses must all differ from the external-like connector target. API, administration (approval/control/workflow execution/status) and health each have a separate listener and route allowlist. All three use standard-library TLS >=1.2, certificate verification by clients, bounded headers/body and read/write/idle deadlines. Optional mTLS requires a verified client certificate rooted in the configured CA, in addition to existing principal authorization. No debug route or legacy credential fallback is enabled.
+
+The only allowed ingress peer is 127.0.0.1. Forwarded and X-Forwarded-* headers are rejected; no proxy is implicitly trusted. Security headers disable caching, MIME sniffing and framing. TLS certificates and private keys are loaded from fixed private files. Trust roots are explicit; never use InsecureSkipVerify. Production certificate automation, a public/private enterprise ingress appliance and host firewall enforcement remain deployment qualifications.
+
+External identity and connector HTTPS endpoints are explicitly configured. Runtime configuration requires loopback; connector dialer pins the exact numeric address, disables environment proxies and redirects, and bounds requests. Identity JWKS has its own trust and cache bounds. Tests run inside an OS network namespace containing only loopback, with capabilities dropped. This validates local separation, not a production firewall.
+
+The hardened runtime does not start the legacy unauthenticated fixture target. The test harness owns a separate TLS bearer-protected fixture service. There is no publicly reachable listener, public DNS, customer endpoint or deployed service in this wave.

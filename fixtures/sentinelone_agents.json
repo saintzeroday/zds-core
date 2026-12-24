@@ -1,0 +1,64 @@
+{
+  "data": [
+    {
+      "id": "s1-agent-001",
+      "computerName": "DESKTOP-ACCT01",
+      "lastIpToMgmt": "10.0.1.100",
+      "externalIp": "203.0.113.50",
+      "osName": "Windows 10 Pro",
+      "osType": "windows",
+      "osRevision": "19045",
+      "agentVersion": "23.3.2.14",
+      "isActive": true,
+      "networkStatus": "connected",
+      "machineType": "desktop",
+      "lastActiveDate": "2026-03-09T12:00:00Z",
+      "tags": {
+        "sentinelone": [
+          {"name": "production"},
+          {"name": "accounting"}
+        ]
+      },
+      "groupName": "Default Group",
+      "siteName": "HQ"
+    },
+    {
+      "id": "s1-agent-002",
+      "computerName": "SERVER-WEB-01",
+      "lastIpToMgmt": "10.0.2.50",
+      "externalIp": "203.0.113.51",
+      "osName": "Ubuntu 22.04.3 LTS",
+      "osType": "linux",
+      "osRevision": "22.04.3",
+      "agentVersion": "23.3.2.14",
+      "isActive": true,
+      "networkStatus": "connected",
+      "machineType": "server",
+      "lastActiveDate": "2026-03-09T12:05:00Z",
+      "tags": null,
+      "groupName": "Servers",
+      "siteName": "HQ"
+    },
+    {
+      "id": "s1-agent-003",
+      "computerName": "LAPTOP-OFFLINE",
+      "lastIpToMgmt": "10.0.5.200",
+      "externalIp": "",
+      "osName": "macOS Ventura",
+      "osType": "macos",
+      "osRevision": "13.6.1",
+      "agentVersion": "23.3.1.10",
+      "isActive": false,
+      "networkStatus": "disconnected",
+      "machineType": "laptop",
+      "lastActiveDate": "2026-03-01T08:00:00Z",
+      "tags": null,
+      "groupName": "Remote",
+      "siteName": "HQ"
+    }
+  ],
+  "pagination": {
+    "totalItems": 3,
+    "nextCursor": ""
+  }
+}

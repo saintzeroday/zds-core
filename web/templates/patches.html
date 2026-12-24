@@ -1,0 +1,103 @@
+{{define "content"}}
+<div class="flex items-center justify-between mb-6">
+    <div>
+        <h2 class="text-2xl font-semibold tracking-tight">Patch Management</h2>
+        <p class="text-sm text-zds-dim mt-1">Track and deploy patches across managed assets</p>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
+    <div class="sev-card-info border rounded-xl p-4 stagger-item">
+        <p class="text-[0.65rem] font-medium uppercase tracking-wider text-zds-muted mb-1">Total</p>
+        <p class="text-2xl font-bold tabular-nums text-sev-info">{{.Stats.TotalPatches}}</p>
+    </div>
+    <div class="sev-card-medium border rounded-xl p-4 stagger-item">
+        <p class="text-[0.65rem] font-medium uppercase tracking-wider text-zds-muted mb-1">Pending</p>
+        <p class="text-2xl font-bold tabular-nums text-sev-medium">{{.Stats.PendingApproval}}</p>
+    </div>
+    <div class="bg-surface-2 border border-surface-3 rounded-xl p-4 stagger-item">
+        <p class="text-[0.65rem] font-medium uppercase tracking-wider text-zds-muted mb-1">Approved</p>
+        <p class="text-2xl font-bold tabular-nums text-zds-text">{{.Stats.Approved}}</p>
+    </div>
+    <div class="bg-surface-2 border border-surface-3 rounded-xl p-4 stagger-item">
+        <p class="text-[0.65rem] font-medium uppercase tracking-wider text-zds-muted mb-1">Installed</p>
+        <p class="text-2xl font-bold tabular-nums text-status-success">{{.Stats.Installed}}</p>
+    </div>
+    <div class="sev-card-critical border rounded-xl p-4 stagger-item">
+        <p class="text-[0.65rem] font-medium uppercase tracking-wider text-zds-muted mb-1">Failed</p>
+        <p class="text-2xl font-bold tabular-nums text-status-danger">{{.Stats.Failed}}</p>
+    </div>
+    <div class="sev-card-high border rounded-xl p-4 stagger-item">
+        <p class="text-[0.65rem] font-medium uppercase tracking-wider text-zds-muted mb-1">Critical Pending</p>
+        <p class="text-2xl font-bold tabular-nums text-sev-high">{{.Stats.CriticalPending}}</p>
+    </div>
+</div>
+
+<!-- Patches Table -->
+<div class="zds-card">
+    <div class="zds-card-header flex items-center justify-between">
+        <h3 class="text-sm font-semibold"><i data-lucide="package" class="w-4 h-4 inline mr-1.5 opacity-70"></i>Patches</h3>
+        {{if .Patches}}<span class="text-xs text-zds-dim tabular-nums">{{len .Patches}} entries</span>{{end}}
+    </div>
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr>
+                    <th>Package Name</th>
+                    <th>KB</th>
+                    <th>OS</th>
+                    <th>Category</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                    <th>CVEs</th>
+                    <th class="text-center">Reboot</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Patches}}
+                <tr>
+                    <td class="font-medium text-zds-text max-w-sm truncate">{{.PackageName}}</td>
+                    <td class="font-mono text-xs text-zds-link whitespace-nowrap">{{if .KBArticle}}{{.KBArticle}}{{else}}<span class="text-zds-dim">—</span>{{end}}</td>
+                    <td class="text-xs">{{.OS}}</td>
+                    <td class="text-xs">{{.Category}}</td>
+                    <td>
+                        <span class="px-2 py-0.5 rounded text-xs font-medium
+                            {{if eq .Severity "critical"}}sev-badge-critical
+                            {{else if eq .Severity "high"}}sev-badge-high
+                            {{else if eq .Severity "medium"}}sev-badge-medium
+                            {{else if eq .Severity "low"}}sev-badge-low
+                            {{else}}sev-badge-info{{end}}">
+                            {{.Severity}}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="px-2 py-0.5 rounded text-xs font-medium
+                            {{if eq .Status "available"}}status-open
+                            {{else if eq .Status "approved"}}status-success
+                            {{else if eq .Status "deployed"}}status-in_progress
+                            {{else if eq .Status "installed"}}status-completed
+                            {{else if eq .Status "failed"}}status-failed
+                            {{else if eq .Status "excluded"}}status-closed
+                            {{else}}status-pending{{end}}">
+                            {{.Status}}
+                        </span>
+                    </td>
+                    <td class="text-xs font-mono text-zds-muted max-w-[12rem] truncate">{{if .CVEs}}{{.CVEs}}{{else}}<span class="text-zds-dim">—</span>{{end}}</td>
+                    <td class="text-center">
+                        {{if .RebootRequired}}<i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-sev-medium inline"></i>{{else}}<span class="text-zds-dim">—</span>{{end}}
+                    </td>
+                </tr>
+                {{else}}
+                <tr><td colspan="8" class="text-center text-zds-dim py-12">
+                    <i data-lucide="package" class="w-10 h-10 mx-auto mb-3 opacity-20"></i>
+                    <p class="text-sm">No patches found</p>
+                    <p class="text-xs mt-1">Run a patch scan to discover available updates:<br><code class="text-zds-link text-[0.65rem]">zds-core patch scan --target &lt;host&gt; --user 'DOMAIN\admin' --password '...'</code></p>
+                </td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+<script>lucide.createIcons();</script>
+{{end}}

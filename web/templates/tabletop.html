@@ -1,0 +1,122 @@
+{{define "content"}}
+<h2 class="text-2xl font-semibold tracking-tight mb-6">Tabletop Exercises</h2>
+
+<!-- Scenarios -->
+<div class="mb-8">
+    <div class="flex justify-between items-center mb-3">
+        <h3 class="text-lg font-semibold">Scenarios</h3>
+        <span class="text-xs text-zds-dim">NIST 800-171 3.6.3 | Test IR capability</span>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Difficulty</th>
+                    <th>Duration</th>
+                    <th>Type</th>
+                    <th>Created</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Scenarios}}
+                <tr>
+                    <td class="font-mono">{{.ID}}</td>
+                    <td class="font-medium">{{truncate .Title 60}}</td>
+                    <td>
+                        <span class="px-2 py-0.5 rounded text-xs font-medium
+                            {{if eq .Category "ransomware"}}sev-badge-critical
+                            {{else if eq .Category "data_breach"}}sev-badge-high
+                            {{else if eq .Category "insider_threat"}}sev-badge-medium
+                            {{else if eq .Category "phishing"}}sev-badge-medium
+                            {{else if eq .Category "bec"}}sev-badge-medium
+                            {{else if eq .Category "supply_chain"}}sev-badge-info
+                            {{else if eq .Category "ddos"}}sev-badge-info
+                            {{else}}sev-badge-info{{end}}">
+                            {{.Category}}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="px-2 py-0.5 rounded text-xs font-medium
+                            {{if eq .Difficulty "beginner"}}sev-badge-low
+                            {{else if eq .Difficulty "intermediate"}}sev-badge-medium
+                            {{else if eq .Difficulty "advanced"}}sev-badge-critical
+                            {{else}}sev-badge-info{{end}}">
+                            {{.Difficulty}}
+                        </span>
+                    </td>
+                    <td>{{.DurationMinutes}} min</td>
+                    <td>
+                        {{if .IsTemplate}}
+                        <span class="px-2 py-0.5 rounded text-xs font-medium sev-badge-info">template</span>
+                        {{else}}
+                        <span class="px-2 py-0.5 rounded text-xs font-medium status-pending">custom</span>
+                        {{end}}
+                    </td>
+                    <td class="text-xs">{{.CreatedAt.Format "2006-01-02 15:04"}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="7" class="text-center text-zds-dim py-8">No scenarios found. Seed templates via the API.</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Exercises -->
+<div>
+    <div class="flex justify-between items-center mb-3">
+        <h3 class="text-lg font-semibold">Exercise History</h3>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Facilitator</th>
+                    <th>Status</th>
+                    <th>Inject</th>
+                    <th>Score</th>
+                    <th>Scheduled</th>
+                    <th>Completed</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Exercises}}
+                <tr>
+                    <td class="font-mono">{{.ID}}</td>
+                    <td class="font-medium">{{truncate .Title 50}}</td>
+                    <td>{{if .Facilitator}}{{.Facilitator}}{{else}}<span class="text-zds-dim">-</span>{{end}}</td>
+                    <td>
+                        <span class="px-2 py-0.5 rounded text-xs font-medium
+                            {{if eq .Status "completed"}}status-completed
+                            {{else if eq .Status "in_progress"}}status-in_progress
+                            {{else if eq .Status "scheduled"}}status-pending
+                            {{else if eq .Status "cancelled"}}status-closed
+                            {{else}}status-pending{{end}}">
+                            {{.Status}}
+                        </span>
+                    </td>
+                    <td class="font-mono tabular-nums">{{.CurrentInject}}</td>
+                    <td>
+                        {{if and (eq .Status "completed") (gt .OverallScore 0)}}
+                        <span class="font-mono tabular-nums
+                            {{if ge .OverallScore 80}}text-sev-low
+                            {{else if ge .OverallScore 60}}text-sev-medium
+                            {{else}}text-sev-critical{{end}}">{{.OverallScore}}/100</span>
+                        {{else}}<span class="text-zds-dim">-</span>{{end}}
+                    </td>
+                    <td class="text-xs">{{if .ScheduledAt}}{{.ScheduledAt.Format "2006-01-02 15:04"}}{{else}}<span class="text-zds-dim">-</span>{{end}}</td>
+                    <td class="text-xs">{{if .CompletedAt}}{{.CompletedAt.Format "2006-01-02 15:04"}}{{else}}<span class="text-zds-dim">-</span>{{end}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="8" class="text-center text-zds-dim py-8">No exercises yet. Schedule one via the API.</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+{{end}}

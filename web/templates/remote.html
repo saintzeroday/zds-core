@@ -1,0 +1,154 @@
+{{define "content"}}
+<div class="space-y-6">
+    <h2 class="text-2xl font-semibold tracking-tight">Remote Access</h2>
+
+    {{if .Sessions}}
+    <div class="zds-card">
+        <div class="zds-card-header">
+            <h3 class="text-lg font-semibold">Active Sessions</h3>
+        </div>
+        <div class="zds-card-body p-0 overflow-x-auto">
+            <table class="zds-table">
+                <thead>
+                    <tr>
+                        <th>Session ID</th>
+                        <th>Agent</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Started</th>
+                        <th class="text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Sessions}}
+                    <tr>
+                        <td class="font-mono text-xs">{{.ID}}</td>
+                        <td>{{.AgentID}}</td>
+                        <td>
+                            {{if eq .Type "terminal"}}
+                            <span class="px-2 py-0.5 rounded text-xs font-medium sev-badge-info">Terminal</span>
+                            {{else if eq .Type "desktop"}}
+                            <span class="px-2 py-0.5 rounded text-xs font-medium sev-badge-medium">Desktop</span>
+                            {{else}}
+                            <span class="px-2 py-0.5 rounded text-xs font-medium status-pending">{{.Type}}</span>
+                            {{end}}
+                        </td>
+                        <td>
+                            {{if eq .Status "active"}}
+                            <span class="text-status-success">Active</span>
+                            {{else if eq .Status "pending"}}
+                            <span class="text-status-warning">Pending</span>
+                            {{else}}
+                            <span class="text-zds-muted">{{.Status}}</span>
+                            {{end}}
+                        </td>
+                        <td class="text-zds-muted">{{.StartedAt.Format "15:04:05"}}</td>
+                        <td class="text-right">
+                            {{if eq .Type "terminal"}}
+                            <a href="/remote/terminal?session={{.ID}}" class="zds-btn zds-btn-primary !min-h-0 !py-1 !px-3 !text-xs mr-1">Reconnect</a>
+                            {{else if eq .Type "desktop"}}
+                            <a href="/remote/desktop?session={{.ID}}" class="zds-btn zds-btn-primary !min-h-0 !py-1 !px-3 !text-xs mr-1">Reconnect</a>
+                            {{end}}
+                            <button onclick="closeSession('{{.ID}}')" class="zds-btn zds-btn-rosso !min-h-0 !py-1 !px-3 !text-xs">Close</button>
+                        </td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {{end}}
+
+    <div class="zds-card">
+        <div class="zds-card-header">
+            <h3 class="text-lg font-semibold">Available Agents</h3>
+        </div>
+        <div class="zds-card-body p-0 overflow-x-auto">
+            {{if .Agents}}
+            <table class="zds-table">
+                <thead>
+                    <tr>
+                        <th>Hostname</th>
+                        <th>IP Address</th>
+                        <th>OS</th>
+                        <th>Status</th>
+                        <th>Last Seen</th>
+                        <th class="text-right">Connect</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Agents}}
+                    <tr>
+                        <td class="font-medium">{{.Hostname}}</td>
+                        <td class="font-mono text-sm">{{.IPAddress}}</td>
+                        <td class="text-zds-muted">{{.OS}}</td>
+                        <td>
+                            {{if eq .Status "online"}}
+                            <span class="inline-block w-2 h-2 rounded-full bg-status-success mr-1"></span>
+                            <span class="text-status-success">Online</span>
+                            {{else}}
+                            <span class="inline-block w-2 h-2 rounded-full bg-surface-4 mr-1"></span>
+                            <span class="text-zds-muted">Offline</span>
+                            {{end}}
+                        </td>
+                        <td class="text-zds-muted">{{.LastSeen}}</td>
+                        <td class="text-right">
+                            {{if eq .Status "online"}}
+                            <button onclick="startSession('{{.ID}}', 'terminal')" class="zds-btn zds-btn-primary !min-h-0 !py-1 !px-3 !text-xs mr-1">Terminal</button>
+                            <button onclick="startSession('{{.ID}}', 'desktop')" class="zds-btn zds-btn-ghost !min-h-0 !py-1 !px-3 !text-xs">Desktop</button>
+                            {{else}}
+                            <span class="text-zds-dim text-xs">Unavailable</span>
+                            {{end}}
+                        </td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+            {{else}}
+            <p class="text-zds-muted text-sm p-4">No agents registered. Deploy the ZDS agent to get started.</p>
+            {{end}}
+        </div>
+    </div>
+</div>
+
+<script>
+function startSession(agentID, sessionType) {
+    var width = (sessionType === "terminal") ? 120 : screen.width;
+    var height = (sessionType === "terminal") ? 40 : screen.height;
+    var quality = (sessionType === "desktop") ? 60 : 0;
+
+    fetch("/api/v1/remote/sessions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            agent_id: agentID,
+            session_type: sessionType,
+            width: width,
+            height: height,
+            quality: quality
+        })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        if (!data.accepted) {
+            if (window.zdsToast) window.zdsToast("Session rejected: " + (data.error || "unknown error"), "error");
+            return;
+        }
+        if (sessionType === "terminal") {
+            window.location.href = "/remote/terminal?session=" + data.session_id;
+        } else {
+            window.location.href = "/remote/desktop?session=" + data.session_id;
+        }
+    })
+    .catch(function(err) {
+        if (window.zdsToast) window.zdsToast("Failed to create session: " + err.message, "error");
+    });
+}
+
+function closeSession(sessionID) {
+    fetch("/api/v1/remote/sessions/" + sessionID + "/close", { method: "POST" })
+    .then(function() { location.reload(); })
+    .catch(function(err) { if (window.zdsToast) window.zdsToast("Failed to close session: " + err.message, "error"); });
+}
+</script>
+{{end}}

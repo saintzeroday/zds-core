@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<?xml-stylesheet href="file:///usr/share/nmap/nmap.xsl" type="text/xsl"?>
+<nmaprun scanner="nmap" args="nmap -sn -oX scan.xml 10.0.0.0/24" start="1709568000" startstr="Mon Mar  4 12:00:00 2026" version="7.95" xmloutputversion="1.05">
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="10.0.0.1" addrtype="ipv4"/>
+<address addr="AA:BB:CC:DD:EE:01" addrtype="mac" vendor="Cisco"/>
+<hostnames><hostname name="gateway.local" type="PTR"/></hostnames>
+</host>
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="10.0.0.10" addrtype="ipv4"/>
+<address addr="AA:BB:CC:DD:EE:02" addrtype="mac" vendor="Dell"/>
+<hostnames><hostname name="workstation-01.corp.local" type="PTR"/></hostnames>
+</host>
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="10.0.0.11" addrtype="ipv4"/>
+<address addr="AA:BB:CC:DD:EE:03" addrtype="mac" vendor="Dell"/>
+<hostnames><hostname name="workstation-02.corp.local" type="PTR"/></hostnames>
+</host>
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="10.0.0.20" addrtype="ipv4"/>
+<address addr="AA:BB:CC:DD:EE:04" addrtype="mac" vendor="HP"/>
+<hostnames><hostname name="printer-01" type="PTR"/></hostnames>
+</host>
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="10.0.0.50" addrtype="ipv4"/>
+<address addr="AA:BB:CC:DD:EE:05" addrtype="mac" vendor="VMware"/>
+<hostnames></hostnames>
+</host>
+<runstats><finished time="1709568005" timestr="Mon Mar  4 12:00:05 2026" summary="Nmap done at Mon Mar  4 12:00:05 2026; 256 IP addresses (5 hosts up) scanned in 5.00 seconds" elapsed="5.00" exit="success"/><hosts up="5" down="251" total="256"/></runstats>
+</nmaprun>

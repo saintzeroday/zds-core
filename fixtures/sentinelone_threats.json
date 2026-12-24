@@ -1,0 +1,49 @@
+{
+  "data": [
+    {
+      "id": "threat-001",
+      "agentDetectionInfo": {"agentId": "s1-agent-001", "name": "DESKTOP-ACCT01"},
+      "threatInfo": {
+        "classification": "Malware",
+        "classificationSource": "Engine",
+        "confidenceLevel": "malicious",
+        "detectionType": "static",
+        "mitreTechniques": [
+          {
+            "technique": {"name": "User Execution", "id": "T1204"}
+          }
+        ],
+        "threatName": "Trojan.GenericKD.46584321",
+        "createdAt": "2026-03-09T09:30:00Z",
+        "analystVerdict": "true_positive",
+        "incidentStatus": "resolved"
+      }
+    },
+    {
+      "id": "threat-002",
+      "agentDetectionInfo": {"agentId": "s1-agent-002", "name": "SERVER-WEB-01"},
+      "threatInfo": {
+        "classification": "Suspicious",
+        "classificationSource": "Behavioral",
+        "confidenceLevel": "suspicious",
+        "detectionType": "dynamic",
+        "mitreTechniques": [
+          {
+            "technique": {"name": "Command and Scripting Interpreter", "id": "T1059"}
+          },
+          {
+            "technique": {"name": "Scheduled Task/Job", "id": "T1053"}
+          }
+        ],
+        "threatName": "Suspicious cron job modification",
+        "createdAt": "2026-03-09T10:45:00Z",
+        "analystVerdict": "undefined",
+        "incidentStatus": "unresolved"
+      }
+    }
+  ],
+  "pagination": {
+    "totalItems": 2,
+    "nextCursor": ""
+  }
+}

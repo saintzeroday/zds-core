@@ -1,0 +1,14 @@
+{
+  "os": {
+    "Caption": "Microsoft Windows Server 2022 Standard",
+    "Version": "10.0.20348",
+    "BuildNumber": "20348",
+    "OSArchitecture": "64-bit"
+  },
+  "computer": {
+    "Name": "DC-01",
+    "Domain": "corp.local",
+    "DomainRole": 5,
+    "DNSHostName": "dc-01.corp.local"
+  }
+}

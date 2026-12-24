@@ -1,0 +1,15 @@
+services:
+  zds-core:
+    build: .
+    image: zds-core:local
+    container_name: zds-core
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8443:8443"
+    environment:
+      ZDS_DATA_DIR: /data
+    volumes:
+      - zds-data:/data
+
+volumes:
+  zds-data:

@@ -1,0 +1,52 @@
+{
+  "id": "fixture/Kimi-tiny",
+  "sha": "3333333333333333333333333333333333333333",
+  "private": false,
+  "disabled": false,
+  "gated": "manual",
+  "lastModified": "2026-09-01T00:00:00Z",
+  "library_name": "synthetic-runtime",
+  "cardData": {
+    "license": "other",
+    "license_link": "https://example.invalid/synthetic-license",
+    "restrictions_note": "Synthetic metadata only; not a real release or rights determination.",
+    "license_name": "Synthetic restricted example"
+  },
+  "config": {
+    "architectures": [
+      "SyntheticForCausalLM"
+    ],
+    "torch_dtype": "BF16"
+  },
+  "safetensors": {
+    "total": 1000
+  },
+  "siblings": [
+    {
+      "rfilename": "config.json",
+      "size": 100,
+      "blobId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "rfilename": "tokenizer.json",
+      "size": 200,
+      "blobId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
+      "rfilename": "model-00001-of-00002.safetensors",
+      "size": 400,
+      "lfs": {
+        "size": 400,
+        "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      }
+    },
+    {
+      "rfilename": "model-00002-of-00002.safetensors",
+      "size": 500,
+      "lfs": {
+        "size": 500,
+        "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
+    }
+  ]
+}

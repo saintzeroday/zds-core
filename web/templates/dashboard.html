@@ -1,0 +1,382 @@
+{{define "content"}}
+<!-- Luxury Spatial Command Bridge Hero: Ferrari Tachometer + 3D Starlink Constellation + Apple Glass Inspector -->
+<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div>
+        <p class="text-[11px] font-mono uppercase tracking-[0.18em] text-zds-dim">Command Bridge</p>
+        <h2 class="text-3xl font-semibold tracking-tight text-zds-text mt-0.5">Dashboard</h2>
+        <p class="text-xs text-zds-dim mt-1">Real-time defense posture{{if .LastScanTime}} &middot; Last scan {{.LastScanTime}}{{end}}</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+        <button type="button" onclick="if(window.zdsPulseRadar)window.zdsPulseRadar();window.zdsToast && window.zdsToast('Radar sweep pinged', 'success');" class="zds-btn zds-btn-ghost text-xs">
+            <i data-lucide="radio" class="w-3.5 h-3.5"></i>Ping Radar
+        </button>
+        <a href="/reports/download-pdf" class="zds-btn zds-btn-ghost text-xs">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>PDF Report
+        </a>
+    </div>
+</div>
+
+<!-- Hero Spatial Cockpit -->
+<section class="grid grid-cols-1 xl:grid-cols-12 gap-5 mb-6">
+
+    <!-- Left: Ferrari Precision Threat Index Tachometer -->
+    <div class="xl:col-span-3 flex flex-col gap-4">
+        <div class="zds-card zds-card-body flex flex-col items-center text-center stagger-item">
+            <div class="w-full flex items-center justify-between mb-1">
+                <span class="text-[10px] font-semibold uppercase tracking-[0.14em] text-zds-dim">Threat Index</span>
+                <span class="font-mono text-[10px] font-semibold uppercase tracking-wider
+                    {{if ge .RiskScore 75}}text-sev-critical
+                    {{else if ge .RiskScore 50}}text-sev-high
+                    {{else if ge .RiskScore 25}}text-sev-medium
+                    {{else}}text-status-success{{end}}">
+                    {{if eq .TotalAssets 0}}Standby
+                    {{else if ge .RiskScore 75}}Critical
+                    {{else if ge .RiskScore 50}}Elevated
+                    {{else if ge .RiskScore 25}}Moderate
+                    {{else}}Nominal{{end}}
+                </span>
+            </div>
+
+            <div class="relative w-[220px] h-[146px] my-1">
+                <svg viewBox="0 0 220 146" width="220" height="146" class="mx-auto">
+                    <defs>
+                        <linearGradient id="zdsTachGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#f5f5f7" stop-opacity="0.35"/>
+                            <stop offset="68%" stop-color="#f5f5f7" stop-opacity="0.92"/>
+                            <stop offset="100%" stop-color="{{if ge .RiskScore 50}}#e6192e{{else}}#22c55e{{end}}"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M 28 128 A 88 88 0 1 1 192 128" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="7" stroke-linecap="round"/>
+                    <g id="zds-tach-ticks"></g>
+                    <path d="M 28 128 A 88 88 0 1 1 192 128" fill="none" stroke="url(#zdsTachGrad)" stroke-width="7" stroke-linecap="round"
+                        stroke-dasharray="{{multiply .RiskScore 3.45}} 360"/>
+                </svg>
+                <div class="absolute inset-x-0 bottom-3 text-center">
+                    <span class="kpi-hero tabular-nums text-zds-text">{{.RiskScore}}</span>
+                    <p class="text-[11px] text-zds-dim mt-1">{{.Counts.Critical}} critical &middot; {{.KEVCount}} KEV</p>
+                </div>
+            </div>
+
+            <div class="w-full grid grid-cols-2 gap-px bg-white/10 rounded-2xl overflow-hidden border border-white/10 mt-3">
+                <a href="/findings?severity=critical" class="bg-surface-1/85 p-3 hover:bg-surface-2 transition-colors text-left">
+                    <p class="text-xl font-semibold tabular-nums text-sev-critical">{{.Counts.Critical}}</p>
+                    <p class="text-[10px] text-zds-dim uppercase tracking-wider mt-0.5">Critical</p>
+                </a>
+                <a href="/findings" class="bg-surface-1/85 p-3 hover:bg-surface-2 transition-colors text-left">
+                    <p class="text-xl font-semibold tabular-nums text-sev-info">{{.KEVCount}}</p>
+                    <p class="text-[10px] text-zds-dim uppercase tracking-wider mt-0.5">KEV Exposed</p>
+                </a>
+            </div>
+        </div>
+
+        <!-- Compact Fleet & SLA Counters -->
+        <div class="grid grid-cols-3 gap-2.5 stagger-item">
+            <a href="/assets" class="zds-card p-3.5 text-center zds-card-interactive">
+                <p class="text-lg font-semibold tabular-nums">{{.TotalAssets}}</p>
+                <p class="text-[10px] text-zds-dim uppercase tracking-wider mt-0.5">Assets</p>
+            </a>
+            <a href="/findings" class="zds-card p-3.5 text-center zds-card-interactive">
+                <p class="text-lg font-semibold tabular-nums">{{.Counts.Total}}</p>
+                <p class="text-[10px] text-zds-dim uppercase tracking-wider mt-0.5">Open</p>
+            </a>
+            <a href="/findings" class="zds-card p-3.5 text-center zds-card-interactive">
+                <p class="text-lg font-semibold tabular-nums {{if len .Breaches}}text-sev-critical{{end}}">{{len .Breaches}}</p>
+                <p class="text-[10px] text-zds-dim uppercase tracking-wider mt-0.5">SLA Breach</p>
+            </a>
+        </div>
+    </div>
+
+    <!-- Center: Interactive Live Network Topology & Lateral-Movement Map -->
+    <div class="xl:col-span-6 zds-card relative min-h-[380px] xl:min-h-[430px] flex flex-col justify-between overflow-hidden stagger-item">
+        <div class="relative z-10 flex items-center justify-between px-5 pt-4 pointer-events-none">
+            <span class="px-3 py-1 rounded-full bg-surface-0/80 border border-white/10 text-[10px] font-mono uppercase tracking-[0.14em] text-zds-muted">
+                Live Network Topology &middot; Drag Nodes or Pan
+            </span>
+            <div class="flex items-center gap-2 pointer-events-auto">
+                <span class="px-3 py-1 rounded-full bg-surface-0/80 border border-white/10 text-[10px] font-mono text-zds-dim">
+                    {{.InternalAssets}} Internal &middot; {{.ExternalAssets}} External
+                </span>
+                <a href="/network-map" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/10 text-[10px] font-mono text-zds-text transition-colors">
+                    Full Map &rarr;
+                </a>
+            </div>
+        </div>
+        <canvas id="zds-network-canvas" class="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+        <div class="relative z-10 px-5 pb-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+            <span class="text-[11px] text-zds-dim">Click any host to inspect open ports &amp; exposure</span>
+            <div class="flex items-center gap-3 text-[10px] font-mono text-zds-dim">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-0.5 bg-zds-rosso"></span>Attack Path</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-zds-rosso"></span>Critical</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sev-high"></span>High</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-status-success"></span>Nominal</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Apple Smoked-Glass Node Inspector OR 60-Second Onboarding Mission -->
+    <div class="xl:col-span-3 zds-card flex flex-col justify-between stagger-item">
+        {{if eq .TotalAssets 0}}
+        <div class="zds-card-header">
+            <span class="inline-flex items-center px-2.5 py-0.5 text-[10px] uppercase sev-badge-info mb-2">First-Run Setup</span>
+            <h3 class="text-lg font-semibold tracking-tight">Launch in 60 Seconds</h3>
+            <p class="text-xs text-zds-dim mt-1">No hosts scanned yet. Get your first live signal right from here.</p>
+        </div>
+        <div class="zds-card-body space-y-4 flex-1">
+            <form id="bridge-quick-discover" class="space-y-2.5">
+                <label for="quick-target" class="block text-[11px] font-medium uppercase tracking-wider text-zds-muted">1. Discover Subnet or Host</label>
+                <div class="flex gap-2">
+                    <input id="quick-target" name="target" type="text" placeholder="10.0.0.0/24" required
+                        class="flex-1 min-w-0 rounded-full bg-surface-0/80 border border-white/15 px-3.5 py-2 text-xs font-mono text-zds-text focus:outline-none focus:border-zds-focus">
+                    <button type="submit" class="zds-btn zds-btn-primary !min-h-0 !py-2 !px-4 !text-xs">Scan</button>
+                </div>
+            </form>
+            <div class="pt-3 border-t border-white/10">
+                <p class="text-[11px] font-medium uppercase tracking-wider text-zds-muted mb-1.5">2. Sync CISA KEV + EPSS</p>
+                <a href="/actions" class="zds-btn zds-btn-ghost w-full !min-h-0 !py-2 !text-xs">Open Feed &amp; Scan Controls &rarr;</a>
+            </div>
+            <div class="pt-3 border-t border-white/10">
+                <p class="text-[11px] font-medium uppercase tracking-wider text-zds-muted mb-1.5">3. Deploy Endpoint Agent</p>
+                <a href="/edr/agents" class="zds-btn zds-btn-ghost w-full !min-h-0 !py-2 !text-xs">Manage Agents &amp; Swarm &rarr;</a>
+            </div>
+        </div>
+        {{else}}
+        <div class="zds-card-header">
+            <div class="flex items-center justify-between mb-2">
+                <span id="zds-insp-sev" class="inline-flex items-center px-2.5 py-0.5 text-[10px] uppercase sev-badge-info">● SELECTED NODE</span>
+                <span class="font-mono text-[10px] text-zds-dim">INSPECTOR</span>
+            </div>
+            <h3 id="zds-insp-title" class="text-xl font-semibold tracking-tight truncate">—</h3>
+            <p id="zds-insp-sub" class="text-xs font-mono text-zds-dim mt-1 truncate">Select a host on the globe</p>
+        </div>
+        <div class="zds-card-body space-y-4 flex-1">
+            <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="rounded-2xl bg-surface-0/70 border border-white/10 p-3">
+                    <p id="zds-insp-crit" class="text-xl font-semibold tabular-nums text-sev-critical">0</p>
+                    <p class="text-[10px] text-zds-dim uppercase mt-0.5">Critical</p>
+                </div>
+                <div class="rounded-2xl bg-surface-0/70 border border-white/10 p-3">
+                    <p id="zds-insp-high" class="text-xl font-semibold tabular-nums text-sev-high">0</p>
+                    <p class="text-[10px] text-zds-dim uppercase mt-0.5">High</p>
+                </div>
+                <div class="rounded-2xl bg-surface-0/70 border border-white/10 p-3">
+                    <p id="zds-insp-total" class="text-xl font-semibold tabular-nums text-zds-text">0</p>
+                    <p class="text-[10px] text-zds-dim uppercase mt-0.5">Total</p>
+                </div>
+            </div>
+            <div class="space-y-1.5">
+                <p class="text-[10px] font-mono uppercase tracking-wider text-zds-dim">Priority Nodes</p>
+                {{range .TopAssets}}
+                <button type="button" data-bridge-node="{{.IPAddress}}" onclick="window.zdsSelectBridgeNode && window.zdsSelectBridgeNode('{{.IPAddress}}')"
+                    class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/5 text-left transition-colors">
+                    <span class="text-xs font-medium truncate">{{if .Hostname}}{{.Hostname}}{{else}}{{.IPAddress}}{{end}}</span>
+                    <span class="font-mono text-[11px] {{if .Critical}}text-sev-critical{{else if .High}}text-sev-high{{else}}text-zds-dim{{end}}">{{.Total}}</span>
+                </button>
+                {{end}}
+            </div>
+        </div>
+        <div class="p-4 border-t border-white/10 flex gap-2">
+            <a href="/findings" class="zds-btn zds-btn-primary flex-1 !min-h-0 !py-2 !text-xs">Triage Findings</a>
+            <a href="/edr/sentinel" class="zds-btn zds-btn-rosso !min-h-0 !py-2 !px-3.5 !text-xs">Swarm</a>
+        </div>
+        {{end}}
+    </div>
+</section>
+
+<!-- Severity Strip (Compact Precision Readout) -->
+<div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6">
+    <a href="/findings?severity=critical" class="sev-card-critical p-4 hover:border-sev-critical/60 transition-colors">
+        <p class="text-[10px] font-mono uppercase tracking-wider text-zds-muted">Critical</p>
+        <p class="text-2xl font-semibold tabular-nums text-sev-critical mt-1">{{.Counts.Critical}}</p>
+    </a>
+    <a href="/findings?severity=high" class="sev-card-high p-4 hover:border-sev-high/60 transition-colors">
+        <p class="text-[10px] font-mono uppercase tracking-wider text-zds-muted">High</p>
+        <p class="text-2xl font-semibold tabular-nums text-sev-high mt-1">{{.Counts.High}}</p>
+    </a>
+    <a href="/findings?severity=medium" class="sev-card-medium p-4 hover:border-sev-medium/60 transition-colors">
+        <p class="text-[10px] font-mono uppercase tracking-wider text-zds-muted">Medium</p>
+        <p class="text-2xl font-semibold tabular-nums text-sev-medium mt-1">{{.Counts.Medium}}</p>
+    </a>
+    <a href="/findings?severity=low" class="sev-card-low p-4 hover:border-sev-low/60 transition-colors">
+        <p class="text-[10px] font-mono uppercase tracking-wider text-zds-muted">Low</p>
+        <p class="text-2xl font-semibold tabular-nums text-sev-low mt-1">{{.Counts.Low}}</p>
+    </a>
+    <a href="/threatintel" class="sev-card-info p-4 hover:border-sev-info/60 transition-colors col-span-2 sm:col-span-1">
+        <p class="text-[10px] font-mono uppercase tracking-wider text-zds-muted">KEV Exposed</p>
+        <p class="text-2xl font-semibold tabular-nums text-sev-info mt-1">{{.KEVCount}}</p>
+    </a>
+</div>
+
+<!-- Row 2: AD Security + Patch Status + Compliance Posture -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+    <a href="/ad-results" class="zds-card zds-card-body zds-card-interactive">
+        <div class="flex items-center justify-between mb-3">
+            <p class="text-[11px] font-mono uppercase tracking-wider text-zds-dim">AD Security</p>
+            {{if .LatestAD}}<span class="text-[11px] font-mono text-zds-dim">{{.LatestAD.ScannedAt.Format "Jan 2"}}</span>{{end}}
+        </div>
+        {{if .LatestAD}}
+        <div class="flex items-end gap-3">
+            <span class="kpi-secondary tabular-nums {{if ge .LatestAD.OverallScore 80}}text-status-success{{else if ge .LatestAD.OverallScore 60}}text-sev-medium{{else}}text-sev-critical{{end}}">{{.LatestAD.OverallScore}}<span class="text-xs text-zds-dim">/100</span></span>
+            <div class="flex-1">
+                <div class="flex justify-between text-[11px] text-zds-dim mb-1.5">
+                    <span>{{.LatestAD.PassedChecks}} passed</span>
+                    <span>{{.LatestAD.FailedChecks}} failed</span>
+                </div>
+                <div class="w-full bg-white/10 rounded-full h-1.5 overflow-hidden">
+                    <div class="h-full rounded-full {{if ge .LatestAD.OverallScore 80}}bg-status-success{{else if ge .LatestAD.OverallScore 60}}bg-sev-medium{{else}}bg-sev-critical{{end}}" style="width: {{.LatestAD.OverallScore}}%"></div>
+                </div>
+            </div>
+        </div>
+        {{else}}
+        <p class="text-sm text-zds-dim">No Active Directory scans recorded yet</p>
+        {{end}}
+    </a>
+
+    <a href="/patches" class="zds-card zds-card-body zds-card-interactive">
+        <div class="flex items-center justify-between mb-3">
+            <p class="text-[11px] font-mono uppercase tracking-wider text-zds-dim">Patch Status</p>
+            {{if .PatchStats.CriticalPending}}<span class="sev-badge-critical px-2 py-0.5 text-[10px]">{{.PatchStats.CriticalPending}} critical</span>{{end}}
+        </div>
+        <div class="flex items-baseline gap-2 mb-3">
+            <span class="kpi-secondary tabular-nums">{{.PatchStats.TotalPatches}}</span>
+            <span class="text-xs text-zds-dim">tracked updates</span>
+        </div>
+        <div class="grid grid-cols-4 gap-2 text-center">
+            <div><p class="text-sm font-semibold tabular-nums text-sev-medium">{{.PatchStats.PendingApproval}}</p><p class="text-[10px] text-zds-dim">pending</p></div>
+            <div><p class="text-sm font-semibold tabular-nums text-sev-info">{{.PatchStats.Approved}}</p><p class="text-[10px] text-zds-dim">approved</p></div>
+            <div><p class="text-sm font-semibold tabular-nums text-status-success">{{.PatchStats.Installed}}</p><p class="text-[10px] text-zds-dim">installed</p></div>
+            <div><p class="text-sm font-semibold tabular-nums text-sev-critical">{{.PatchStats.Failed}}</p><p class="text-[10px] text-zds-dim">failed</p></div>
+        </div>
+    </a>
+
+    <a href="/reports" class="zds-card zds-card-body zds-card-interactive">
+        <p class="text-[11px] font-mono uppercase tracking-wider text-zds-dim mb-3">Compliance Posture</p>
+        <div class="space-y-2 text-xs">
+            <div class="flex items-center justify-between"><span class="text-zds-muted">EOL Software</span><span class="font-semibold tabular-nums {{if .Compliance.EOLSoftware}}text-sev-critical{{else}}text-status-success{{end}}">{{.Compliance.EOLSoftware}}</span></div>
+            <div class="flex items-center justify-between"><span class="text-zds-muted">Open Critical+High</span><span class="font-semibold tabular-nums {{if gt (add .Compliance.OpenCritical .Compliance.OpenHigh) 0}}text-sev-high{{else}}text-status-success{{end}}">{{add .Compliance.OpenCritical .Compliance.OpenHigh}}</span></div>
+            <div class="flex items-center justify-between"><span class="text-zds-muted">External Crit/High</span><span class="font-semibold tabular-nums {{if .Compliance.ExternalCriticalHigh}}text-sev-critical{{else}}text-status-success{{end}}">{{.Compliance.ExternalCriticalHigh}}</span></div>
+            <div class="flex items-center justify-between"><span class="text-zds-muted">Unassigned Crit/High</span><span class="font-semibold tabular-nums {{if .Compliance.UnassignedCritHigh}}text-sev-high{{else}}text-status-success{{end}}">{{.Compliance.UnassignedCritHigh}}</span></div>
+        </div>
+    </a>
+</div>
+
+<!-- Row 3: Top Assets by Risk + Severity Breakdown -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
+    <div class="lg:col-span-8 zds-card">
+        <div class="zds-card-header flex items-center justify-between">
+            <h3 class="text-sm font-semibold">Top Assets by Risk</h3>
+            <a href="/assets" class="text-xs text-zds-muted hover:text-zds-text transition-colors">View all &rarr;</a>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="zds-table">
+                <thead>
+                    <tr>
+                        <th>IP Address</th>
+                        <th>Hostname</th>
+                        <th class="text-center">Critical</th>
+                        <th class="text-center">High</th>
+                        <th class="text-center">Medium</th>
+                        <th class="text-center">Low</th>
+                        <th class="text-right">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .TopAssets}}
+                    <tr class="cursor-pointer" onclick="window.zdsSelectBridgeNode && window.zdsSelectBridgeNode('{{.IPAddress}}')">
+                        <td class="font-mono text-xs text-zds-link">{{.IPAddress}}</td>
+                        <td class="font-medium">{{if .Hostname}}{{.Hostname}}{{else}}<span class="text-zds-dim">—</span>{{end}}</td>
+                        <td class="text-center tabular-nums {{if .Critical}}text-sev-critical font-semibold{{else}}text-zds-dim{{end}}">{{.Critical}}</td>
+                        <td class="text-center tabular-nums {{if .High}}text-sev-high{{else}}text-zds-dim{{end}}">{{.High}}</td>
+                        <td class="text-center tabular-nums {{if .Medium}}text-sev-medium{{else}}text-zds-dim{{end}}">{{.Medium}}</td>
+                        <td class="text-center tabular-nums {{if .Low}}text-sev-low{{else}}text-zds-dim{{end}}">{{.Low}}</td>
+                        <td class="text-right tabular-nums font-semibold">{{.Total}}</td>
+                    </tr>
+                    {{else}}
+                    <tr><td colspan="7" class="text-center text-zds-dim py-10">No assets discovered yet — launch a discovery scan above to populate your fleet.</td></tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="lg:col-span-4 zds-card zds-card-body">
+        <p class="text-[11px] font-mono uppercase tracking-wider text-zds-dim mb-4">Severity Distribution</p>
+        <div class="space-y-3.5">
+            {{$total := .Counts.Total}}
+            <div class="flex items-center gap-3">
+                <span class="text-xs w-14 text-zds-muted">Critical</span>
+                <div class="flex-1 bg-white/10 rounded-full h-1.5 overflow-hidden"><div class="bg-sev-critical h-full rounded-full" style="width: {{if $total}}{{percent .Counts.Critical $total}}{{else}}0{{end}}%"></div></div>
+                <span class="text-xs font-mono tabular-nums w-8 text-right text-sev-critical">{{.Counts.Critical}}</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="text-xs w-14 text-zds-muted">High</span>
+                <div class="flex-1 bg-white/10 rounded-full h-1.5 overflow-hidden"><div class="bg-sev-high h-full rounded-full" style="width: {{if $total}}{{percent .Counts.High $total}}{{else}}0{{end}}%"></div></div>
+                <span class="text-xs font-mono tabular-nums w-8 text-right text-sev-high">{{.Counts.High}}</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="text-xs w-14 text-zds-muted">Medium</span>
+                <div class="flex-1 bg-white/10 rounded-full h-1.5 overflow-hidden"><div class="bg-sev-medium h-full rounded-full" style="width: {{if $total}}{{percent .Counts.Medium $total}}{{else}}0{{end}}%"></div></div>
+                <span class="text-xs font-mono tabular-nums w-8 text-right text-sev-medium">{{.Counts.Medium}}</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="text-xs w-14 text-zds-muted">Low</span>
+                <div class="flex-1 bg-white/10 rounded-full h-1.5 overflow-hidden"><div class="bg-sev-low h-full rounded-full" style="width: {{if $total}}{{percent .Counts.Low $total}}{{else}}0{{end}}%"></div></div>
+                <span class="text-xs font-mono tabular-nums w-8 text-right text-sev-low">{{.Counts.Low}}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Row 4: SLA Breaches -->
+{{if .Breaches}}
+<div class="zds-card mb-6">
+    <div class="zds-card-header flex items-center justify-between">
+        <h3 class="text-sm font-semibold">SLA Breaches</h3>
+        <span class="sev-badge-critical px-2.5 py-0.5 text-[11px] tabular-nums">{{len .Breaches}} overdue</span>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr><th>Finding</th><th>Severity</th><th>Discovered</th><th class="text-right">Days Open</th><th class="text-right">SLA</th><th class="text-right">Overdue</th></tr>
+            </thead>
+            <tbody>
+                {{range .Breaches}}
+                <tr>
+                    <td class="max-w-xs truncate font-medium">{{.Title}}</td>
+                    <td><span class="px-2.5 py-0.5 text-[11px] {{if eq .Severity "critical"}}sev-badge-critical{{else if eq .Severity "high"}}sev-badge-high{{else if eq .Severity "medium"}}sev-badge-medium{{else}}sev-badge-low{{end}}">{{.Severity}}</span></td>
+                    <td class="text-xs text-zds-muted font-mono">{{.DiscoveredAt}}</td>
+                    <td class="text-right tabular-nums">{{.DaysOpen}}</td>
+                    <td class="text-right tabular-nums text-zds-dim">{{.SLADays}}d</td>
+                    <td class="text-right tabular-nums font-semibold text-sev-critical">+{{.OverdueBy}}d</td>
+                </tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+{{end}}
+
+<script type="application/json" id="zds-bridge-data">{{.BridgeDataJSON}}</script>
+<script type="application/json" id="zds-network-data">{{.NetworkMapJSON}}</script>
+<script src="/static/network_map.js?v=5"></script>
+<script>
+(function () {
+  var form = document.getElementById('bridge-quick-discover');
+  if (!form) return;
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var target = form.querySelector('input[name="target"]').value.trim();
+    if (!target) return;
+    if (window.zdsPulseRadar) window.zdsPulseRadar();
+    fetch('/api/v1/actions/discover', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target: target, context: 'internal' })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (window.zdsToast) window.zdsToast(d.job_id ? ('Discovery started (' + d.job_id + ')') : (d.error || 'Discovery queued'), d.error ? 'error' : 'success');
+    }).catch(function () {
+      if (window.zdsToast) window.zdsToast('Could not start discovery scan', 'error');
+    });
+  });
+})();
+</script>
+{{end}}

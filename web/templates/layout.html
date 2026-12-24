@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312141a'/%3E%3Cpath d='M7 9h18L7 23h18' fill='none' stroke='%23f5f5f7' stroke-width='3' stroke-linecap='square'/%3E%3C/svg%3E">
+    <title>ZDS Core — {{.Title}}</title>
+    <link rel="stylesheet" href="/static/fonts/fonts.css?v=5">
+    <link rel="stylesheet" href="/static/tailwind.css?v=5">
+    <script src="/static/htmx.min.js?v=5"></script>
+    <script src="/static/lucide.min.js?v=5"></script>
+    <script defer src="/static/nav.js?v=5"></script>
+</head>
+<body class="min-h-full bg-surface-0 text-zds-text font-sans selection:bg-zds-text selection:text-surface-0">
+<!-- Skip link -->
+<a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[90] focus:px-4 focus:py-2 focus:rounded-full zds-glass text-sm">Skip to content</a>
+
+<!-- HTMX top progress hairline -->
+<div id="loading-bar" class="htmx-indicator"></div>
+
+<!-- Toast notification stack -->
+<div id="zds-toast-stack" aria-live="polite"></div>
+
+<!-- Top Whisper Horizon Bar -->
+<header class="sticky top-0 z-30 border-b border-white/10 bg-surface-0/75 backdrop-blur-xl">
+    <div class="max-w-[1520px] mx-auto px-4 lg:px-7 h-14 flex items-center justify-between gap-3">
+        <!-- Left: Mobile trigger + CNC Crest Wordmark -->
+        <div class="flex items-center gap-3">
+            <button id="nav-toggle" type="button" class="lg:hidden p-2 rounded-full bg-white/5 border border-white/10 text-zds-muted hover:text-zds-text" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav-drawer">
+                <i data-lucide="menu" class="w-4 h-4"></i>
+            </button>
+            <a href="/" class="flex items-center gap-2.5 group">
+                <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-surface-4 to-surface-1 border border-white/20 shadow-inner grid place-items-center">
+                    <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="#f5f5f7" stroke-width="2.4" stroke-linecap="square" aria-hidden="true">
+                        <path d="M4 6h16L4 18h16"/>
+                    </svg>
+                </span>
+                <span class="text-xs font-semibold tracking-[0.22em] uppercase text-zds-text">ZDS <span class="text-zds-dim font-normal tracking-[0.16em]">Core</span></span>
+            </a>
+            <span class="hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] text-zds-muted">
+                <span class="w-1.5 h-1.5 rounded-full bg-status-success shadow-[0_0_8px_rgba(34,197,94,0.8)] animate-pulse"></span>
+                <span class="font-mono">Live</span>
+            </span>
+        </div>
+
+        <!-- Center: Apple Spotlight / Raycast ⌘K Command Trigger -->
+        <button type="button" data-open-palette class="hidden md:flex items-center justify-between gap-6 w-72 lg:w-96 px-4 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-zds-muted hover:text-zds-text transition-colors">
+            <span class="flex items-center gap-2"><i data-lucide="search" class="w-3.5 h-3.5 opacity-70"></i>Jump to workspace, CVE, or action...</span>
+            <kbd class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-zds-dim">⌘K</kbd>
+        </button>
+
+        <!-- Right: Tenant Switcher (multi-tenant only) + Quick Scan + Sign Out -->
+        <div class="flex items-center gap-2">
+            {{$tenants := tenantList}}
+            {{if gt (len $tenants) 1}}
+            <form method="POST" action="/switch-tenant" class="hidden sm:block">
+                <input type="hidden" name="csrf_token" value="{{csrf}}">
+                <label for="tenant-select" class="sr-only">Customer</label>
+                <select id="tenant-select" name="tenant_id" onchange="this.form.submit()"
+                    class="rounded-full bg-white/5 border border-white/10 text-xs text-zds-text px-3 py-1.5 focus:outline-none focus:border-zds-focus">
+                    {{range $tenants}}
+                    <option value="{{.ID}}"{{if eq .ID currentTenantID}} selected{{end}}>{{.Name}}</option>
+                    {{end}}
+                </select>
+            </form>
+            {{end}}
+            <a href="/actions" class="zds-btn zds-btn-primary !min-h-0 !py-1.5 !px-4 !text-xs">
+                <i data-lucide="radar" class="w-3.5 h-3.5"></i><span>Scan</span>
+            </a>
+            <a href="/logout" class="p-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-zds-muted hover:text-zds-text transition-colors" title="Sign out" aria-label="Sign out">
+                <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            </a>
+        </div>
+    </div>
+</header>
+
+<!-- Mobile Slide-In Glass Drawer -->
+<div id="nav-backdrop" class="hidden lg:hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-40"></div>
+<nav id="nav-drawer" class="lg:hidden fixed top-0 left-0 bottom-0 w-72 zds-glass z-50 -translate-x-full transition-transform duration-200 flex flex-col p-4 overflow-y-auto" aria-label="Mobile navigation">
+    <div class="flex items-center justify-between pb-4 mb-4 border-b border-white/10">
+        <span class="text-xs font-semibold tracking-[0.22em] uppercase">ZDS Core</span>
+        <span class="text-[10px] font-mono text-zds-dim">Workspaces</span>
+    </div>
+    <div class="space-y-1 text-sm">
+        <a href="/" class="flex items-center gap-3 px-3 py-2.5 rounded-xl {{if eq .Nav "dashboard"}}bg-white/15 text-zds-text font-medium{{else}}text-zds-muted hover:bg-white/5{{end}}"><i data-lucide="globe" class="w-4 h-4"></i>Bridge</a>
+        <a href="/findings" class="flex items-center gap-3 px-3 py-2.5 rounded-xl {{if eq .Nav "findings"}}bg-white/15 text-zds-text font-medium{{else}}text-zds-muted hover:bg-white/5{{end}}"><i data-lucide="shield-alert" class="w-4 h-4"></i>Findings</a>
+        <a href="/assets" class="flex items-center gap-3 px-3 py-2.5 rounded-xl {{if inGroup .Nav "fleet"}}bg-white/15 text-zds-text font-medium{{else}}text-zds-muted hover:bg-white/5{{end}}"><i data-lucide="server" class="w-4 h-4"></i>Fleet &amp; EDR</a>
+        <a href="/itdr" class="flex items-center gap-3 px-3 py-2.5 rounded-xl {{if inGroup .Nav "identity"}}bg-white/15 text-zds-text font-medium{{else}}text-zds-muted hover:bg-white/5{{end}}"><i data-lucide="fingerprint" class="w-4 h-4"></i>Identity &amp; AI</a>
+        <a href="/threatintel" class="flex items-center gap-3 px-3 py-2.5 rounded-xl {{if inGroup .Nav "intel"}}bg-white/15 text-zds-text font-medium{{else}}text-zds-muted hover:bg-white/5{{end}}"><i data-lucide="radar" class="w-4 h-4"></i>Threat Intel</a>
+        <a href="/incidents" class="flex items-center gap-3 px-3 py-2.5 rounded-xl {{if inGroup .Nav "response"}}bg-white/15 text-zds-text font-medium{{else}}text-zds-muted hover:bg-white/5{{end}}"><i data-lucide="zap" class="w-4 h-4"></i>Response</a>
+        <a href="/scans" class="flex items-center gap-3 px-3 py-2.5 rounded-xl {{if inGroup .Nav "system"}}bg-white/15 text-zds-text font-medium{{else}}text-zds-muted hover:bg-white/5{{end}}"><i data-lucide="sliders" class="w-4 h-4"></i>System &amp; Ops</a>
+    </div>
+</nav>
+
+<!-- Main Workspace Content -->
+<main id="main-content" class="max-w-[1520px] mx-auto px-4 lg:px-7 pt-6 pb-28">
+    <!-- Contextual Sub-Navigation Pill Strip (appears cleanly inside grouped workspaces) -->
+    {{if inGroup .Nav "fleet"}}
+    <nav class="zds-subnav" aria-label="Fleet and Endpoint sections">
+        <a href="/assets" class="{{if eq .Nav "assets"}}sub-active{{end}}">Inventory</a>
+        <a href="/network-map" class="{{if eq .Nav "network_map"}}sub-active{{end}}">Network Map</a>
+        {{if hasModule "easm"}}<a href="/easm" class="{{if eq .Nav "easm"}}sub-active{{end}}">Attack Surface</a>{{end}}
+        {{if hasModule "patches"}}<a href="/patches" class="{{if eq .Nav "patches"}}sub-active{{end}}">Patches</a>{{end}}
+        {{if hasModule "edr"}}<a href="/edr" class="{{if eq .Nav "edr"}}sub-active{{end}}">EDR</a>{{end}}
+        {{if hasModule "edr"}}<a href="/edr/agents" class="{{if eq .Nav "edr_agents"}}sub-active{{end}}">Agents</a>{{end}}
+        {{if hasModule "edr"}}<a href="/edr/alerts" class="{{if eq .Nav "edr_alerts"}}sub-active{{end}}">Alerts</a>{{end}}
+        {{if hasModule "edr"}}<a href="/edr/sentinel" class="{{if eq .Nav "sentinel_swarm"}}sub-active{{end}}">Sentinel Swarm</a>{{end}}
+        {{if hasModule "edr_shield"}}<a href="/edr/shield" class="{{if eq .Nav "edr_shield"}}sub-active{{end}}">EDR Shield</a>{{end}}
+        {{if hasModule "edr"}}<a href="/edr/fim" class="{{if eq .Nav "edr_fim"}}sub-active{{end}}">FIM</a>{{end}}
+    </nav>
+    {{else if inGroup .Nav "identity"}}
+    <nav class="zds-subnav" aria-label="Identity and AI sections">
+        {{if hasModule "itdr"}}<a href="/itdr" class="{{if eq .Nav "itdr"}}sub-active{{end}}">Identity Threats</a>{{end}}
+        {{if hasModule "aisec"}}<a href="/aisec" class="{{if eq .Nav "aisec"}}sub-active{{end}}">AI Security</a>{{end}}
+        {{if hasModule "shadow_ai"}}<a href="/shadow-ai" class="{{if eq .Nav "shadow_ai"}}sub-active{{end}}">Shadow AI</a>{{end}}
+        {{if hasModule "shadow_builders"}}<a href="/shadow-builders" class="{{if eq .Nav "shadow_builders"}}sub-active{{end}}">Shadow Builders</a>{{end}}
+        {{if hasModule "scuba"}}<a href="/scuba" class="{{if eq .Nav "scuba"}}sub-active{{end}}">CISA SCuBA</a>{{end}}
+        {{if hasModule "ad_results"}}<a href="/ad-results" class="{{if eq .Nav "ad_results"}}sub-active{{end}}">AD Assessment</a>{{end}}
+    </nav>
+    {{else if inGroup .Nav "intel"}}
+    <nav class="zds-subnav" aria-label="Threat Intel sections">
+        {{if hasModule "threatintel"}}<a href="/threatintel" class="{{if eq .Nav "threatintel"}}sub-active{{end}}">Feeds &amp; IOCs</a>{{end}}
+        <a href="/global-intel" class="{{if eq .Nav "global_intel"}}sub-active{{end}}">3D Global Map</a>
+        {{if hasModule "diamond"}}<a href="/diamond" class="{{if eq .Nav "diamond"}}sub-active{{end}}">Diamond Model</a>{{end}}
+        {{if hasModule "attackpath"}}<a href="/attackpath" class="{{if eq .Nav "attackpath"}}sub-active{{end}}">Attack Paths</a>{{end}}
+        {{if hasModule "redteam"}}<a href="/redteam" class="{{if eq .Nav "redteam"}}sub-active{{end}}">Red Team</a>{{end}}
+    </nav>
+    {{else if inGroup .Nav "response"}}
+    <nav class="zds-subnav" aria-label="Response sections">
+        {{if hasModule "incidents"}}<a href="/incidents" class="{{if eq .Nav "incidents"}}sub-active{{end}}">Incidents</a>{{end}}
+        {{if hasModule "workflows"}}<a href="/workflows" class="{{if eq .Nav "workflows"}}sub-active{{end}}">Workflows</a>{{end}}
+        {{if hasModule "cirp"}}<a href="/cirp" class="{{if eq .Nav "cirp"}}sub-active{{end}}">CIRP</a>{{end}}
+        {{if hasModule "tabletop"}}<a href="/tabletop" class="{{if eq .Nav "tabletop"}}sub-active{{end}}">Tabletop</a>{{end}}
+        {{if hasModule "remote"}}<a href="/remote" class="{{if eq .Nav "remote"}}sub-active{{end}}">Remote Access</a>{{end}}
+    </nav>
+    {{else if inGroup .Nav "system"}}
+    <nav class="zds-subnav" aria-label="System and Operations sections">
+        <a href="/scans" class="{{if eq .Nav "scans"}}sub-active{{end}}">Scans</a>
+        <a href="/actions" class="{{if eq .Nav "actions"}}sub-active{{end}}">Actions</a>
+        <a href="/reports" class="{{if eq .Nav "reports"}}sub-active{{end}}">Reports</a>
+        <a href="/audit" class="{{if eq .Nav "audit"}}sub-active{{end}}">Audit Log</a>
+        <a href="/integrations" class="{{if eq .Nav "integrations"}}sub-active{{end}}">Integrations</a>
+        <a href="/caldera" class="{{if eq .Nav "caldera"}}sub-active{{end}}">CALDERA</a>
+        <a href="/malcolm" class="{{if eq .Nav "malcolm"}}sub-active{{end}}">Malcolm</a>
+        <a href="/tenants" class="{{if eq .Nav "tenants"}}sub-active{{end}}">Customers</a>
+        <a href="/settings" class="{{if eq .Nav "settings"}}sub-active{{end}}">Settings</a>
+    </nav>
+    {{end}}
+
+    {{template "content" .}}
+</main>
+
+<!-- Floating Tesla-Style Bottom Navigation Dock -->
+<nav class="zds-dock zds-glass" aria-label="Main navigation">
+    <a href="/" class="zds-dock-item{{if eq .Nav "dashboard"}} dock-active{{end}}"{{if eq .Nav "dashboard"}} aria-current="page"{{end}}>
+        <i data-lucide="globe"></i><span>Bridge</span>
+    </a>
+    <a href="/findings" class="zds-dock-item{{if eq .Nav "findings"}} dock-active{{end}}"{{if eq .Nav "findings"}} aria-current="page"{{end}}>
+        <i data-lucide="shield-alert"></i><span>Findings</span>
+    </a>
+    <a href="/assets" class="zds-dock-item{{if inGroup .Nav "fleet"}} dock-active{{end}}">
+        <i data-lucide="server"></i><span>Fleet</span>
+    </a>
+    <a href="/itdr" class="zds-dock-item{{if inGroup .Nav "identity"}} dock-active{{end}}">
+        <i data-lucide="fingerprint"></i><span>Identity &amp; AI</span>
+    </a>
+    <a href="/threatintel" class="zds-dock-item{{if inGroup .Nav "intel"}} dock-active{{end}}">
+        <i data-lucide="radar"></i><span>Intel</span>
+    </a>
+    <a href="/incidents" class="zds-dock-item{{if inGroup .Nav "response"}} dock-active{{end}}">
+        <i data-lucide="zap"></i><span>Response</span>
+    </a>
+    <a href="/scans" class="zds-dock-item{{if inGroup .Nav "system"}} dock-active{{end}}">
+        <i data-lucide="sliders"></i><span>System</span>
+    </a>
+</nav>
+
+<!-- Apple Spotlight / Raycast ⌘K Command Palette -->
+<div id="zds-palette" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-md place-items-start justify-center pt-[14vh] px-4" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="w-full max-w-xl rounded-3xl zds-glass overflow-hidden">
+        <div class="flex items-center gap-3 px-5 py-3.5 border-b border-white/10">
+            <i data-lucide="search" class="w-4 h-4 text-zds-dim"></i>
+            <input id="zds-palette-input" type="text" placeholder="Jump to workspace, agent, scan, or setting..." class="w-full bg-transparent text-sm text-zds-text placeholder:text-zds-dim focus:outline-none">
+            <kbd class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-zds-dim">ESC</kbd>
+        </div>
+        <div id="zds-palette-list" class="max-h-80 overflow-y-auto"></div>
+    </div>
+</div>
+
+<script>if (window.lucide) lucide.createIcons();</script>
+</body>
+</html>

@@ -1,0 +1,319 @@
+{{define "content"}}
+<h2 class="text-2xl font-semibold tracking-tight mb-6">Actions</h2>
+
+<!-- Network Scanning -->
+<div class="mb-8">
+    <h3 class="text-lg font-semibold mb-3">Network Scanning</h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Discovery -->
+        <div class="zds-card">
+            <div class="zds-card-body">
+                <h4 class="font-semibold mb-2">Host Discovery</h4>
+                <p class="text-sm text-zds-muted mb-4">Find live hosts on a network (uses built-in scanner automatically, or Nmap when installed).</p>
+                <form id="discover-form" class="space-y-3">
+                    <div>
+                        <label class="block text-xs text-zds-dim mb-1">Context</label>
+                        <select name="context" class="w-full bg-surface-3 border border-surface-4 rounded px-3 py-2 text-sm text-zds-text">
+                            <option value="internal">Internal</option>
+                            <option value="external">External</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zds-dim mb-1">Target (IP/Subnet)</label>
+                        <input type="text" name="target" placeholder="10.0.0.0/24" class="w-full bg-surface-3 border border-surface-4 rounded px-3 py-2 text-sm text-zds-text font-mono" required>
+                    </div>
+                    <button type="submit" class="w-full zds-btn zds-btn-primary text-xs" onclick="runAction(event, 'discover')">
+                        Run Discovery
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Port Scan -->
+        <div class="zds-card">
+            <div class="zds-card-body">
+                <h4 class="font-semibold mb-2">Port Scan</h4>
+                <p class="text-sm text-zds-muted mb-4">Scan for open ports and service banners (built-in standalone scanner or Nmap).</p>
+                <form id="scan-form" class="space-y-3">
+                    <div>
+                        <label class="block text-xs text-zds-dim mb-1">Context</label>
+                        <select name="context" class="w-full bg-surface-3 border border-surface-4 rounded px-3 py-2 text-sm text-zds-text">
+                            <option value="internal">Internal</option>
+                            <option value="external">External</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zds-dim mb-1">Target (IP/Subnet)</label>
+                        <input type="text" name="target" placeholder="10.0.0.15" class="w-full bg-surface-3 border border-surface-4 rounded px-3 py-2 text-sm text-zds-text font-mono" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zds-dim mb-1">Ports (optional)</label>
+                        <input type="text" name="ports" placeholder="22,80,443,3389" class="w-full bg-surface-3 border border-surface-4 rounded px-3 py-2 text-sm text-zds-text font-mono">
+                    </div>
+                    <button type="submit" class="w-full zds-btn zds-btn-primary text-xs" onclick="runAction(event, 'scan')">
+                        Run Port Scan
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Pipeline -->
+        <div class="zds-card">
+            <div class="zds-card-body">
+                <h4 class="font-semibold mb-2">Full Pipeline</h4>
+                <p class="text-sm text-zds-muted mb-4">Discover, scan, enrich, and correlate in one operation.</p>
+                <form id="pipeline-form" class="space-y-3">
+                    <div>
+                        <label class="block text-xs text-zds-dim mb-1">Context</label>
+                        <select name="context" class="w-full bg-surface-3 border border-surface-4 rounded px-3 py-2 text-sm text-zds-text">
+                            <option value="internal">Internal</option>
+                            <option value="external">External</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zds-dim mb-1">Target (IP/Subnet)</label>
+                        <input type="text" name="target" placeholder="10.0.0.0/24" class="w-full bg-surface-3 border border-surface-4 rounded px-3 py-2 text-sm text-zds-text font-mono" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zds-dim mb-1">Ports (optional)</label>
+                        <input type="text" name="ports" placeholder="22,80,443,3389" class="w-full bg-surface-3 border border-surface-4 rounded px-3 py-2 text-sm text-zds-text font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zds-dim mb-1">WinRM User (optional)</label>
+                        <input type="text" name="user" placeholder="DOMAIN\admin" class="w-full bg-surface-3 border border-surface-4 rounded px-3 py-2 text-sm text-zds-text font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zds-dim mb-1">WinRM Password (optional)</label>
+                        <input type="password" name="password" class="w-full bg-surface-3 border border-surface-4 rounded px-3 py-2 text-sm text-zds-text">
+                    </div>
+                    <button type="submit" class="w-full zds-btn zds-btn-primary text-xs" onclick="runAction(event, 'pipeline')">
+                        Run Full Pipeline
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Vulnerability Intelligence -->
+<div class="mb-8">
+    <h3 class="text-lg font-semibold mb-3">Vulnerability Intelligence</h3>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <button onclick="runSync('sync/kev')" class="zds-card hover:bg-surface-3 text-left">
+            <div class="zds-card-body">
+                <h4 class="font-semibold text-sm">CISA KEV</h4>
+                <p class="text-xs text-zds-muted mt-1">Known Exploited Vulnerabilities</p>
+            </div>
+        </button>
+        <button onclick="runSync('sync/epss')" class="zds-card hover:bg-surface-3 text-left">
+            <div class="zds-card-body">
+                <h4 class="font-semibold text-sm">EPSS</h4>
+                <p class="text-xs text-zds-muted mt-1">Exploit Prediction Scores</p>
+            </div>
+        </button>
+        <button onclick="runSync('sync/nvd')" class="zds-card hover:bg-surface-3 text-left">
+            <div class="zds-card-body">
+                <h4 class="font-semibold text-sm">NVD</h4>
+                <p class="text-xs text-zds-muted mt-1">National Vulnerability Database</p>
+            </div>
+        </button>
+        <button onclick="runSync('sync/correlate')" class="zds-card hover:bg-surface-3 text-left">
+            <div class="zds-card-body">
+                <h4 class="font-semibold text-sm">Correlate</h4>
+                <p class="text-xs text-zds-muted mt-1">Link vulns to findings</p>
+            </div>
+        </button>
+    </div>
+</div>
+
+<!-- Threat Intelligence -->
+<div class="mb-8">
+    <h3 class="text-lg font-semibold mb-3">Threat Intelligence</h3>
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+        <button onclick="runIOCSync('spamhaus')" class="zds-card hover:bg-surface-3 text-left">
+            <div class="zds-card-body">
+                <h4 class="font-semibold text-sm">Spamhaus DROP</h4>
+                <p class="text-xs text-zds-muted mt-1">IP blocklist</p>
+            </div>
+        </button>
+        <button onclick="runIOCSync('dshield')" class="zds-card hover:bg-surface-3 text-left">
+            <div class="zds-card-body">
+                <h4 class="font-semibold text-sm">DShield</h4>
+                <p class="text-xs text-zds-muted mt-1">IP blocklist</p>
+            </div>
+        </button>
+        <button onclick="runIOCSync('tor-exit')" class="zds-card hover:bg-surface-3 text-left">
+            <div class="zds-card-body">
+                <h4 class="font-semibold text-sm">Tor Exit Nodes</h4>
+                <p class="text-xs text-zds-muted mt-1">Exit node IPs</p>
+            </div>
+        </button>
+    </div>
+</div>
+
+<!-- Job Status -->
+<div>
+    <h3 class="text-lg font-semibold mb-3">Job Status</h3>
+    <div id="job-status" class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Type</th>
+                    <th>Target</th>
+                    <th>Status</th>
+                    <th>Message</th>
+                    <th>Started</th>
+                </tr>
+            </thead>
+            <tbody id="job-rows">
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Toast notification -->
+<div id="toast" class="fixed bottom-4 right-4 hidden">
+    <div class="zds-card p-4 shadow-lg max-w-sm">
+        <p id="toast-msg" class="text-sm"></p>
+    </div>
+</div>
+
+<script>
+const API_KEY = document.querySelector('meta[name="api-key"]')?.content || '';
+
+function getHeaders() {
+    const h = {'Content-Type': 'application/json'};
+    if (API_KEY) h['X-API-Key'] = API_KEY;
+    return h;
+}
+
+function showToast(msg, isError) {
+    if (window.zdsToast) {
+        window.zdsToast(msg, isError ? 'error' : 'success');
+        return;
+    }
+    const toast = document.getElementById('toast');
+    const tmsg = document.getElementById('toast-msg');
+    tmsg.textContent = msg;
+    tmsg.className = isError ? 'text-sm text-status-danger' : 'text-sm text-status-success';
+    toast.classList.remove('hidden');
+    setTimeout(() => toast.classList.add('hidden'), 4000);
+}
+
+function formToJSON(form) {
+    const data = {};
+    new FormData(form).forEach((v, k) => { if (v) data[k] = v; });
+    return data;
+}
+
+async function runAction(e, action) {
+    e.preventDefault();
+    const form = e.target.closest('form');
+    const data = formToJSON(form);
+    try {
+        const resp = await fetch('/api/v1/actions/' + action, {
+            method: 'POST', headers: getHeaders(), body: JSON.stringify(data)
+        });
+        const result = await resp.json();
+        if (resp.ok) {
+            showToast('Job started: ' + result.job_id);
+            startPolling();
+        } else {
+            showToast(result.error || 'request failed', true);
+        }
+    } catch (err) {
+        showToast('network error: ' + err.message, true);
+    }
+}
+
+async function runSync(endpoint) {
+    try {
+        const resp = await fetch('/api/v1/actions/' + endpoint, {
+            method: 'POST', headers: getHeaders(), body: '{}'
+        });
+        const result = await resp.json();
+        if (resp.ok) {
+            showToast('Job started: ' + result.job_id);
+            startPolling();
+        } else {
+            showToast(result.error || 'request failed', true);
+        }
+    } catch (err) {
+        showToast('network error: ' + err.message, true);
+    }
+}
+
+async function runIOCSync(source) {
+    try {
+        const resp = await fetch('/api/v1/actions/sync/ioc-blocklist', {
+            method: 'POST', headers: getHeaders(), body: JSON.stringify({source: source})
+        });
+        const result = await resp.json();
+        if (resp.ok) {
+            showToast('Job started: ' + result.job_id);
+            startPolling();
+        } else {
+            showToast(result.error || 'request failed', true);
+        }
+    } catch (err) {
+        showToast('network error: ' + err.message, true);
+    }
+}
+
+let pollInterval = null;
+
+function startPolling() {
+    if (pollInterval) return;
+    refreshJobs();
+    pollInterval = setInterval(refreshJobs, 2000);
+}
+
+async function refreshJobs() {
+    try {
+        const resp = await fetch('/api/v1/jobs', {headers: getHeaders()});
+        const jobs = await resp.json();
+        const tbody = document.getElementById('job-rows');
+        if (!jobs || jobs.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center text-zds-dim py-8">No jobs</td></tr>';
+            return;
+        }
+
+        // Sort by started_at descending
+        jobs.sort((a, b) => new Date(b.started_at) - new Date(a.started_at));
+
+        // Escape all interpolated values — target and error/message carry
+        // user-supplied scan targets and raw tool output (XSS sink otherwise).
+        const esc = s => { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
+
+        tbody.innerHTML = jobs.map(j => {
+            const statusClass = j.status === 'completed' ? 'status-completed' :
+                               j.status === 'failed' ? 'status-failed' :
+                               'status-in_progress';
+            const msg = j.error || j.message || '';
+            const started = new Date(j.started_at).toLocaleTimeString();
+            return `<tr>
+                <td class="px-4 py-3 font-mono text-xs">${esc(j.id)}</td>
+                <td class="px-4 py-3">${esc(j.type)}</td>
+                <td class="px-4 py-3 font-mono">${esc(j.target)}</td>
+                <td class="px-4 py-3"><span class="px-2 py-0.5 rounded text-xs font-medium ${statusClass}">${esc(j.status)}</span></td>
+                <td class="px-4 py-3 text-xs">${esc(msg)}</td>
+                <td class="px-4 py-3">${esc(started)}</td>
+            </tr>`;
+        }).join('');
+
+        // Stop polling if all done
+        const hasRunning = jobs.some(j => j.status === 'running');
+        if (!hasRunning && pollInterval) {
+            clearInterval(pollInterval);
+            pollInterval = null;
+        }
+    } catch (err) {
+        console.error('job poll error:', err);
+    }
+}
+
+// Poll on page load to pick up any running jobs
+startPolling();
+</script>
+{{end}}

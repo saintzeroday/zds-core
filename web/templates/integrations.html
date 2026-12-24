@@ -1,0 +1,67 @@
+{{define "content"}}
+<h2 class="text-2xl font-semibold tracking-tight mb-6">Integrations</h2>
+
+<!-- Integrations Table -->
+<div>
+    <h3 class="text-lg font-semibold mb-3">Configured Integrations</h3>
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Provider</th>
+                    <th>Enabled</th>
+                    <th>Last Sync</th>
+                    <th>Last Error</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Integrations}}
+                <tr>
+                    <td class="font-medium">{{.Name}}</td>
+                    <td>
+                        <span class="px-2 py-0.5 rounded text-xs font-medium sev-badge-info">
+                            {{.Provider}}
+                        </span>
+                    </td>
+                    <td>
+                        {{if .Enabled}}
+                        <span class="px-2 py-0.5 rounded text-xs font-medium status-success">yes</span>
+                        {{else}}
+                        <span class="px-2 py-0.5 rounded text-xs font-medium status-pending">no</span>
+                        {{end}}
+                    </td>
+                    <td class="text-xs">
+                        {{if .LastSyncAt}}{{.LastSyncAt.Format "2006-01-02 15:04"}}{{else}}never{{end}}
+                    </td>
+                    <td class="text-xs text-status-danger">{{truncate .LastError 50}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="5" class="text-center text-zds-dim py-8">No integrations configured</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Supported Providers -->
+<div class="mt-8">
+    <h3 class="text-lg font-semibold mb-3">Supported Providers</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="zds-card">
+            <div class="zds-card-body">
+                <h4 class="font-semibold text-zds-link mb-2">Jira</h4>
+                <p class="text-sm text-zds-muted mb-2">Create security tickets automatically from findings and alerts.</p>
+                <p class="text-xs text-zds-dim">Config: url, project, token, email (optional)</p>
+            </div>
+        </div>
+        <div class="zds-card">
+            <div class="zds-card-body">
+                <h4 class="font-semibold text-zds-link mb-2">Slack</h4>
+                <p class="text-sm text-zds-muted mb-2">Send security alerts to Slack channels via webhook.</p>
+                <p class="text-xs text-zds-dim">Config: webhook_url</p>
+            </div>
+        </div>
+    </div>
+</div>
+{{end}}

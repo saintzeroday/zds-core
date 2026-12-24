@@ -1,0 +1,248 @@
+{{define "content"}}
+<div class="space-y-6">
+    <div class="flex items-center justify-between">
+        <div>
+            <h2 class="text-2xl font-semibold tracking-tight">Sentinel Swarm</h2>
+            <p class="text-sm text-zds-dim mt-1">Defensive Endpoint AI Swarm, Multi-Host Correlation &amp; Signed Reversible Containment (Models Propose / Policy Authorizes)</p>
+        </div>
+        <span class="px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider
+            {{if eq .Posture "swarm_campaign_detected"}}sev-badge-critical
+            {{else if eq .Posture "elevated"}}sev-badge-high
+            {{else}}sev-badge-low{{end}}">
+            Posture: {{.Posture}}
+        </span>
+    </div>
+
+    {{if .Notice}}
+    <div class="p-3.5 rounded-2xl status-success text-xs">{{.Notice}}</div>
+    {{end}}
+    {{if .ErrorMsg}}
+    <div class="p-3.5 rounded-2xl sev-badge-critical text-xs">{{.ErrorMsg}}</div>
+    {{end}}
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="zds-card p-5">
+            <p class="text-[10px] font-mono uppercase tracking-wider text-zds-muted mb-1">Online Agents</p>
+            <p class="text-3xl font-semibold tabular-nums text-status-success">{{.OnlineCount}}</p>
+        </div>
+        <div class="sev-card-critical p-5">
+            <p class="text-[10px] font-mono uppercase tracking-wider text-zds-muted mb-1">Active Swarm Campaigns</p>
+            <p class="text-3xl font-semibold tabular-nums text-sev-critical">{{.ActiveCampaignCount}}</p>
+        </div>
+        <div class="sev-card-medium p-5">
+            <p class="text-[10px] font-mono uppercase tracking-wider text-zds-muted mb-1">Threat Bulletins</p>
+            <p class="text-3xl font-semibold tabular-nums text-status-warning">{{len .Bulletins}}</p>
+        </div>
+        <div class="zds-card p-5">
+            <p class="text-[10px] font-mono uppercase tracking-wider text-zds-muted mb-1">Containment Receipts</p>
+            <p class="text-3xl font-semibold tabular-nums text-zds-text">{{len .Receipts}}</p>
+        </div>
+    </div>
+
+    <!-- Polymorphic Kill-Chain Graph & Auto-Extracted Playbooks -->
+    {{if .AttackGraph.StagesObserved}}
+    <div class="zds-card">
+        <div class="zds-card-header flex items-center justify-between">
+            <h3 class="text-sm font-semibold">Polymorphic Kill-Chain Progression</h3>
+            {{if .AttackGraph.PredictedNextStage}}
+            <span class="text-xs font-mono text-status-warning">Predicted Next Tactic: {{.AttackGraph.PredictedNextStage}}</span>
+            {{end}}
+        </div>
+        <div class="zds-card-body space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+                {{range .AttackGraph.StagesObserved}}
+                <span class="px-2.5 py-1 text-xs font-mono sev-badge-critical">{{.}}</span>
+                {{end}}
+                {{if .AttackGraph.PolymorphicActive}}
+                <span class="px-2.5 py-0.5 text-xs font-semibold uppercase sev-badge-critical">Polymorphic Swarm Active ({{len .AttackGraph.AffectedAgents}} hosts)</span>
+                {{end}}
+            </div>
+            {{if .AttackGraph.Recommendations}}
+            <div class="space-y-1">
+                <p class="text-xs uppercase tracking-wider text-zds-muted">Suggested Operator Containment Targets (no_grant):</p>
+                {{range .AttackGraph.Recommendations}}
+                <div class="text-xs font-mono text-zds-dim">
+                    <span class="text-status-success">{{.Action}}</span> -&gt; <span class="text-zds-text">{{.Target}}</span> ({{.Reason}})
+                </div>
+                {{end}}
+            </div>
+            {{end}}
+        </div>
+    </div>
+    {{end}}
+
+    <!-- Correlated Campaigns -->
+    <div class="zds-card">
+        <div class="zds-card-header">
+            <h3 class="text-sm font-semibold">Correlated Multi-Host Campaigns</h3>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="zds-table">
+                <thead>
+                    <tr>
+                        <th>Severity</th>
+                        <th>Campaign ID</th>
+                        <th>Correlated Indicator</th>
+                        <th>Affected Hosts</th>
+                        <th>Status</th>
+                        <th>Authorization</th>
+                        <th>Operator Containment Decision</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Campaigns}}
+                    <tr>
+                        <td>
+                            <span class="px-2 py-0.5 rounded text-xs font-medium
+                                {{if eq .Severity "critical"}}sev-badge-critical
+                                {{else if eq .Severity "high"}}sev-badge-high
+                                {{else}}sev-badge-medium{{end}}">
+                                {{.Severity}}
+                            </span>
+                        </td>
+                        <td class="font-mono text-xs">{{.CampaignID}}</td>
+                        <td class="font-mono text-xs">{{truncate .Indicator 72}}</td>
+                        <td class="tabular-nums">{{len .AffectedAgents}}</td>
+                        <td class="text-xs font-medium">{{.Status}}</td>
+                        <td class="font-mono text-xs text-zds-muted">{{.Authorization}}</td>
+                        <td>
+                            {{if eq .Status "active_swarm_attack"}}
+                            <div class="flex flex-wrap items-center gap-2">
+                                <form method="POST" action="/edr/sentinel/campaigns/{{.CampaignID}}/approve" class="flex flex-wrap items-center gap-1.5">
+                                    <input type="hidden" name="csrf_token" value="{{csrf}}">
+                                    <select name="action" class="bg-surface-3 border border-surface-3 rounded px-2 py-1 text-xs text-zds-text">
+                                        <option value="">Sweep Only</option>
+                                        <option value="quarantine_file">Quarantine File</option>
+                                        <option value="block_ip">Block C2 IP</option>
+                                        <option value="terminate_pid">Terminate PID</option>
+                                    </select>
+                                    <input type="text" name="target" placeholder="path / IP / PID" class="bg-surface-3 border border-surface-3 rounded px-2 py-1 text-xs text-zds-text w-36">
+                                    <button type="submit" class="zds-btn zds-btn-primary !min-h-0 !py-1 !px-3 !text-xs">
+                                        Approve
+                                    </button>
+                                </form>
+                                <form method="POST" action="/edr/sentinel/campaigns/{{.CampaignID}}/dismiss" class="inline">
+                                    <input type="hidden" name="csrf_token" value="{{csrf}}">
+                                    <button type="submit" class="zds-btn zds-btn-ghost !min-h-0 !py-1 !px-3 !text-xs">
+                                        Dismiss
+                                    </button>
+                                </form>
+                            </div>
+                            {{else}}
+                            <span class="text-xs text-zds-dim">{{.DecidedBy}} ({{.DecidedAt}})</span>
+                            {{end}}
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr>
+                        <td colspan="7" class="text-center text-sm text-zds-muted py-6">No correlated multi-host swarm campaigns detected for this tenant.</td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Containment Receipts & 1-Click Rollback -->
+    <div class="zds-card">
+        <div class="zds-card-header">
+            <h3 class="text-sm font-semibold">Containment Receipts &amp; 1-Click Rollback</h3>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="zds-table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Agent</th>
+                        <th>Action</th>
+                        <th>Target</th>
+                        <th>Evidence SHA-256</th>
+                        <th>Result</th>
+                        <th>Rollback</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Receipts}}
+                    <tr>
+                        <td class="font-mono text-xs">{{.OrderID}}</td>
+                        <td class="font-mono text-xs">{{truncate .AgentID 12}}</td>
+                        <td class="font-mono text-xs">{{.Action}}</td>
+                        <td class="font-mono text-xs">{{truncate .Target 48}}</td>
+                        <td class="font-mono text-xs text-zds-muted">{{truncate .SHA256Before 16}}</td>
+                        <td class="text-xs">
+                            {{if .Executed}}<span class="text-status-success font-medium">verified</span>{{else}}<span class="text-sev-critical">{{.Error}}</span>{{end}}
+                        </td>
+                        <td>
+                            {{if and .Executed .RollbackToken (or (eq .Action "quarantine_file") (eq .Action "block_ip"))}}
+                            <form method="POST" action="/edr/sentinel/campaigns/{{.CampaignID}}/rollback" class="inline">
+                                <input type="hidden" name="csrf_token" value="{{csrf}}">
+                                <input type="hidden" name="agent_id" value="{{.AgentID}}">
+                                <input type="hidden" name="rollback_token" value="{{.RollbackToken}}">
+                                <button type="submit" class="zds-btn zds-btn-rosso !min-h-0 !py-1 !px-3 !text-xs">
+                                    Rollback
+                                </button>
+                            </form>
+                            {{else}}
+                            <span class="text-xs text-zds-dim">-</span>
+                            {{end}}
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr>
+                        <td colspan="7" class="text-center text-sm text-zds-muted py-6">No endpoint containment receipts recorded yet.</td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Recent Fleet Threat Bulletins -->
+    <div class="zds-card">
+        <div class="zds-card-header">
+            <h3 class="text-sm font-semibold">Recent Fleet Threat Bulletins</h3>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="zds-table">
+                <thead>
+                    <tr>
+                        <th>Severity</th>
+                        <th>Bulletin ID</th>
+                        <th>Origin Host</th>
+                        <th>Verdict</th>
+                        <th>Summary</th>
+                        <th>Evidence SHA-256</th>
+                        <th>Issued</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Bulletins}}
+                    <tr>
+                        <td>
+                            <span class="px-2 py-0.5 rounded text-xs font-medium
+                                {{if eq .Severity "critical"}}sev-badge-critical
+                                {{else if eq .Severity "high"}}sev-badge-high
+                                {{else if eq .Severity "medium"}}sev-badge-medium
+                                {{else}}sev-badge-low{{end}}">
+                                {{.Severity}}
+                            </span>
+                        </td>
+                        <td class="font-mono text-xs">{{.BulletinID}}</td>
+                        <td class="text-xs">{{.OriginHostname}}</td>
+                        <td class="text-xs font-medium">{{.Verdict}}</td>
+                        <td class="text-xs">{{truncate .Summary 96}}</td>
+                        <td class="font-mono text-xs text-zds-muted">{{truncate .EvidenceSHA256 16}}</td>
+                        <td class="text-xs text-zds-dim">{{.IssuedAt}}</td>
+                    </tr>
+                    {{else}}
+                    <tr>
+                        <td colspan="7" class="text-center text-sm text-zds-muted py-6">No Sentinel threat bulletins recorded yet.</td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{{end}}

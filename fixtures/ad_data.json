@@ -1,0 +1,75 @@
+{
+  "base_dn": "DC=corp,DC=local",
+  "domain_fqdn": "corp.local",
+  "users": [
+    {
+      "sam_account_name": "Administrator",
+      "enabled": true,
+      "password_never_expires": true,
+      "admin_count": true,
+      "last_logon": 133500000000000000,
+      "spns": [],
+      "encryption_types": 24
+    },
+    {
+      "sam_account_name": "svc_sql",
+      "enabled": true,
+      "password_never_expires": true,
+      "spns": ["MSSQLSvc/sql01.corp.local:1433"],
+      "admin_count": true,
+      "last_logon": 133500000000000000,
+      "encryption_types": 4
+    },
+    {
+      "sam_account_name": "jdoe",
+      "enabled": true,
+      "pre_auth_not_required": true,
+      "last_logon": 132000000000000000,
+      "encryption_types": 0
+    },
+    {
+      "sam_account_name": "old_user",
+      "enabled": true,
+      "reversible_encryption": true,
+      "last_logon": 130000000000000000,
+      "encryption_types": 3
+    },
+    {
+      "sam_account_name": "backup_admin",
+      "enabled": true,
+      "admin_count": true,
+      "last_logon": 133500000000000000,
+      "encryption_types": 24
+    }
+  ],
+  "computers": [
+    {
+      "sam_account_name": "DC01$",
+      "enabled": true,
+      "operating_system": "Windows Server 2022",
+      "is_domain_controller": true,
+      "spns": ["ldap/dc01.corp.local", "print/dc01.corp.local"],
+      "unconstrained_deleg": true
+    },
+    {
+      "sam_account_name": "WEB01$",
+      "enabled": true,
+      "operating_system": "Windows Server 2019",
+      "is_domain_controller": false,
+      "spns": ["HTTP/web01.corp.local"],
+      "unconstrained_deleg": true,
+      "rbcd": ["CN=SVC01,CN=Computers,DC=corp,DC=local"]
+    }
+  ],
+  "domain_policy": {
+    "min_password_length": 8,
+    "password_complexity": true,
+    "lockout_threshold": 0,
+    "password_history_count": 6,
+    "krbtgt_last_set": 132000000000000000,
+    "tombstone_lifetime": 60,
+    "ldap_signing_required": false,
+    "channel_binding_enabled": false,
+    "anonymous_access": true
+  }
+}

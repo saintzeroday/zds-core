@@ -1,0 +1,75 @@
+{
+  "vulns": [
+    {
+      "id": "GHSA-jfh8-c2jp-5v3q",
+      "summary": "Log4j Remote Code Execution",
+      "details": "Apache Log4j2 <=2.14.1 JNDI features used in configuration, log messages, and parameters do not protect against attacker controlled LDAP and other JNDI related endpoints.",
+      "aliases": ["CVE-2021-44228"],
+      "modified": "2024-01-15T00:00:00Z",
+      "published": "2021-12-10T00:00:00Z",
+      "database_specific": {},
+      "references": [
+        {"type": "ADVISORY", "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-44228"},
+        {"type": "FIX", "url": "https://github.com/apache/logging-log4j2/pull/608"}
+      ],
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "Maven",
+            "name": "org.apache.logging.log4j:log4j-core"
+          },
+          "ranges": [
+            {
+              "type": "ECOSYSTEM",
+              "events": [
+                {"introduced": "2.0-beta9"},
+                {"fixed": "2.17.1"}
+              ]
+            }
+          ],
+          "versions": ["2.0", "2.0.1", "2.0.2", "2.14.1"]
+        }
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
+        }
+      ]
+    },
+    {
+      "id": "GHSA-xvch-5gv4-984h",
+      "summary": "Prototype Pollution in minimist",
+      "details": "Affected versions of minimist are vulnerable to prototype pollution.",
+      "aliases": ["CVE-2021-44906"],
+      "modified": "2024-02-01T00:00:00Z",
+      "published": "2022-03-17T00:00:00Z",
+      "references": [
+        {"type": "ADVISORY", "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-44906"}
+      ],
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "npm",
+            "name": "minimist"
+          },
+          "ranges": [
+            {
+              "type": "ECOSYSTEM",
+              "events": [
+                {"introduced": "0"},
+                {"fixed": "1.2.6"}
+              ]
+            }
+          ]
+        }
+      ],
+      "severity": [
+        {
+          "type": "CVSS_V3",
+          "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+        }
+      ]
+    }
+  ]
+}

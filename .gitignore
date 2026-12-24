@@ -1,0 +1,18 @@
+runs/
+zds-core
+zds-core.db
+*.db
+/zds-agent
+zds-agent.exe
+vendor/
+zds-dynasty/
+.claude/worktrees/
+zds-core.db-shm
+zds-core.db-wal
+scripts/lab/.env
+config/local-vm-lab.yaml
+dist/
+
+# Python (Volatility plugins)
+__pycache__/
+*.pyc

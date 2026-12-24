@@ -1,0 +1,34 @@
+# ZDS Core — Local VM Lab Configuration
+# Copy to config/local-vm-lab.yaml and fill in your values.
+# NEVER commit the filled-in version.
+
+# Network range to scan (CIDR notation)
+target_range: "10.10.10.0/24"
+
+# Scan context: "internal" or "external"
+context: "internal"
+
+# Ports to scan (comma-separated, or empty for nmap top 1000)
+ports: "22,53,80,88,135,139,389,443,445,636,3268,3389,5985"
+
+# WinRM credentials for Windows enrichment (optional)
+# These are NOT stored in the binary — passed as CLI flags only.
+winrm:
+  user: "YOURDOMAIN\\Administrator"
+  password: "CHANGE_ME"
+  insecure: true  # use HTTP/5985 instead of HTTPS/5986
+
+# Database path (relative to project root)
+db_path: "zds-core.db"
+
+# Expected lab hosts (for validation script assertions)
+expected_hosts:
+  - ip: "10.10.10.20"
+    role: "domain-controller"
+    hostname: "dc01"
+  - ip: "10.10.10.30"
+    role: "workstation"
+    hostname: "ws01"
+
+# Output directory for validation runs
+output_dir: "runs/local-vm-lab"

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Mandiant Blog</title>
+    <link>https://www.mandiant.com/resources/blog</link>
+    <description>Mandiant Threat Intelligence</description>
+    <item>
+      <title>UNC3886 Exploits Fortinet and VMware Zero-Days</title>
+      <link>https://www.mandiant.com/resources/blog/unc3886-fortinet-vmware</link>
+      <pubDate>Thu, 14 Mar 2024 00:00:00 +0000</pubDate>
+      <description>Mandiant identified UNC3886 exploiting CVE-2022-41328 in FortiOS and CVE-2023-34048 in VMware vCenter.</description>
+      <content:encoded><![CDATA[
+        <p>UNC3886 deployed THINCRUST and CASTLETAP backdoors after exploiting CVE-2022-41328.</p>
+        <p>C2 infrastructure: 45.63.47.100, malware-cdn.example.net</p>
+        <p>MITRE: T1190, T1059.001</p>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>APT29 Phishing Campaign Leverages Microsoft Teams</title>
+      <link>https://www.mandiant.com/resources/blog/apt29-teams-phishing</link>
+      <pubDate>Mon, 11 Mar 2024 00:00:00 +0000</pubDate>
+      <description>APT29 used Microsoft Teams for phishing to deliver credential harvesting pages.</description>
+      <content:encoded><![CDATA[
+        <p>No CVEs exploited. Campaign used social engineering and token theft.</p>
+        <p>IOCs: credential-harvest.example.org, 91.215.85.200</p>
+        <p>SHA256: a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2</p>
+        <p>T1566.001, T1528</p>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>Sandworm Targets Ukrainian Energy Sector</title>
+      <link>https://www.mandiant.com/resources/blog/sandworm-ukraine-energy</link>
+      <pubDate>Fri, 08 Mar 2024 00:00:00 +0000</pubDate>
+      <description>Sandworm exploited CVE-2023-38831 in WinRAR to deploy INDUSTROYER2 variant.</description>
+      <content:encoded><![CDATA[
+        <p>The attack leveraged CVE-2023-38831 followed by custom ICS malware.</p>
+        <p>C2: 185.174.100.50</p>
+        <p>T1203, T0831</p>
+      ]]></content:encoded>
+    </item>
+  </channel>
+</rss>

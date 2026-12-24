@@ -1,0 +1,58 @@
+{
+  "data": {
+    "affected_items": [
+      {
+        "id": "001",
+        "name": "web-server-01",
+        "ip": "10.0.1.10",
+        "status": "active",
+        "os": {
+          "arch": "x86_64",
+          "codename": "focal",
+          "major": "20",
+          "minor": "04",
+          "name": "Ubuntu",
+          "platform": "ubuntu",
+          "uname": "Linux |web-server-01 |5.4.0-42-generic |#46-Ubuntu SMP x86_64",
+          "version": "20.04.6 LTS"
+        },
+        "version": "Wazuh v4.7.2",
+        "group": ["default", "linux"],
+        "dateAdd": "2024-01-15 10:30:00",
+        "lastKeepAlive": "2024-03-09 14:22:33",
+        "node_name": "node01",
+        "registerIP": "10.0.1.10",
+        "manager": "wazuh-manager",
+        "configSum": "ab73af41699f13fdd81903b5f23d8d00",
+        "mergedSum": "f1a9e24e02ba4cc5ea80a9d3feb3bb9a"
+      },
+      {
+        "id": "002",
+        "name": "dc-01",
+        "ip": "10.0.1.5",
+        "status": "disconnected",
+        "os": {
+          "arch": "x86_64",
+          "codename": "",
+          "major": "10",
+          "minor": "0",
+          "name": "Microsoft Windows Server 2019 Datacenter",
+          "platform": "windows",
+          "uname": "Microsoft Windows Server 2019 Datacenter 10.0.17763",
+          "version": "10.0.17763"
+        },
+        "version": "Wazuh v4.7.1",
+        "group": ["default", "windows"],
+        "dateAdd": "2024-01-10 08:15:00",
+        "lastKeepAlive": "2024-03-08 23:59:59",
+        "node_name": "node01",
+        "registerIP": "10.0.1.5",
+        "manager": "wazuh-manager",
+        "configSum": "cd82e4a1b3c5f6d7e8f9a0b1c2d3e4f5",
+        "mergedSum": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6"
+      }
+    ],
+    "total_affected_items": 2,
+    "total_failed_items": 0
+  }
+}

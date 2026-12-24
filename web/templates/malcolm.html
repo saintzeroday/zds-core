@@ -1,0 +1,51 @@
+{{define "content"}}
+<div class="flex flex-wrap items-start justify-between gap-4 mb-8">
+    <div><p class="text-xs font-semibold uppercase tracking-wider text-zds-dim mb-2">Network traffic analysis</p><h2 class="text-2xl font-semibold tracking-tight">Malcolm</h2><p class="text-sm text-zds-dim mt-1">CISA / Idaho National Laboratory · packet analysis and detection evidence</p></div>
+    <div class="flex gap-3"><a href="/malcolm" class="px-4 py-2 rounded-lg border border-surface-3 text-sm">Refresh</a>{{if .MalcolmURL}}<a href="{{.MalcolmURL}}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg border border-surface-3 text-sm">Open Malcolm</a>{{end}}</div>
+</div>
+<div class="zds-card zds-card-body mb-6" id="malcolm-runtime" data-active="{{.RuntimeJob.Active}}" data-available="{{.RuntimeAvailable}}">
+    <h3 class="text-sm font-semibold">Local runtime controls</h3>
+    <p class="text-sm text-zds-muted mt-2">Start the prepared Malcolm installation on this computer, or check that its capture workers are connected. Its dedicated VM uses 8 CPUs and up to 24 GiB of memory.</p>
+    <div class="flex flex-wrap gap-3 mt-4">
+        <form method="POST" action="/malcolm/runtime/start"><input type="hidden" name="csrf_token" value="{{csrf}}"><button type="submit" {{if or (not .RuntimeAvailable) .RuntimeJob.Active}}disabled{{end}} class="px-4 py-2 rounded-lg border border-surface-3 text-sm font-medium">Start Malcolm</button></form>
+        <form method="POST" action="/malcolm/runtime/check"><input type="hidden" name="csrf_token" value="{{csrf}}"><button type="submit" {{if or (not .RuntimeAvailable) .RuntimeJob.Active}}disabled{{end}} class="px-4 py-2 rounded-lg border border-surface-3 text-sm font-medium">Check capture workers</button></form>
+        <form method="POST" action="/malcolm/runtime/stop"><input type="hidden" name="csrf_token" value="{{csrf}}"><button type="submit" {{if or (not .RuntimeAvailable) .RuntimeJob.Active}}disabled{{end}} class="px-4 py-2 rounded-lg border border-surface-3 text-sm font-medium">Stop Malcolm</button></form>
+    </div>
+    {{if not .RuntimeAvailable}}<p class="text-xs text-zds-dim mt-3">Local controls require the prepared ZDS installation and its local connection settings.</p>{{end}}
+    <p class="text-xs text-zds-dim mt-3">Stopping retains captures and imported findings, and leaves the dedicated VM available. Starting uses images already prepared on this computer.</p>
+    <p role="status" id="malcolm-runtime-status" class="text-sm mt-4">{{if .RuntimeJob.State}}{{.RuntimeJob.Action}}: {{.RuntimeJob.State}}{{end}}</p>
+    <p id="malcolm-runtime-message" class="text-sm text-zds-muted mt-2">{{if .RuntimeJob.Active}}The local action is running. Startup may take several minutes.{{else}}{{.RuntimeJob.Message}}{{end}}</p>
+</div>
+<script src="/static/malcolm.js" defer></script>
+{{if .Problem}}<div role="alert" class="zds-card zds-card-body mb-6"><p>{{.Problem}}</p></div>{{end}}
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <div class="zds-card zds-card-body"><p class="text-xs uppercase text-zds-dim">Local connection</p><p id="malcolm-connection" class="text-lg font-semibold mt-2">{{if .Connected}}Connected{{else if .Configured}}Unavailable{{else}}Not configured{{end}}</p><p id="malcolm-connection-problem" class="text-xs text-zds-muted mt-2">{{.ConnectionProblem}}</p></div>
+    <div class="zds-card zds-card-body"><p class="text-xs uppercase text-zds-dim">Upstream version</p><p id="malcolm-version" class="text-lg font-semibold mt-2">{{if .Connected}}{{.Health.Version}}{{else}}—{{end}}</p></div>
+    <div class="zds-card zds-card-body"><p class="text-xs uppercase text-zds-dim">Indexing services</p><p id="malcolm-readiness" class="text-lg font-semibold mt-2">{{if .Connected}}{{if .Health.Ready}}Ready{{else}}Starting or degraded{{end}}{{else}}Unknown{{end}}</p><p class="text-xs text-zds-dim mt-2">Capture workers may still be starting.</p></div>
+</div>
+<div class="zds-card zds-card-body mb-6"><h3 class="text-sm font-semibold">Analyze packet captures</h3><p class="text-sm text-zds-muted mt-2">Open the local Malcolm interface to upload captures, investigate sessions in Arkime, and explore network dashboards. Import selected results below to associate them with this customer in ZDS.</p><p class="text-xs text-zds-dim mt-2">The Malcolm link opens on the browser's computer. Connection status describes the service on the Core host. Uploaded evidence can be imported while that service is offline.</p></div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+<form method="POST" action="/malcolm/import" enctype="multipart/form-data" class="zds-card zds-card-body">
+    <h3 class="text-sm font-semibold">Import analysis results</h3><p class="text-sm text-zds-muted mt-2">Choose a complete Malcolm document-lookup JSON export, up to 8 MiB and 500 documents. Every document must involve the selected asset's IP.</p>
+    <input type="hidden" name="csrf_token" value="{{csrf}}"><input type="hidden" name="tenant_id" value="{{.MalcolmTenantID}}">
+    <label class="block text-sm mt-4" for="import-asset">Existing customer asset</label><select id="import-asset" name="asset_id" required class="w-full mt-2 bg-surface-1 border border-surface-3 rounded-lg p-2"><option value="">Choose an asset</option>{{range .Assets}}<option value="{{.AssetID}}"{{if eq .AssetID $.SelectedAssetID}} selected{{end}}>{{.IPAddress}} · {{.Hostname}}</option>{{end}}</select>
+    <label class="block text-sm mt-4" for="malcolm-export">Malcolm JSON export</label><input id="malcolm-export" type="file" name="export" accept="application/json,.json" required class="block text-sm mt-2">
+    <button type="submit" class="mt-4 px-4 py-2 rounded-lg border border-surface-3 text-sm font-medium">Import into selected customer</button>
+</form>
+<form method="POST" action="/malcolm/sync" class="zds-card zds-card-body">
+    <h3 class="text-sm font-semibold">Retrieve local Malcolm results</h3><p class="text-sm text-zds-muted mt-2">Retrieve one asset's source or destination traffic within an explicit UTC time range of up to 24 hours. Narrow the range if more than 500 documents match.</p>
+    <input type="hidden" name="csrf_token" value="{{csrf}}"><input type="hidden" name="tenant_id" value="{{.MalcolmTenantID}}">
+    <label class="block text-sm mt-4" for="sync-asset">Existing customer asset</label><select id="sync-asset" name="asset_id" required class="w-full mt-2 bg-surface-1 border border-surface-3 rounded-lg p-2"><option value="">Choose an asset</option>{{range .Assets}}<option value="{{.AssetID}}"{{if eq .AssetID $.SelectedAssetID}} selected{{end}}>{{.IPAddress}} · {{.Hostname}}</option>{{end}}</select>
+    <label class="block text-sm mt-4" for="direction">Asset is the</label><select id="direction" name="direction" class="w-full mt-2 bg-surface-1 border border-surface-3 rounded-lg p-2"><option value="destination">Destination</option><option value="source"{{if eq .Direction "source"}} selected{{end}}>Source</option></select>
+    <label class="block text-sm mt-4" for="malcolm-from">From (UTC)</label><input id="malcolm-from" name="from" value="{{.From}}" required class="w-full mt-2 bg-surface-1 border border-surface-3 rounded-lg p-2">
+    <label class="block text-sm mt-4" for="malcolm-to">To (UTC)</label><input id="malcolm-to" name="to" value="{{.To}}" required class="w-full mt-2 bg-surface-1 border border-surface-3 rounded-lg p-2">
+    <button type="submit" {{if not .Connected}}disabled{{end}} class="mt-4 px-4 py-2 rounded-lg border border-surface-3 text-sm font-medium">Retrieve and import</button>
+</form>
+</div>
+{{if .SelectedBatch}}
+<div class="zds-card mb-6"><div class="zds-card-header"><h3 class="text-sm font-semibold">Imported evidence #{{.SelectedBatch.ID}}</h3><p class="text-xs text-zds-muted mt-2">{{.SelectedBatch.DocumentCount}} documents · {{.SelectedBatch.AlertCount}} alert documents · asset #{{.SelectedBatch.AssetID}}. Repeated documents reuse existing findings.</p><p class="text-xs text-zds-dim mt-2">{{.SelectedBatch.Provenance}}</p><p class="text-xs mt-3"><a href="/findings">View customer findings</a> · <a href="/malcolm/exports/{{.SelectedBatch.ID}}">Download original export</a></p></div>
+<div class="overflow-x-auto"><table class="zds-table"><thead><tr><th>Observed</th><th>Source → destination</th><th>Type</th><th>Detection / session</th></tr></thead><tbody>{{range .Documents}}<tr><td>{{.Timestamp.Format "2006-01-02 15:04:05Z"}}</td><td>{{.SourceIP}} → {{.DestinationIP}}{{if .DestinationPort}}:{{.DestinationPort}}{{end}}</td><td>{{if .Provider}}{{.Provider}} · {{end}}{{.Kind}}{{if .Severity}} · {{.Severity}}{{end}}</td><td>{{if .Signature}}{{.Signature}}{{else}}{{.Transport}} observation{{end}}{{if .CommunityID}}<br><span class="text-xs text-zds-dim">{{.CommunityID}}</span>{{end}}{{if .ZeekUID}}<br><span class="text-xs text-zds-dim">{{.ZeekUID}}</span>{{end}}</td></tr>{{else}}<tr><td colspan="4">No documents matched this search. This does not establish that the asset is secure.</td></tr>{{end}}</tbody></table></div></div>
+{{end}}
+<div class="zds-card mb-6"><div class="zds-card-header"><h3 class="text-sm font-semibold">Customer import history</h3><p class="text-xs text-zds-dim mt-1">Latest 50 imports for the selected customer</p></div><div class="overflow-x-auto"><table class="zds-table"><thead><tr><th>Import</th><th>Asset</th><th>Documents</th><th>Alerts</th><th>Imported</th></tr></thead><tbody>{{range .Batches}}<tr><td><a href="/malcolm?batch={{.ID}}">#{{.ID}}</a></td><td>#{{.AssetID}}</td><td>{{.DocumentCount}}</td><td>{{.AlertCount}}</td><td>{{.ImportedAt}}</td></tr>{{else}}<tr><td colspan="5" class="text-center text-zds-dim py-8">No Malcolm evidence imported for this customer.</td></tr>{{end}}</tbody></table></div></div>
+<p class="text-xs text-zds-dim">Imports require a signed-in browser on the Core host. Network observations remain evidence; explicit Suricata alerts appear in Findings. An alert is a detection assertion, not proof of compromise.</p>
+{{end}}

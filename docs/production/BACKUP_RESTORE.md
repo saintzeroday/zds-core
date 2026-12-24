@@ -1,0 +1,13 @@
+# Portable custody backup and restore
+
+`staging backup` operates while the runtime is stopped and the existing exclusive runtime lock is held. It first validates the exact custody inventory, predecessor lineage and trusted pins through the existing Proof verifier. It emits a versioned tenant-bound archive encrypted/authenticated with AES-256-GCM using a separately managed 32-byte key. Each selected entry includes class, retention metadata and SHA256. The archive expires after 30 days. A truncated, altered, expired or foreign-tenant archive cannot yield entries.
+
+The only current CLI inclusion is verified portable `evidence.json`: sanitized Assessment observations and remediation Proof, including their public verification material. Private issuer/Proof signing keys, JWTs, connector credentials, raw imports, SQLite, runtime configuration and token maps are excluded. Key recovery material must never be co-packaged. Library records support public key metadata, but importing a public metadata snapshot never grants signing authority.
+
+`staging restore-evidence` takes an independently authorized tenant, separate encryption key and separately trusted Proof pins. It verifies the complete archive and existing offline Proof checks before creating a fresh private destination. It restores only evidence and an explicit `runtime_enabled:false` marker. It cannot overwrite a live instance. The original `staging verify` verifies the restored artifact independently of the source DB/ledger.
+
+This is **offline evidence restoration**, not full operational backup/failover. The embedded SaintChain database combines public history with its signing seed. Copying it into ordinary backup would violate key exclusion. A separately approved signing-key escrow/HSM recovery interface, classified operational database snapshot and complete restore/fencing procedure remain blockers for a production readiness candidate. Do not silently reconstruct trust from untrusted backup material.
+
+Archive retention enforcement rejects expired copies; physical deletion and media lifecycle remain the backup operator's governed responsibility. Source protected evidence is not deleted automatically. Filesystem atomic writes/fsync bound partial output, but a process kill is not proof of hardware power-loss durability. Failed temporary output must be retained for inspection and cannot be treated as a completed backup.
+
+SQLite documentation used when defining the boundary: https://www.sqlite.org/backup.html and https://www.sqlite.org/wal.html. Never copy a live WAL database as an ordinary file snapshot; this implementation avoids that claim entirely.

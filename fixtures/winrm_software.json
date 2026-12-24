@@ -1,0 +1,37 @@
+[
+  {
+    "DisplayName": "Microsoft Visual C++ 2019 X64 Minimum Runtime - 14.29.30139",
+    "DisplayVersion": "14.29.30139",
+    "Publisher": "Microsoft Corporation"
+  },
+  {
+    "DisplayName": "Google Chrome",
+    "DisplayVersion": "122.0.6261.112",
+    "Publisher": "Google LLC"
+  },
+  {
+    "DisplayName": "Microsoft .NET Runtime - 6.0.27 (x64)",
+    "DisplayVersion": "6.0.27.31211",
+    "Publisher": "Microsoft Corporation"
+  },
+  {
+    "DisplayName": "7-Zip 23.01 (x64)",
+    "DisplayVersion": "23.01",
+    "Publisher": "Igor Pavlov"
+  },
+  {
+    "DisplayName": "Notepad++ (64-bit x64)",
+    "DisplayVersion": "8.6.4",
+    "Publisher": "Notepad++ Team"
+  },
+  {
+    "DisplayName": "",
+    "DisplayVersion": "1.0",
+    "Publisher": "Hidden Update"
+  },
+  {
+    "DisplayName": "Windows Admin Center",
+    "DisplayVersion": "2.1.2",
+    "Publisher": "Microsoft Corporation"
+  }
+]

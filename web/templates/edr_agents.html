@@ -1,0 +1,152 @@
+{{define "content"}}
+<div class="flex items-center justify-between mb-8">
+    <div>
+        <h2 class="text-2xl font-semibold tracking-tight">EDR Agents</h2>
+        <p class="text-sm text-zds-dim mt-1">Endpoint detection and response agent inventory</p>
+    </div>
+</div>
+
+<div class="zds-card">
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>IP</th>
+                    <th>OS</th>
+                    <th>Status</th>
+                    <th>Version</th>
+                    <th>Last Keepalive</th>
+                    <th>Group</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Agents}}
+                <tr>
+                    <td class="font-mono">{{.ID}}</td>
+                    <td class="font-medium text-zds-text">
+                        {{.Hostname}}
+                    </td>
+                    <td class="font-mono">{{.IPAddress}}</td>
+                    <td>{{.OSFamily}}</td>
+                    <td>
+                        {{if eq .Status "active"}}
+                        <span class="px-2 py-0.5 rounded text-xs font-medium status-active">active</span>
+                        {{else}}
+                        <span class="px-2 py-0.5 rounded text-xs font-medium status-failed">{{if .Status}}{{.Status}}{{else}}disconnected{{end}}</span>
+                        {{end}}
+                    </td>
+                    <td class="font-mono">{{.AgentVersion}}</td>
+                    <td class="font-mono tabular-nums text-zds-muted whitespace-nowrap">{{if not .LastHeartbeat.IsZero}}{{.LastHeartbeat.Format "2006-01-02 15:04"}}{{else}}—{{end}}</td>
+                    <td class="font-mono text-xs text-zds-dim">{{if ge (len .AgentID) 8}}{{slice .AgentID 0 8}}{{else}}{{.AgentID}}{{end}}</td>
+                    <td>
+                        {{if eq .Status "active"}}
+                        <form method="POST" action="/edr/agents/revoke" onsubmit="return confirm('Revoke {{.Hostname}}? It will stop receiving work and be told to stand down.');">
+                            <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                            <input type="hidden" name="agent_id" value="{{.AgentID}}">
+                            <button type="submit" class="zds-btn zds-btn-rosso !min-h-0 !py-1 !px-3 !text-xs">Revoke</button>
+                        </form>
+                        {{else}}<span class="text-zds-dim text-xs">—</span>{{end}}
+                    </td>
+                </tr>
+                {{else}}
+                <tr><td colspan="9" class="text-center text-zds-dim py-8">No agents found</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Command & Control: dispatch a command/scan to an agent (runs locally, reports back) -->
+<div class="zds-card zds-card-body mt-8">
+    <h3 class="text-lg font-semibold mb-1">Run on agent</h3>
+    <p class="text-sm text-zds-dim mb-4">Dispatch a command or scan to an agent. It runs locally on the endpoint and reports the result back — no inbound connection required.</p>
+    <form method="POST" action="/edr/agents/dispatch" class="flex flex-wrap items-end gap-3">
+        <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+        <div>
+            <label class="block text-xs text-zds-muted mb-1">Agent</label>
+            <select name="agent_id" class="bg-surface-2 border border-surface-3 rounded px-2 py-1 text-sm" required>
+                {{range .Agents}}<option value="{{.AgentID}}">{{.Hostname}} ({{.IPAddress}})</option>{{end}}
+            </select>
+        </div>
+        <div>
+            <label class="block text-xs text-zds-muted mb-1">Command</label>
+            <select name="command" class="bg-surface-2 border border-surface-3 rounded px-2 py-1 text-sm">
+                {{range .Commands}}<option value="{{.}}">{{.}}</option>{{end}}
+            </select>
+        </div>
+        <div class="flex-1 min-w-[260px]">
+            <label class="block text-xs text-zds-muted mb-1">Params (command line for run_command)</label>
+            <input type="text" name="params" placeholder="hostname" class="w-full bg-surface-2 border border-surface-3 rounded px-2 py-1 text-sm font-mono">
+        </div>
+        <button type="submit" class="zds-btn zds-btn-primary !min-h-0 !py-1.5 !px-4 !text-xs">Dispatch</button>
+    </form>
+</div>
+
+<!-- Task activity -->
+<div class="zds-card mt-6">
+    <div class="zds-card-header">
+        <h3 class="text-lg font-semibold">Task activity</h3>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead><tr><th>Time</th><th>Agent</th><th>Command</th><th>Params</th><th>Status</th><th>Exit</th><th>Output</th></tr></thead>
+            <tbody id="task-activity-body">
+                {{range .Tasks}}
+                <tr>
+                    <td class="font-mono tabular-nums text-zds-muted whitespace-nowrap">{{.CreatedAt.Format "01-02 15:04"}}</td>
+                    <td class="font-mono text-xs">{{if ge (len .AgentID) 8}}{{slice .AgentID 0 8}}{{else}}{{.AgentID}}{{end}}</td>
+                    <td class="font-mono text-xs">{{.Command}}</td>
+                    <td class="font-mono text-xs max-w-[180px] truncate">{{.Params}}</td>
+                    <td><span class="px-2 py-0.5 rounded text-xs font-medium {{if eq .Status "completed"}}status-active{{else if eq .Status "failed"}}status-failed{{else}}status-pending{{end}}">{{.Status}}</span></td>
+                    <td class="font-mono tabular-nums">{{.ExitCode}}</td>
+                    <td class="font-mono text-xs max-w-[320px] truncate" title="{{.Result}}">{{.Result}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="7" class="text-center text-zds-dim py-8">No tasks dispatched yet</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+// Live-refresh the task activity table so dispatched results appear without a
+// manual reload (a command's result lands on the agent's next report).
+(function () {
+  var body = document.getElementById("task-activity-body");
+  if (!body) return;
+  function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML; }
+  function badge(st) {
+    var c = st === "completed" ? "status-active" : (st === "failed" ? "status-failed" : "status-pending");
+    return '<span class="px-2 py-0.5 rounded text-xs font-medium ' + c + '">' + esc(st) + "</span>";
+  }
+  function refresh() {
+    fetch("/edr/agents/tasks.json", { headers: { "Accept": "application/json" } })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(function (tasks) {
+        if (!Array.isArray(tasks) || tasks.length === 0) {
+          body.innerHTML = '<tr><td colspan="7" class="text-center text-zds-dim py-8">No tasks dispatched yet</td></tr>';
+          return;
+        }
+        body.innerHTML = tasks.map(function (t) {
+          return '<tr>' +
+            '<td class="font-mono tabular-nums text-zds-muted whitespace-nowrap">' + esc(t.time) + '</td>' +
+            '<td class="font-mono text-xs">' + esc(t.agent) + '</td>' +
+            '<td class="font-mono text-xs">' + esc(t.command) + '</td>' +
+            '<td class="font-mono text-xs max-w-[180px] truncate">' + esc(t.params) + '</td>' +
+            '<td>' + badge(t.status) + '</td>' +
+            '<td class="font-mono tabular-nums">' + esc(t.exit) + '</td>' +
+            '<td class="font-mono text-xs max-w-[320px] truncate" title="' + esc(t.output) + '">' + esc(t.output) + '</td>' +
+          '</tr>';
+        }).join("");
+      })
+      .catch(function () { /* leave the server-rendered rows in place on error */ });
+  }
+  refresh();
+  setInterval(refresh, 4000);
+})();
+</script>
+{{end}}

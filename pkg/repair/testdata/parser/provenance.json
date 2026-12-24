@@ -1,0 +1,9 @@
+{
+  "source": "codex-autonomy/pilot (September 9 local pilot)",
+  "kind": "preserved development fixtures, not unseen benchmark or fresh model response",
+  "sha256": {
+    "cases.json": "fcf76448c1ecf11536151c49dee395daf818203a19c0e8f4480b06aea703eeb9",
+    "source/worker.py": "972f3341339ca87868394ba32cb39b9c0dc3aed5c64e3f97f6d79e23819833c1",
+    "current-session-proposal.json": "fd8c79a90a8f134bea5ec7da8729419f42cd79d0eb62ec9ba124adfe38866a8d"
+  }
+}

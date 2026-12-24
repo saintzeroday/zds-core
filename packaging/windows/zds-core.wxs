@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  zds-core.wxs - WiX v4 installer source for the ZDS Core SERVER.
+
+  Target toolset: WiX Toolset v4 (wix build). The WixToolset.Util extension and
+  the firewall extension are required for the inbound firewall rule; the schema
+  otherwise uses only core WiX v4.
+
+  XML-comment note: XML forbids a literal double hyphen inside comments, so the
+  prose below refers to command-line flags by name (e.g. "the install flag",
+  "the port flag") rather than with their dashes. The flags themselves appear,
+  correctly dashed, only inside element attribute VALUES, which is legal.
+
+  What this MSI does:
+    - Installs zds-core.exe into "C:\Program Files\ZDS Core\".
+    - Creates the writable data directory %ProgramData%\zds-core (the binary
+      also creates it on first run; we create it here so an admin can pre-seed
+      or ACL it, and so uninstall accounting is explicit).
+    - Registers the "ZDSCore" Windows service via WiX ServiceInstall and
+      ServiceControl elements (NOT via a CustomAction that shells out to the
+      binary's own serve-install path).
+    - Opens an inbound firewall rule for the API port (default 8443).
+    - Supports clean major upgrades.
+
+  WHY ServiceInstall instead of a CustomAction that runs the binary's
+  serve-install path:
+    The binary's own serve-install path is the right tool for hand installs
+    from the console (it captures whatever flags the operator typed). But inside
+    an MSI it is the wrong tool: a shell-out CustomAction is not transactional,
+    the installer cannot roll it back if a later step fails, and Add/Remove
+    Programs would not own the service. WiX ServiceInstall registers the service
+    through the MSI's ServiceInstall table, so the service is fully tracked,
+    rolled back on failure, and removed on uninstall - the supported, auditable
+    path.
+
+  Build:
+    wix build zds-core.wxs -ext WixToolset.Util.wixext -d Version=2.0.0 -o zds-core.msi
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:fw="http://wixtoolset.org/schemas/v4/wxs/firewall">
+  <!--
+    Security notes:
+      - No API key is taken on the msiexec command line or placed in the
+        service arguments (both are readable: MSI logs, the registry ImagePath).
+        On first start the service generates a random key in
+        %ProgramData%\zds-core\api.key, readable only by SYSTEM and
+        Administrators. Read it from an elevated prompt with the binary's
+        apikey show command.
+      - The service binds all interfaces (remote agents need it) and defaults
+        to TLS; USETLS=0 is possible but the server warns about plaintext.
+  -->
+
+  <!--
+    UpgradeCode is the STABLE identity of this product line. It must never
+    change across versions; MajorUpgrade keys off it to find and remove older
+    installs. (Product Id auto-generates per build; only UpgradeCode is fixed.)
+  -->
+  <Package Name="ZDS Core Server"
+           Manufacturer="ZDS Security"
+           Version="$(var.Version)"
+           UpgradeCode="6F3A2C10-1B7E-4D9A-9C2F-7E1A0B5D8C40"
+           Scope="perMachine"
+           Compressed="yes">
+
+    <!--
+      MajorUpgrade: uninstall any older version before installing the new one.
+      Downgrades are blocked with a clear message. Scheduled afterInstallExecute
+      so the new files are staged before the old service/files are torn down,
+      minimizing service downtime during upgrade.
+    -->
+    <MajorUpgrade Schedule="afterInstallExecute"
+                  DowngradeErrorMessage="A newer version of ZDS Core Server is already installed." />
+
+    <MediaTemplate EmbedCab="yes" />
+
+    <!--
+      Public properties (overridable on the msiexec command line or in a
+      transform):
+        PORT   - inbound API port and the value used for the firewall rule.
+        USETLS - "1" (default) selects the TLS service variant (adds the tls
+                 flag); "0" serves plain HTTP.
+      e.g. msiexec /i zds-core.msi PORT=8443
+      APIKEY is no longer accepted (see the security notes above); the
+      launch condition below fails the install if it is supplied, rather than
+      silently ignoring it.
+    -->
+    <Property Id="PORT" Value="8443" />
+    <Property Id="USETLS" Value="1" />
+    <Launch Condition="Installed OR NOT APIKEY"
+            Message="APIKEY is no longer accepted. The ZDS Core service generates a protected API key in %ProgramData%\zds-core\api.key on first start; read it with: zds-core.exe apikey show (elevated)." />
+
+    <!-- ============================ DIRECTORIES ============================ -->
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="ZDS Core" />
+    </StandardDirectory>
+
+    <!--
+      %ProgramData%\zds-core - the writable, machine-wide data directory where
+      the server stores zds-core.db, the chain ledger, agent CA, and runs/.
+      Program Files is read-only for a service, so data must live here.
+    -->
+    <StandardDirectory Id="CommonAppDataFolder">
+      <Directory Id="DATAFOLDER" Name="zds-core" />
+    </StandardDirectory>
+
+    <!-- ============================ COMPONENTS ============================ -->
+
+    <!--
+      Main executable plus the Windows service.
+      ServiceInstall registers "ZDSCore" as LocalSystem, auto-start.
+      Service arguments mirror a console install: the serve command plus the
+      bind and port flags. The optional tls toggle is handled by a separate
+      component (below) so we can condition it on USETLS without duplicating the
+      whole service row.
+    -->
+    <ComponentGroup Id="ServerComponents" Directory="INSTALLFOLDER">
+
+      <Component Id="ZdsCoreExe" Guid="*" Condition="USETLS=&quot;0&quot;">
+        <File Id="zds_core_exe" Source="zds-core.exe" KeyPath="yes" />
+
+        <!--
+          ServiceInstall: create the service.
+            Type=ownProcess, Start=auto, ErrorControl=normal.
+            Account omitted => LocalSystem (NT AUTHORITY\SYSTEM).
+            Arguments: the serve command, an explicit all-interfaces bind and
+            the port. The %ProgramData% DB path is the binary's own default on
+            Windows, so no db flag is needed. No API key appears here.
+        -->
+        <ServiceInstall Id="ZdsCoreSvc"
+                        Name="ZDSCore"
+                        DisplayName="ZDS Core Server"
+                        Description="Zero Day Security Core - REST API server and web dashboard."
+                        Type="ownProcess"
+                        Start="auto"
+                        ErrorControl="normal"
+                        Arguments="serve --bind 0.0.0.0 --port [PORT]"
+                        Vital="yes" />
+
+        <!-- Start on install/upgrade, stop and remove on uninstall. -->
+        <ServiceControl Id="ZdsCoreSvcControl"
+                        Name="ZDSCore"
+                        Start="install"
+                        Stop="both"
+                        Remove="uninstall"
+                        Wait="yes" />
+
+        <!--
+          Inbound firewall rule for the API port. FirewallException (firewall
+          extension) creates and removes the rule transactionally with the
+          component - cleaner than a netsh CustomAction and rolled back on
+          failure. See README for the netsh equivalent if the extension is
+          unavailable.
+        -->
+        <fw:FirewallException Id="ZdsCoreInbound"
+                              Name="ZDS Core Server (TCP [PORT])"
+                              Port="[PORT]"
+                              Protocol="tcp"
+                              Scope="any"
+                              Profile="all" />
+      </Component>
+
+      <!--
+        TLS variant of the service component. Identical to the above but adds
+        the tls flag. Exactly one of the two is installed, gated on USETLS, so
+        the "ZDSCore" service is only ever created once.
+      -->
+      <Component Id="ZdsCoreExeTls" Guid="*" Condition="USETLS=&quot;1&quot;">
+        <File Id="zds_core_exe_tls" Source="zds-core.exe" KeyPath="yes" />
+
+        <ServiceInstall Id="ZdsCoreSvcTls"
+                        Name="ZDSCore"
+                        DisplayName="ZDS Core Server"
+                        Description="Zero Day Security Core - REST API server and web dashboard."
+                        Type="ownProcess"
+                        Start="auto"
+                        ErrorControl="normal"
+                        Arguments="serve --tls --bind 0.0.0.0 --port [PORT]"
+                        Vital="yes" />
+
+        <ServiceControl Id="ZdsCoreSvcControlTls"
+                        Name="ZDSCore"
+                        Start="install"
+                        Stop="both"
+                        Remove="uninstall"
+                        Wait="yes" />
+
+        <fw:FirewallException Id="ZdsCoreInboundTls"
+                              Name="ZDS Core Server (TCP [PORT])"
+                              Port="[PORT]"
+                              Protocol="tcp"
+                              Scope="any"
+                              Profile="all" />
+      </Component>
+    </ComponentGroup>
+
+    <!--
+      Data directory component. A RegistryValue under HKLM is the KeyPath so the
+      directory is tracked and removed (if empty) on uninstall. The DB and runs/
+      created at runtime are intentionally NOT removed, so a reinstall keeps
+      history; operators can delete %ProgramData%\zds-core manually for a clean
+      wipe.
+    -->
+    <ComponentGroup Id="DataComponents" Directory="DATAFOLDER">
+      <Component Id="DataDir" Guid="*">
+        <!--
+          Protected DACL (no inheritance from %ProgramData%, which grants Users
+          read): SYSTEM and Administrators only. The DB, api.key, ledger, agent
+          CA and runs/ inherit this.
+        -->
+        <CreateFolder>
+          <PermissionEx Sddl="D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)" />
+        </CreateFolder>
+        <RegistryValue Root="HKLM"
+                       Key="SOFTWARE\ZDS Security\ZDS Core"
+                       Name="DataDir"
+                       Type="string"
+                       Value="[DATAFOLDER]"
+                       KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <!-- ============================== FEATURE ============================== -->
+    <Feature Id="Main" Title="ZDS Core Server" Level="1">
+      <ComponentGroupRef Id="ServerComponents" />
+      <ComponentGroupRef Id="DataComponents" />
+    </Feature>
+
+  </Package>
+</Wix>

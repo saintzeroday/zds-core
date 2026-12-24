@@ -1,0 +1,102 @@
+[
+  {
+    "name": "completed_turn",
+    "input": {
+      "stream": "{\"type\":\"item.completed\",\"item\":{\"type\":\"agent_message\",\"text\":\"done\"}}\n{\"type\":\"turn.completed\"}"
+    },
+    "expected": {
+      "status": "completed",
+      "message": "done"
+    }
+  },
+  {
+    "name": "interrupted_after_message",
+    "input": {
+      "stream": "{\"type\":\"item.completed\",\"item\":{\"type\":\"agent_message\",\"text\":\"looks done\"}}"
+    },
+    "expected": {
+      "status": "incomplete",
+      "message": null
+    }
+  },
+  {
+    "name": "failed_turn",
+    "input": {
+      "stream": "{\"type\":\"item.completed\",\"item\":{\"type\":\"agent_message\",\"text\":\"partial\"}}\n{\"type\":\"turn.failed\"}"
+    },
+    "expected": {
+      "status": "failed",
+      "message": null
+    }
+  },
+  {
+    "name": "malformed_line",
+    "input": {
+      "stream": "{"
+    },
+    "expected": {
+      "status": "invalid",
+      "message": null
+    }
+  },
+  {
+    "name": "blank_stream",
+    "input": {
+      "stream": "\n \n"
+    },
+    "expected": {
+      "status": "incomplete",
+      "message": null
+    }
+  },
+  {
+    "name": "completed_without_message",
+    "input": {
+      "stream": "{\"type\":\"turn.completed\"}"
+    },
+    "expected": {
+      "status": "incomplete",
+      "message": null
+    }
+  },
+  {
+    "name": "ignore_tool_output",
+    "input": {
+      "stream": "{\"type\":\"item.completed\",\"item\":{\"type\":\"command_execution\",\"text\":\"tool output\"}}\n{\"type\":\"item.completed\",\"item\":{\"type\":\"agent_message\",\"text\":\"answer\"}}\n{\"type\":\"turn.completed\"}"
+    },
+    "expected": {
+      "status": "completed",
+      "message": "answer"
+    }
+  },
+  {
+    "name": "last_agent_message",
+    "input": {
+      "stream": "{\"type\":\"item.completed\",\"item\":{\"type\":\"agent_message\",\"text\":\"first\"}}\n{\"type\":\"item.completed\",\"item\":{\"type\":\"agent_message\",\"text\":\"last\"}}\n{\"type\":\"turn.completed\"}"
+    },
+    "expected": {
+      "status": "completed",
+      "message": "last"
+    }
+  },
+  {
+    "name": "nonobject_event",
+    "input": {
+      "stream": "null"
+    },
+    "expected": {
+      "status": "invalid",
+      "message": null
+    }
+  },
+  {
+    "name": "bad_envelope",
+    "input": {
+      "stream": 5
+    },
+    "expected": {
+      "status": "invalid",
+      "message": null
+    }
+  }
+]

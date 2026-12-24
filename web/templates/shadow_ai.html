@@ -1,0 +1,130 @@
+{{define "content"}}
+<h2 class="text-2xl font-semibold tracking-tight mb-6">Shadow AI Detection</h2>
+
+<!-- Stats Cards -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+    <div class="sev-card-info border rounded-xl p-5">
+        <p class="text-sm text-zds-muted">Total Discoveries</p>
+        <p class="text-3xl font-bold tabular-nums text-sev-info">{{.Stats.TotalDiscoveries}}</p>
+    </div>
+    <div class="sev-card-critical border rounded-xl p-5">
+        <p class="text-sm text-zds-muted">Unauthorized</p>
+        <p class="text-3xl font-bold tabular-nums text-sev-critical">{{.Stats.Unauthorized}}</p>
+    </div>
+    <div class="sev-card-medium border rounded-xl p-5">
+        <p class="text-sm text-zds-muted">Pending Review</p>
+        <p class="text-3xl font-bold tabular-nums text-sev-medium">{{.Stats.PendingReview}}</p>
+    </div>
+    <div class="sev-card-high border rounded-xl p-5">
+        <p class="text-sm text-zds-muted">High Risk</p>
+        <p class="text-3xl font-bold tabular-nums text-sev-high">{{.Stats.HighRisk}}</p>
+    </div>
+</div>
+
+<!-- Summary Row -->
+<div class="grid grid-cols-3 gap-4 mb-8">
+    <div class="bg-surface-2 border border-surface-3 rounded-xl p-5">
+        <p class="text-sm text-zds-muted">Unique AI Tools</p>
+        <p class="text-2xl font-bold tabular-nums text-zds-text">{{.Stats.UniqueTools}}</p>
+    </div>
+    <div class="bg-surface-2 border border-surface-3 rounded-xl p-5">
+        <p class="text-sm text-zds-muted">Assets with AI</p>
+        <p class="text-2xl font-bold tabular-nums text-zds-text">{{.Stats.AssetsWithAI}}</p>
+    </div>
+    <div class="sev-card-low border rounded-xl p-5">
+        <p class="text-sm text-zds-muted">Approved</p>
+        <p class="text-2xl font-bold tabular-nums text-sev-low">{{.Stats.Approved}}</p>
+    </div>
+</div>
+
+<!-- Discoveries Table -->
+<div class="mb-8">
+    <h3 class="text-lg font-semibold mb-3">Discoveries</h3>
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr>
+                    <th>Asset</th>
+                    <th>Tool Name</th>
+                    <th>Category</th>
+                    <th>Source</th>
+                    <th>Status</th>
+                    <th>Risk</th>
+                    <th>First Seen</th>
+                    <th>Last Seen</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Discoveries}}
+                <tr>
+                    <td>
+                        <div>{{.Hostname}}</div>
+                        <div class="text-xs text-zds-dim font-mono">{{.IPAddress}}</div>
+                    </td>
+                    <td class="font-medium">{{.ToolName}}</td>
+                    <td class="font-mono text-xs">{{.Category}}</td>
+                    <td class="text-xs">{{.Source}}</td>
+                    <td>
+                        <span class="px-2 py-0.5 rounded text-xs font-medium
+                            {{if eq .Status "unauthorized"}}status-open
+                            {{else if eq .Status "pending_review"}}status-pending
+                            {{else if eq .Status "approved"}}status-completed
+                            {{else}}status-pending{{end}}">
+                            {{.Status}}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="font-mono tabular-nums {{if ge .RiskScore 75}}text-sev-critical{{else if ge .RiskScore 50}}text-sev-high{{else if ge .RiskScore 25}}text-sev-medium{{else}}text-sev-low{{end}}">
+                            {{.RiskScore}}
+                        </span>
+                    </td>
+                    <td class="whitespace-nowrap">{{.FirstSeen.Format "2006-01-02"}}</td>
+                    <td class="whitespace-nowrap">{{.LastSeen.Format "2006-01-02"}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="8" class="text-center text-zds-dim py-8">No AI tools detected. Run a scan to check your assets.</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Policies Table -->
+<div>
+    <h3 class="text-lg font-semibold mb-3">Policies</h3>
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr>
+                    <th>Tool / Category</th>
+                    <th>Action</th>
+                    <th>Risk Override</th>
+                    <th>Auto Alert</th>
+                    <th>Created By</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Policies}}
+                <tr>
+                    <td>
+                        {{if .ToolName}}{{.ToolName}}{{else}}{{.Category}} (all){{end}}
+                    </td>
+                    <td>
+                        <span class="px-2 py-0.5 rounded text-xs font-medium
+                            {{if eq .Action "approve"}}status-completed
+                            {{else}}status-open{{end}}">
+                            {{.Action}}
+                        </span>
+                    </td>
+                    <td class="font-mono tabular-nums">{{if .RiskOverride}}{{.RiskOverride}}{{else}}-{{end}}</td>
+                    <td>{{if .AutoAlert}}Yes{{else}}No{{end}}</td>
+                    <td>{{.CreatedBy}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="5" class="text-center text-zds-dim py-8">No policies configured</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+{{end}}

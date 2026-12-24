@@ -1,0 +1,114 @@
+{{define "content"}}
+<div class="flex items-center justify-between mb-6">
+    <div>
+        <h2 class="text-2xl font-semibold tracking-tight">Settings</h2>
+        <p class="text-sm text-zds-dim mt-1">Platform configuration and preferences</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl">
+    <div class="zds-card zds-card-body">
+        <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-lg bg-surface-3 flex items-center justify-center">
+                <i data-lucide="database" class="w-5 h-5 text-zds-accent"></i>
+            </div>
+            <div>
+                <h3 class="text-sm font-semibold">Database</h3>
+                <p class="text-xs text-zds-dim">SQLite (WAL mode)</p>
+            </div>
+        </div>
+        <div class="space-y-2 text-xs">
+            <div class="flex justify-between"><span class="text-zds-muted">Schema Version</span><span class="font-mono">V{{.SchemaVersion}}</span></div>
+            <div class="flex justify-between"><span class="text-zds-muted">File</span><span class="font-mono">zds-core.db</span></div>
+            <div class="flex justify-between"><span class="text-zds-muted">Customer</span><span>{{.TenantName}} (ID {{.TenantID}})</span></div>
+        </div>
+    </div>
+
+    <div class="zds-card zds-card-body">
+        <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-lg bg-surface-3 flex items-center justify-center">
+                <i data-lucide="shield" class="w-5 h-5 text-status-success"></i>
+            </div>
+            <div>
+                <h3 class="text-sm font-semibold">Authentication</h3>
+                <p class="text-xs text-zds-dim">API key + session cookies</p>
+            </div>
+        </div>
+        <div class="space-y-2 text-xs">
+            <div class="flex justify-between"><span class="text-zds-muted">Session Expiry</span><span>24 hours</span></div>
+            <div class="flex justify-between"><span class="text-zds-muted">Cookie Flags</span><span>HttpOnly, Secure, SameSite=Strict</span></div>
+            <div class="flex justify-between"><span class="text-zds-muted">API Auth</span><span>X-API-Key header</span></div>
+        </div>
+    </div>
+
+    <div class="zds-card zds-card-body">
+        <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-lg bg-surface-3 flex items-center justify-center">
+                <i data-lucide="clock" class="w-5 h-5 text-sev-medium"></i>
+            </div>
+            <div>
+                <h3 class="text-sm font-semibold">SLA Windows</h3>
+                <p class="text-xs text-zds-dim">Remediation deadlines by severity</p>
+            </div>
+        </div>
+        <div class="space-y-2 text-xs">
+            <div class="flex justify-between"><span class="text-sev-critical">Critical</span><span class="tabular-nums">15 days</span></div>
+            <div class="flex justify-between"><span class="text-sev-high">High</span><span class="tabular-nums">30 days</span></div>
+            <div class="flex justify-between"><span class="text-sev-medium">Medium</span><span class="tabular-nums">90 days</span></div>
+            <div class="flex justify-between"><span class="text-sev-low">Low</span><span class="tabular-nums">180 days</span></div>
+        </div>
+    </div>
+
+    <div class="zds-card zds-card-body">
+        <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-lg bg-surface-3 flex items-center justify-center">
+                <i data-lucide="terminal" class="w-5 h-5 text-zds-link"></i>
+            </div>
+            <div>
+                <h3 class="text-sm font-semibold">Version</h3>
+                <p class="text-xs text-zds-dim">Build information</p>
+            </div>
+        </div>
+        <div class="space-y-2 text-xs">
+            <div class="flex justify-between"><span class="text-zds-muted">Version</span><span>v2.0.0</span></div>
+            <div class="flex justify-between"><span class="text-zds-muted">Go</span><span>1.26</span></div>
+            <div class="flex justify-between"><span class="text-zds-muted">Module</span><span class="font-mono text-[0.625rem]">github.com/saintzeroday/zds-core</span></div>
+        </div>
+    </div>
+</div>
+
+<!-- Products: bolt on / remove capabilities per customer -->
+<div class="zds-card zds-card-body max-w-4xl mt-6">
+    <div class="flex items-center gap-3 mb-1">
+        <div class="w-10 h-10 rounded-lg bg-surface-3 flex items-center justify-center">
+            <i data-lucide="blocks" class="w-5 h-5 text-zds-accent"></i>
+        </div>
+        <div>
+            <h3 class="text-sm font-semibold">Products</h3>
+            <p class="text-xs text-zds-dim">Enable or disable capabilities for this customer. Core platform pages are always on.</p>
+        </div>
+    </div>
+    <div class="mt-3 divide-y divide-surface-3">
+        {{range .Products}}
+        <div class="flex items-center justify-between py-2">
+            <div>
+                <span class="text-sm">{{.Name}}</span>
+                <span class="text-[0.625rem] uppercase tracking-wide text-zds-dim ml-2">{{.Group}}</span>
+            </div>
+            <form method="POST" action="/settings/modules">
+                <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                <input type="hidden" name="module_key" value="{{.Key}}">
+                {{if .Enabled}}
+                <input type="hidden" name="enabled" value="false">
+                <button type="submit" class="px-3 py-1 rounded text-xs font-medium status-active" title="Click to disable">On — disable</button>
+                {{else}}
+                <input type="hidden" name="enabled" value="true">
+                <button type="submit" class="px-3 py-1 rounded text-xs font-medium bg-surface-3 text-zds-muted hover:text-zds-text" title="Click to enable">Off — enable</button>
+                {{end}}
+            </form>
+        </div>
+        {{end}}
+    </div>
+</div>
+<script>lucide.createIcons();</script>
+{{end}}

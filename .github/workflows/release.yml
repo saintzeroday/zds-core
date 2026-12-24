@@ -1,0 +1,50 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build & Publish Standalone Binaries
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5 # v5.5.0
+        with:
+          go-version: "1.27.x"
+          cache-dependency-path: go.sum
+
+      - name: Verify vet and tests
+        run: |
+          go vet ./...
+          go test -short -count=1 ./...
+
+      - name: Build cross-platform standalone binaries
+        env:
+          CGO_ENABLED: "0"
+          VERSION: ${{ github.ref_name }}
+        run: |
+          mkdir -p dist
+          for target in "windows amd64 .exe" "windows arm64 .exe" "darwin arm64 " "darwin amd64 " "linux amd64 " "linux arm64 "; do
+            set -- $target
+            GOOS=$1 GOARCH=$2 go build -trimpath -ldflags="-s -w -X main.version=${VERSION}" -o "dist/zds-core-$1-$2$3" .
+            GOOS=$1 GOARCH=$2 go build -trimpath -ldflags="-s -w -X main.version=${VERSION}" -o "dist/zds-agent-$1-$2$3" ./cmd/zds-agent
+          done
+          cp scripts/install.ps1 scripts/install.sh dist/
+          (cd dist && sha256sum zds-* > SHA256SUMS.txt)
+          ls -lh dist/
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/* \
+            --title "ZDS Core ${GITHUB_REF_NAME}" \
+            --generate-notes

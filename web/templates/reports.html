@@ -1,0 +1,180 @@
+{{define "content"}}
+<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div>
+        <p class="text-[11px] font-mono uppercase tracking-[0.18em] text-zds-dim">Exports &amp; Compliance</p>
+        <h2 class="text-3xl font-semibold tracking-tight mt-0.5">Reports</h2>
+        <p class="text-xs text-zds-dim mt-1">1-click executive, analyst, and federal compliance report generation</p>
+    </div>
+    <a href="/reports/download-pdf" class="zds-btn zds-btn-primary !min-h-0 !py-2 !px-5 !text-xs">
+        <i data-lucide="download" class="w-3.5 h-3.5"></i>Quick Executive PDF
+    </a>
+</div>
+
+<!-- Summary Stats Strip -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div class="zds-card zds-card-body text-center stagger-item">
+        <p class="text-[10px] font-mono uppercase tracking-wider text-zds-dim mb-1.5">Risk Score</p>
+        <p class="text-3xl font-semibold tabular-nums
+            {{if ge .RiskScore 75}}text-sev-critical
+            {{else if ge .RiskScore 50}}text-sev-high
+            {{else if ge .RiskScore 25}}text-sev-medium
+            {{else}}text-status-success{{end}}">{{.RiskScore}}<span class="text-sm text-zds-dim">/100</span></p>
+    </div>
+    <div class="zds-card zds-card-body text-center stagger-item">
+        <p class="text-[10px] font-mono uppercase tracking-wider text-zds-dim mb-1.5">Total Assets</p>
+        <p class="text-3xl font-semibold tabular-nums text-zds-text">{{.TotalAssets}}</p>
+    </div>
+    <div class="zds-card zds-card-body text-center stagger-item">
+        <p class="text-[10px] font-mono uppercase tracking-wider text-zds-dim mb-1.5">Open Findings</p>
+        <p class="text-3xl font-semibold tabular-nums text-sev-high">{{.TotalFindings}}</p>
+    </div>
+    <div class="zds-card zds-card-body text-center stagger-item">
+        <p class="text-[10px] font-mono uppercase tracking-wider text-zds-dim mb-1.5">SLA Breaches</p>
+        <p class="text-3xl font-semibold tabular-nums {{if .SLABreaches}}text-sev-critical{{else}}text-status-success{{end}}">{{.SLABreaches}}</p>
+    </div>
+</div>
+
+<!-- 1-Click Report Generators -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 mb-6">
+    <!-- Executive PDF -->
+    <div class="zds-card zds-card-body flex flex-col justify-between gap-4 stagger-item">
+        <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
+                <i data-lucide="file-text" class="w-5 h-5 text-zds-text"></i>
+            </div>
+            <div>
+                <h3 class="text-sm font-semibold">Executive PDF</h3>
+                <p class="text-xs text-zds-dim mt-0.5">Board-ready PDF with cover page, risk score, top assets, open findings, and compliance summary.</p>
+            </div>
+        </div>
+        <a href="/reports/download-pdf" class="zds-btn zds-btn-primary w-full !min-h-0 !py-2 !text-xs">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>Download PDF
+        </a>
+    </div>
+
+    <!-- Executive Print HTML -->
+    <div class="zds-card zds-card-body flex flex-col justify-between gap-4 stagger-item">
+        <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
+                <i data-lucide="file-code" class="w-5 h-5 text-sev-info"></i>
+            </div>
+            <div>
+                <h3 class="text-sm font-semibold">Executive HTML Report</h3>
+                <p class="text-xs text-zds-dim mt-0.5">Standalone single-file HTML report ready to share, archive, or print directly in any browser.</p>
+            </div>
+        </div>
+        <a href="/reports/download-html" class="zds-btn zds-btn-ghost w-full !min-h-0 !py-2 !text-xs">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>Download HTML
+        </a>
+    </div>
+
+    <!-- Findings CSV -->
+    <div class="zds-card zds-card-body flex flex-col justify-between gap-4 stagger-item">
+        <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
+                <i data-lucide="table" class="w-5 h-5 text-status-success"></i>
+            </div>
+            <div>
+                <h3 class="text-sm font-semibold">Findings Spreadsheet (CSV)</h3>
+                <p class="text-xs text-zds-dim mt-0.5">Formula-safe CSV with severity, CVE, CVSS, KEV status, port, host, and discovery date.</p>
+            </div>
+        </div>
+        <div class="flex gap-2">
+            <a href="/reports/download-csv" class="zds-btn zds-btn-ghost flex-1 !min-h-0 !py-2 !text-xs">All CSV</a>
+            <a href="/reports/download-csv?severity=critical" class="zds-btn zds-btn-rosso !min-h-0 !py-2 !px-3.5 !text-xs">Critical Only</a>
+        </div>
+    </div>
+
+    <!-- OSCAL 1.1.2 Compliance Package -->
+    <div class="zds-card zds-card-body flex flex-col justify-between gap-4 stagger-item">
+        <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
+                <i data-lucide="shield-check" class="w-5 h-5 text-status-success"></i>
+            </div>
+            <div>
+                <h3 class="text-sm font-semibold">OSCAL 1.1.2 Compliance</h3>
+                <p class="text-xs text-zds-dim mt-0.5">Machine-readable NIST SP 800-171 / CMMC L2 SSP, Assessment Results, and POA&amp;M.</p>
+            </div>
+        </div>
+        <form action="/reports/download-oscal" method="GET" class="flex gap-2">
+            <select name="framework" class="flex-1 rounded-full bg-surface-0/80 border border-white/10 px-3 py-1.5 text-xs text-zds-text">
+                <option value="nist-171">NIST 800-171</option>
+                <option value="cmmc-l2">CMMC Level 2</option>
+            </select>
+            <select name="type" class="rounded-full bg-surface-0/80 border border-white/10 px-3 py-1.5 text-xs text-zds-text">
+                <option value="all">All</option>
+                <option value="ssp">SSP</option>
+                <option value="ar">AR</option>
+                <option value="poam">POA&amp;M</option>
+            </select>
+            <button type="submit" class="zds-btn zds-btn-primary !min-h-0 !py-1.5 !px-3.5 !text-xs">Export</button>
+        </form>
+    </div>
+
+    <!-- CycloneDX SBOM + CSAF VEX -->
+    <div class="zds-card zds-card-body flex flex-col justify-between gap-4 stagger-item">
+        <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
+                <i data-lucide="package" class="w-5 h-5 text-sev-medium"></i>
+            </div>
+            <div>
+                <h3 class="text-sm font-semibold">SBOM &amp; CSAF VEX</h3>
+                <p class="text-xs text-zds-dim mt-0.5">CycloneDX 1.4 Software Bill of Materials and CSAF 2.0 Vulnerability Exploitability eXchange.</p>
+            </div>
+        </div>
+        <div class="flex gap-2">
+            <a href="/reports/download-sbom" class="zds-btn zds-btn-ghost flex-1 !min-h-0 !py-2 !text-xs">CycloneDX SBOM</a>
+            <a href="/reports/download-csaf" class="zds-btn zds-btn-ghost flex-1 !min-h-0 !py-2 !text-xs">CSAF 2.0</a>
+        </div>
+    </div>
+
+    <!-- Full Assessment JSON -->
+    <div class="zds-card zds-card-body flex flex-col justify-between gap-4 stagger-item">
+        <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
+                <i data-lucide="braces" class="w-5 h-5 text-zds-muted"></i>
+            </div>
+            <div>
+                <h3 class="text-sm font-semibold">Full Assessment JSON</h3>
+                <p class="text-xs text-zds-dim mt-0.5">Complete structured snapshot of assets, findings, SLA breaches, and compliance posture for SIEMs.</p>
+            </div>
+        </div>
+        <a href="/reports/download-json" class="zds-btn zds-btn-ghost w-full !min-h-0 !py-2 !text-xs">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>Download JSON
+        </a>
+    </div>
+</div>
+
+<!-- Compliance Overview -->
+{{if .Compliance}}
+<div class="zds-card">
+    <div class="zds-card-header">
+        <h3 class="text-sm font-semibold"><i data-lucide="shield-check" class="w-4 h-4 inline mr-1.5 opacity-70"></i>Compliance Overview</h3>
+    </div>
+    <div class="zds-card-body">
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+            <div>
+                <p class="text-[10px] font-mono uppercase tracking-wider text-zds-dim mb-1">KEV Open Findings</p>
+                <p class="text-2xl font-semibold tabular-nums {{if .Compliance.KEVOpenFindings}}text-sev-critical{{else}}text-status-success{{end}}">{{.Compliance.KEVOpenFindings}}</p>
+            </div>
+            <div>
+                <p class="text-[10px] font-mono uppercase tracking-wider text-zds-dim mb-1">External Crit/High</p>
+                <p class="text-2xl font-semibold tabular-nums {{if .Compliance.ExternalCriticalHigh}}text-sev-critical{{else}}text-status-success{{end}}">{{.Compliance.ExternalCriticalHigh}}</p>
+            </div>
+            <div>
+                <p class="text-[10px] font-mono uppercase tracking-wider text-zds-dim mb-1">Unassigned Crit/High</p>
+                <p class="text-2xl font-semibold tabular-nums {{if .Compliance.UnassignedCritHigh}}text-sev-high{{else}}text-status-success{{end}}">{{.Compliance.UnassignedCritHigh}}</p>
+            </div>
+            <div>
+                <p class="text-[10px] font-mono uppercase tracking-wider text-zds-dim mb-1">EOL Software</p>
+                <p class="text-2xl font-semibold tabular-nums {{if .Compliance.EOLSoftware}}text-sev-high{{else}}text-status-success{{end}}">{{.Compliance.EOLSoftware}}</p>
+            </div>
+            <div>
+                <p class="text-[10px] font-mono uppercase tracking-wider text-zds-dim mb-1">Software Tracked</p>
+                <p class="text-2xl font-semibold tabular-nums text-zds-text">{{.Compliance.TotalSoftware}}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{{end}}
+{{end}}

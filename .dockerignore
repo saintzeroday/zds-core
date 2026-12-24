@@ -1,0 +1,26 @@
+# Keep the build context to source + vendor. Never ship local state,
+# evidence, secrets or build output into an image.
+.git
+.github
+.claude
+**/.claude
+dist
+runs
+**/runs
+*.db
+*.db-wal
+*.db-shm
+*.key
+*.pem
+backups
+zds-dynasty
+zds-release
+saintblockchain/zds-chain/target
+**/node_modules
+**/__pycache__
+/zds-core
+/zds-agent
+*.exe
+*.msi
+*.dmp
+*.raw

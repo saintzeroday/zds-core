@@ -1,0 +1,53 @@
+{
+  "resources": [
+    {
+      "detection_id": "ldt:abc123def456:1001",
+      "device": {"device_id": "abc123def456"},
+      "created_timestamp": "2026-03-09T10:15:00Z",
+      "max_severity": 80,
+      "max_severity_displayname": "High",
+      "status": "new",
+      "description": "Suspicious PowerShell execution detected",
+      "tactic": "Execution",
+      "tactic_id": "TA0002",
+      "technique": "PowerShell",
+      "technique_id": "T1059.001",
+      "behaviors": [
+        {
+          "behavior_id": "beh001",
+          "description": "PowerShell encoded command",
+          "tactic": "Execution",
+          "tactic_id": "TA0002",
+          "technique": "PowerShell",
+          "technique_id": "T1059.001",
+          "severity": 80
+        }
+      ]
+    },
+    {
+      "detection_id": "ldt:def789ghi012:2001",
+      "device": {"device_id": "def789ghi012"},
+      "created_timestamp": "2026-03-09T11:00:00Z",
+      "max_severity": 100,
+      "max_severity_displayname": "Critical",
+      "status": "new",
+      "description": "Ransomware activity detected",
+      "tactic": "Impact",
+      "tactic_id": "TA0040",
+      "technique": "Data Encrypted for Impact",
+      "technique_id": "T1486",
+      "behaviors": [
+        {
+          "behavior_id": "beh002",
+          "description": "Mass file encryption",
+          "tactic": "Impact",
+          "tactic_id": "TA0040",
+          "technique": "Data Encrypted for Impact",
+          "technique_id": "T1486",
+          "severity": 100
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,12 @@
+{
+  "version": "local-runtime-scenario-v1",
+  "final_finding_state": "remediated",
+  "writes": 1,
+  "replay_denied": true,
+  "baseline_findings": 0,
+  "changed_findings": 1,
+  "final_findings": 0,
+  "baseline_secure": true,
+  "changed_secure": false,
+  "final_secure": true
+}

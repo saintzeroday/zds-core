@@ -1,0 +1,156 @@
+{{define "content"}}
+<div class="space-y-6">
+    <div class="flex items-center justify-between">
+        <div>
+            <h2 class="text-2xl font-semibold tracking-tight">EDR Shield</h2>
+            <p class="text-sm text-zds-dim mt-1">EDR Tampering Detection</p>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+        <div class="bg-surface-2 border border-surface-3 rounded-xl p-5">
+            <p class="text-xs font-medium uppercase tracking-wider text-zds-muted mb-1">Total Alerts</p>
+            <p class="text-3xl font-bold tabular-nums text-zds-text">{{.TotalAlerts}}</p>
+        </div>
+        <div class="sev-card-critical border rounded-xl p-5">
+            <p class="text-xs font-medium uppercase tracking-wider text-zds-muted mb-1">Critical</p>
+            <p class="text-3xl font-bold tabular-nums text-sev-critical">{{.Critical}}</p>
+        </div>
+        <div class="sev-card-medium border rounded-xl p-5">
+            <p class="text-xs font-medium uppercase tracking-wider text-zds-muted mb-1">Unacknowledged</p>
+            <p class="text-3xl font-bold tabular-nums text-status-warning">{{.Unacked}}</p>
+        </div>
+        <div class="bg-surface-2 border border-surface-3 rounded-xl p-5">
+            <p class="text-xs font-medium uppercase tracking-wider text-zds-muted mb-1">Agents Baselined</p>
+            <p class="text-3xl font-bold tabular-nums text-status-success">{{.AgentsBaselined}}</p>
+        </div>
+        <div class="sev-card-info border rounded-xl p-5">
+            <p class="text-xs font-medium uppercase tracking-wider text-zds-muted mb-1">LOLDrivers Loaded</p>
+            <p class="text-3xl font-bold tabular-nums text-sev-info">{{.LOLDriverCount}}</p>
+        </div>
+    </div>
+
+    <!-- Alerts Table -->
+    <div class="zds-card">
+        <div class="zds-card-header">
+            <h3 class="text-sm font-semibold">Recent Alerts</h3>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="zds-table">
+                <thead>
+                    <tr>
+                        <th>Severity</th>
+                        <th>Threat Type</th>
+                        <th>Hostname</th>
+                        <th>Description</th>
+                        <th>MITRE</th>
+                        <th>Risk</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Alerts}}
+                    <tr>
+                        <td>
+                            <span class="px-2 py-0.5 rounded text-xs font-medium
+                                {{if eq .Severity "critical"}}sev-badge-critical
+                                {{else if eq .Severity "high"}}sev-badge-high
+                                {{else if eq .Severity "medium"}}sev-badge-medium
+                                {{else if eq .Severity "low"}}sev-badge-low
+                                {{else}}sev-badge-info{{end}}">
+                                {{.Severity}}
+                            </span>
+                        </td>
+                        <td class="font-mono text-xs">{{.ThreatType}}</td>
+                        <td>{{.Hostname}}</td>
+                        <td class="text-zds-text">{{truncate .Description 60}}</td>
+                        <td class="font-mono text-xs text-zds-link">{{range .MITREIDs}}{{.}} {{end}}</td>
+                        <td class="tabular-nums">{{printf "%.0f" .RiskScore}}</td>
+                        <td class="font-mono tabular-nums text-zds-muted">{{.CreatedAt.Format "2006-01-02 15:04"}}</td>
+                        <td>
+                            {{if .Acknowledged}}<span class="px-2 py-0.5 rounded text-xs font-medium status-resolved">ack</span>
+                            {{else}}<span class="px-2 py-0.5 rounded text-xs font-medium status-open">open</span>{{end}}
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr><td colspan="8" class="text-center text-zds-dim py-8">No alerts detected</td></tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Recent Events -->
+    <div class="zds-card">
+        <div class="zds-card-header">
+            <h3 class="text-sm font-semibold">Recent Events</h3>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="zds-table">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Hostname</th>
+                        <th>Provider</th>
+                        <th>Details</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Events}}
+                    <tr>
+                        <td class="font-mono text-xs">{{.Category}}</td>
+                        <td>{{.Hostname}}</td>
+                        <td>{{.Provider}}</td>
+                        <td class="text-zds-muted">
+                            {{if .DriverHash}}driver: <span class="font-mono">{{.DriverHash}}</span>{{end}}
+                            {{if .ProcessName}}process: <span class="font-mono">{{.ProcessName}}</span>{{end}}
+                        </td>
+                        <td class="font-mono tabular-nums text-zds-muted">{{.Timestamp.Format "2006-01-02 15:04"}}</td>
+                    </tr>
+                    {{else}}
+                    <tr><td colspan="5" class="text-center text-zds-dim py-8">No events recorded</td></tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Agent Baselines -->
+    <div class="zds-card">
+        <div class="zds-card-header">
+            <h3 class="text-sm font-semibold">Agent Baselines</h3>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="zds-table">
+                <thead>
+                    <tr>
+                        <th>Asset ID</th>
+                        <th>Provider</th>
+                        <th>Version</th>
+                        <th>Avg Event Rate</th>
+                        <th>Events</th>
+                        <th>Last Seen</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Baselines}}
+                    <tr>
+                        <td class="font-mono">{{.AssetID}}</td>
+                        <td>{{.Provider}}</td>
+                        <td class="font-mono">{{.AgentVersion}}</td>
+                        <td class="tabular-nums">{{printf "%.1f" .AvgEventRate}}/min</td>
+                        <td class="tabular-nums">{{.EventCount}}</td>
+                        <td class="font-mono tabular-nums text-zds-muted">{{.LastSeen.Format "2006-01-02 15:04"}}</td>
+                    </tr>
+                    {{else}}
+                    <tr><td colspan="6" class="text-center text-zds-dim py-8">No baselines established</td></tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{{end}}

@@ -1,0 +1,110 @@
+{{define "content"}}
+<h2 class="text-2xl font-semibold tracking-tight mb-2">Shadow Builder Governance</h2>
+<p class="text-sm text-zds-muted mb-6">Apps employees built and wired to production — discovered across the perimeter, managed endpoints, and self-report intake. We inventory, not audit.</p>
+
+<!-- Rollup Cards -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div class="sev-card-info border rounded-xl p-5">
+        <p class="text-sm text-zds-muted">Total Apps</p>
+        <p class="text-3xl font-bold tabular-nums text-sev-info">{{.Rollups.Total}}</p>
+    </div>
+    <div class="sev-card-critical border rounded-xl p-5">
+        <p class="text-sm text-zds-muted">Critical</p>
+        <p class="text-3xl font-bold tabular-nums text-sev-critical">{{.Rollups.Critical}}</p>
+    </div>
+    <div class="sev-card-high border rounded-xl p-5">
+        <p class="text-sm text-zds-muted">High</p>
+        <p class="text-3xl font-bold tabular-nums text-sev-high">{{.Rollups.High}}</p>
+    </div>
+    <div class="sev-card-medium border rounded-xl p-5">
+        <p class="text-sm text-zds-muted">Flagged for Review</p>
+        <p class="text-3xl font-bold tabular-nums text-sev-medium">{{.Rollups.Flagged}}</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-3 gap-4 mb-8">
+    <div class="bg-surface-2 border border-surface-3 rounded-xl p-5">
+        <p class="text-sm text-zds-muted">Public / Reachable</p>
+        <p class="text-2xl font-bold tabular-nums text-zds-text">{{.Rollups.PublicReachable}}</p>
+    </div>
+    <div class="bg-surface-2 border border-surface-3 rounded-xl p-5">
+        <p class="text-sm text-zds-muted">Holding Prod Credentials</p>
+        <p class="text-2xl font-bold tabular-nums text-zds-text">{{.Rollups.ProdCredentialed}}</p>
+    </div>
+    <div class="sev-card-low border rounded-xl p-5">
+        <p class="text-sm text-zds-muted">Sanctioned</p>
+        <p class="text-2xl font-bold tabular-nums text-sev-low">{{.Rollups.Sanctioned}}</p>
+    </div>
+</div>
+
+<!-- Unified View Table -->
+<div class="mb-8">
+    <h3 class="text-lg font-semibold mb-3">Unified Inventory</h3>
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr>
+                    <th>App</th>
+                    <th>Source</th>
+                    <th>Platform</th>
+                    <th>Location</th>
+                    <th>Auth</th>
+                    <th>Systems</th>
+                    <th>Creds</th>
+                    <th>Risk</th>
+                    <th>Lifecycle</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Apps}}
+                <tr>
+                    <td class="font-medium">{{if .Name}}{{.Name}}{{else}}{{.Host}}{{end}}</td>
+                    <td class="text-xs">{{.Source}}</td>
+                    <td class="font-mono text-xs">{{.Platform}}</td>
+                    <td class="font-mono text-xs max-w-xs truncate">{{if .URL}}{{.URL}}{{else}}{{.Host}}{{.Path}}{{end}}</td>
+                    <td>
+                        <span class="px-2 py-0.5 rounded text-xs font-medium
+                            {{if eq .AuthPosture "default_admin"}}status-open
+                            {{else if eq .AuthPosture "open"}}status-pending
+                            {{else if eq .AuthPosture "login_wall"}}status-completed
+                            {{else}}status-pending{{end}}">{{.AuthPosture}}</span>
+                    </td>
+                    <td class="tabular-nums text-center">{{len .ConnectedSystems}}</td>
+                    <td class="tabular-nums text-center">{{len .EmbeddedCredentials}}</td>
+                    <td>
+                        <span class="font-mono tabular-nums {{if ge .RiskScore 80}}text-sev-critical{{else if ge .RiskScore 60}}text-sev-high{{else if ge .RiskScore 40}}text-sev-medium{{else}}text-sev-low{{end}}">{{.RiskScore}}</span>
+                        <span class="text-xs text-zds-dim">{{.RiskTier}}</span>
+                    </td>
+                    <td class="text-xs">{{.LifecycleState}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="9" class="text-center text-zds-dim py-8">No shadow-built apps discovered yet. Run an external scan, deploy the endpoint agent, or open intake.</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Sanctioned-path registry -->
+<div>
+    <h3 class="text-lg font-semibold mb-3">Sanctioned Paths</h3>
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr><th>Platform</th><th>Acceptable Data</th><th>Min Auth</th></tr>
+            </thead>
+            <tbody>
+                {{range .Sanctioned}}
+                <tr>
+                    <td class="font-medium">{{.Platform}}</td>
+                    <td class="text-xs">{{range .DataCategories}}{{.}} {{end}}</td>
+                    <td class="text-xs">{{.MinAuthStandard}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="3" class="text-center text-zds-dim py-8">No sanctioned platforms defined. Give builders a safe, fast path to ship.</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+{{end}}

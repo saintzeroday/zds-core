@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Cisco Talos Intelligence Blog</title>
+    <link>https://blog.talosintelligence.com</link>
+    <description>Cisco Talos threat intelligence and research</description>
+    <item>
+      <title>ArcaneDoor: Exploitation of Cisco ASA Zero-Days</title>
+      <link>https://blog.talosintelligence.com/arcanedoor-new-espionage-focused-campaign/</link>
+      <pubDate>Wed, 24 Apr 2024 00:00:00 +0000</pubDate>
+      <description>Talos discovered CVE-2024-20353 and CVE-2024-20359 in Cisco ASA exploited by UAT4356.</description>
+      <content:encoded><![CDATA[
+        <p>CVE-2024-20353 allows denial of service, while CVE-2024-20359 enables persistent local code execution.</p>
+        <p>C2: 176.97.76.118, arcanedoor-c2.example.net</p>
+        <p>SHA256: deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef</p>
+        <p>MITRE: T1190, T1505.003</p>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>Volt Typhoon Targets US Critical Infrastructure</title>
+      <link>https://blog.talosintelligence.com/volt-typhoon-critical-infrastructure/</link>
+      <pubDate>Mon, 22 Apr 2024 00:00:00 +0000</pubDate>
+      <description>Living-off-the-land techniques used by Volt Typhoon to persist in SCADA networks.</description>
+      <content:encoded><![CDATA[
+        <p>No new CVEs. Attackers used LOLBins and compromised SOHO routers.</p>
+        <p>Compromised routers: 103.27.108.200</p>
+        <p>T1059.001, T1218.011</p>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>New Ransomware Variant Exploits PrintNightmare</title>
+      <link>https://blog.talosintelligence.com/ransomware-printnightmare/</link>
+      <pubDate>Fri, 19 Apr 2024 00:00:00 +0000</pubDate>
+      <description>A new ransomware group leverages CVE-2021-34527 (PrintNightmare) for lateral movement.</description>
+      <content:encoded><![CDATA[
+        <p>After initial access via phishing, the group uses CVE-2021-34527 to move laterally.</p>
+        <p>Ransom note domain: pay-ransom.example.xyz</p>
+        <p>T1486, T1021.002</p>
+      ]]></content:encoded>
+    </item>
+  </channel>
+</rss>

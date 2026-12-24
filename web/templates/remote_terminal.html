@@ -1,0 +1,131 @@
+{{define "content"}}
+<div class="space-y-4">
+    <div class="flex items-center justify-between">
+        <h2 class="text-2xl font-semibold tracking-tight">Terminal &mdash; {{.Agent.Hostname}}</h2>
+        <div class="flex items-center gap-3">
+            <span id="status-badge" class="text-sm px-2 py-0.5 rounded font-medium status-pending">Connecting...</span>
+            <button id="disconnect-btn" class="bg-sev-critical hover:opacity-90 text-white px-4 py-2 rounded">
+                Disconnect
+            </button>
+        </div>
+    </div>
+
+    <div id="terminal-container" class="bg-black rounded-lg p-2" style="height: 600px;"></div>
+</div>
+
+<link rel="stylesheet" href="/static/xterm.css" />
+<script src="/static/xterm.js"></script>
+<script src="/static/xterm-addon-fit.js"></script>
+<script src="/static/xterm-addon-web-links.js"></script>
+
+<script>
+(function() {
+    "use strict";
+
+    var FRAME_TYPE_RESIZE    = 0x05;
+    var FRAME_TYPE_TERM_DATA = 0x07;
+    var HEADER_SIZE          = 5;
+
+    var sessionID = "{{.SessionID}}";
+    var wsProto = (location.protocol === "https:") ? "wss:" : "ws:";
+    var wsURL = wsProto + "//" + location.host + "/api/v1/remote/sessions/" + sessionID + "/ws";
+
+    var term = new Terminal({
+        cursorBlink: true,
+        fontSize: 14,
+        fontFamily: "'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace",
+        theme: {
+            background: "#0e0e0b",
+            foreground: "#f7f7f8",
+            cursor: "#34d79e"
+        }
+    });
+
+    var fitAddon = new FitAddon.FitAddon();
+    var webLinksAddon = new WebLinksAddon.WebLinksAddon();
+
+    term.loadAddon(fitAddon);
+    term.loadAddon(webLinksAddon);
+    term.open(document.getElementById("terminal-container"));
+    fitAddon.fit();
+
+    var badge = document.getElementById("status-badge");
+    var ws = null;
+
+    function encodeFrame(type, payload) {
+        var buf = new ArrayBuffer(HEADER_SIZE + payload.byteLength);
+        var view = new DataView(buf);
+        view.setUint8(0, type);
+        view.setUint32(1, payload.byteLength, false);
+        new Uint8Array(buf, HEADER_SIZE).set(new Uint8Array(payload));
+        return buf;
+    }
+
+    function connect() {
+        ws = new WebSocket(wsURL);
+        ws.binaryType = "arraybuffer";
+
+        ws.onopen = function() {
+            badge.textContent = "Connected";
+            badge.className = "text-sm px-2 py-0.5 rounded font-medium status-success";
+            sendResize();
+        };
+
+        ws.onmessage = function(evt) {
+            var data = new Uint8Array(evt.data);
+            if (data.length < HEADER_SIZE) return;
+            var frameType = data[0];
+            var payload = data.slice(HEADER_SIZE);
+            if (frameType === FRAME_TYPE_TERM_DATA) {
+                term.write(payload);
+            }
+        };
+
+        ws.onclose = function() {
+            badge.textContent = "Disconnected";
+            badge.className = "text-sm px-2 py-0.5 rounded font-medium status-failed";
+            term.write("\r\n\x1b[31m--- session ended ---\x1b[0m\r\n");
+        };
+
+        ws.onerror = function() {
+            badge.textContent = "Error";
+            badge.className = "text-sm px-2 py-0.5 rounded font-medium status-failed";
+        };
+    }
+
+    function sendResize() {
+        if (!ws || ws.readyState !== WebSocket.OPEN) return;
+        var payload = JSON.stringify({ width: term.cols, height: term.rows });
+        var enc = new TextEncoder();
+        var bytes = enc.encode(payload);
+        ws.send(encodeFrame(FRAME_TYPE_RESIZE, bytes));
+    }
+
+    term.onData(function(data) {
+        if (!ws || ws.readyState !== WebSocket.OPEN) return;
+        var enc = new TextEncoder();
+        var bytes = enc.encode(data);
+        ws.send(encodeFrame(FRAME_TYPE_TERM_DATA, bytes));
+    });
+
+    window.addEventListener("resize", function() {
+        fitAddon.fit();
+        sendResize();
+    });
+
+    new ResizeObserver(function() {
+        fitAddon.fit();
+        sendResize();
+    }).observe(document.getElementById("terminal-container"));
+
+    document.getElementById("disconnect-btn").addEventListener("click", function() {
+        if (ws) {
+            ws.close(1000, "user disconnect");
+        }
+        window.location.href = "/remote";
+    });
+
+    connect();
+})();
+</script>
+{{end}}

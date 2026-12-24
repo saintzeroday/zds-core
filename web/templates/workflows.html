@@ -1,0 +1,89 @@
+{{define "content"}}
+<h2 class="text-2xl font-semibold tracking-tight mb-6">Workflow Automation</h2>
+
+<!-- Workflows Table -->
+<div class="mb-8">
+    <h3 class="text-lg font-semibold mb-3">Workflows</h3>
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Trigger</th>
+                    <th>Enabled</th>
+                    <th>Runs</th>
+                    <th>Created</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Workflows}}
+                <tr>
+                    <td class="font-mono">{{.ID}}</td>
+                    <td class="font-medium">{{truncate .Name 40}}</td>
+                    <td>
+                        <span class="px-2 py-0.5 rounded text-xs font-medium sev-badge-info">
+                            {{.TriggerType}}
+                        </span>
+                    </td>
+                    <td>
+                        {{if .Enabled}}
+                        <span class="px-2 py-0.5 rounded text-xs font-medium status-success">enabled</span>
+                        {{else}}
+                        <span class="px-2 py-0.5 rounded text-xs font-medium status-pending">disabled</span>
+                        {{end}}
+                    </td>
+                    <td class="font-mono tabular-nums">{{.RunCount}}</td>
+                    <td class="text-xs">{{.CreatedAt.Format "2006-01-02 15:04"}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="6" class="text-center text-zds-dim py-8">No workflows found</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Execution History -->
+<div>
+    <h3 class="text-lg font-semibold mb-3">Execution History</h3>
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Workflow</th>
+                    <th>Status</th>
+                    <th>Trigger Event</th>
+                    <th>Started</th>
+                    <th>Completed</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Executions}}
+                <tr>
+                    <td class="font-mono">{{.ID}}</td>
+                    <td class="font-mono">{{.WorkflowID}}</td>
+                    <td>
+                        <span class="px-2 py-0.5 rounded text-xs font-medium
+                            {{if eq .Status "completed"}}status-completed
+                            {{else if eq .Status "running"}}status-in_progress
+                            {{else if eq .Status "failed"}}status-failed
+                            {{else if eq .Status "paused"}}status-pending
+                            {{else if eq .Status "cancelled"}}status-closed
+                            {{else}}status-pending{{end}}">
+                            {{.Status}}
+                        </span>
+                    </td>
+                    <td class="text-xs">{{truncate .TriggerEvent 30}}</td>
+                    <td class="text-xs">{{.StartedAt.Format "2006-01-02 15:04"}}</td>
+                    <td class="text-xs">{{if .CompletedAt}}{{.CompletedAt.Format "2006-01-02 15:04"}}{{else}}-{{end}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="6" class="text-center text-zds-dim py-8">No executions found</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+{{end}}

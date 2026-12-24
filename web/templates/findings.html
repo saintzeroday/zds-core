@@ -1,0 +1,165 @@
+{{define "content"}}
+<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div>
+        <p class="text-[11px] font-mono uppercase tracking-[0.18em] text-zds-dim">Vulnerability Triage</p>
+        <h2 class="text-3xl font-semibold tracking-tight mt-0.5">Findings</h2>
+        <p class="text-xs text-zds-dim mt-1">Click any row to open the smoked-glass triage inspector</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+        <div class="relative">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-zds-dim absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="findings-search" type="search" placeholder="Filter by title, IP, or CVE..."
+                class="w-60 sm:w-72 rounded-full bg-white/5 border border-white/10 pl-9 pr-4 py-2 text-xs text-zds-text placeholder:text-zds-dim focus:outline-none focus:border-zds-focus">
+        </div>
+    </div>
+</div>
+
+<!-- Severity Filter Pills (Real HTMX 2.0.4 partial swap + URL push) -->
+<div class="flex flex-wrap gap-2 mb-5" id="severity-filter">
+    <a href="/findings"
+       hx-get="/findings?partial=1" hx-target="#findings-table" hx-swap="innerHTML" hx-push-url="/findings"
+       class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors
+              {{if eq .Filter ""}}bg-zds-text text-surface-0 font-semibold{{else}}bg-white/5 text-zds-muted hover:bg-white/10 hover:text-zds-text{{end}}">
+        All <span class="ml-1 font-mono tabular-nums opacity-75">{{if .TotalCount}}{{.TotalCount}}{{else}}{{len .Findings}}{{end}}</span>
+    </a>
+    <a href="/findings?severity=critical"
+       hx-get="/findings?severity=critical&partial=1" hx-target="#findings-table" hx-swap="innerHTML" hx-push-url="/findings?severity=critical"
+       class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors
+              {{if eq .Filter "critical"}}sev-badge-critical{{else}}bg-white/5 text-zds-muted hover:bg-white/10 hover:text-sev-critical{{end}}">Critical</a>
+    <a href="/findings?severity=high"
+       hx-get="/findings?severity=high&partial=1" hx-target="#findings-table" hx-swap="innerHTML" hx-push-url="/findings?severity=high"
+       class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors
+              {{if eq .Filter "high"}}sev-badge-high{{else}}bg-white/5 text-zds-muted hover:bg-white/10 hover:text-sev-high{{end}}">High</a>
+    <a href="/findings?severity=medium"
+       hx-get="/findings?severity=medium&partial=1" hx-target="#findings-table" hx-swap="innerHTML" hx-push-url="/findings?severity=medium"
+       class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors
+              {{if eq .Filter "medium"}}sev-badge-medium{{else}}bg-white/5 text-zds-muted hover:bg-white/10 hover:text-sev-medium{{end}}">Medium</a>
+    <a href="/findings?severity=low"
+       hx-get="/findings?severity=low&partial=1" hx-target="#findings-table" hx-swap="innerHTML" hx-push-url="/findings?severity=low"
+       class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors
+              {{if eq .Filter "low"}}sev-badge-low{{else}}bg-white/5 text-zds-muted hover:bg-white/10 hover:text-sev-low{{end}}">Low</a>
+</div>
+
+<div id="findings-table" aria-live="polite">
+{{template "findings_rows" .}}
+</div>
+
+<!-- Apple Smoked-Glass Slide-Over Triage Drawer -->
+<div id="finding-drawer-backdrop" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[45]" onclick="window.zdsCloseDrawer()"></div>
+<aside id="finding-drawer" class="fixed top-4 right-4 bottom-4 w-full max-w-md zds-glass rounded-3xl z-50 translate-x-[120%] transition-transform duration-200 flex flex-col overflow-hidden" aria-label="Finding detail">
+    <div class="p-6 border-b border-white/10 flex items-start justify-between gap-3">
+        <div>
+            <span id="fd-sev" class="inline-block px-2.5 py-0.5 text-[10px] uppercase mb-2 sev-badge-info">info</span>
+            <h3 id="fd-title" class="text-lg font-semibold leading-snug">Finding</h3>
+            <p id="fd-meta" class="font-mono text-xs text-zds-dim mt-1"></p>
+        </div>
+        <button type="button" onclick="window.zdsCloseDrawer()" class="p-2 rounded-full bg-white/5 hover:bg-white/10 text-zds-muted hover:text-zds-text" aria-label="Close detail">
+            <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+    </div>
+    <div class="p-6 space-y-4 overflow-y-auto flex-1 text-sm">
+        <div class="rounded-2xl bg-surface-0/75 border border-white/10 p-4 font-mono text-xs space-y-2">
+            <div class="flex justify-between"><span class="text-zds-dim">Asset IP</span><span id="fd-ip" class="text-zds-text"></span></div>
+            <div class="flex justify-between"><span class="text-zds-dim">CVE ID</span><span id="fd-cve" class="text-zds-text"></span></div>
+            <div class="flex justify-between"><span class="text-zds-dim">State</span><span id="fd-state" class="text-zds-text"></span></div>
+            <div class="flex justify-between"><span class="text-zds-dim">Discovered</span><span id="fd-date" class="text-zds-text"></span></div>
+        </div>
+    </div>
+    <div class="p-5 border-t border-white/10 flex gap-2.5 bg-surface-0/50">
+        <a href="/incidents" class="zds-btn zds-btn-primary flex-1 !min-h-0 !py-2.5 !text-xs">Escalate to Incident</a>
+        <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('fd-title').textContent); window.zdsToast && window.zdsToast('Finding copied', 'success');" class="zds-btn zds-btn-ghost !min-h-0 !py-2.5 !text-xs">Copy</button>
+    </div>
+</aside>
+
+<script>
+(function () {
+  var drawer = document.getElementById('finding-drawer');
+  var backdrop = document.getElementById('finding-drawer-backdrop');
+  window.zdsOpenFinding = function (row) {
+    if (!drawer || !backdrop) return;
+    var sev = row.getAttribute('data-sev') || 'info';
+    var badge = document.getElementById('fd-sev');
+    badge.textContent = sev;
+    badge.className = 'inline-block px-2.5 py-0.5 text-[10px] uppercase mb-2 sev-badge-' + sev;
+    document.getElementById('fd-title').textContent = row.getAttribute('data-title') || '';
+    document.getElementById('fd-ip').textContent = row.getAttribute('data-ip') || '—';
+    document.getElementById('fd-cve').textContent = row.getAttribute('data-cve') || '—';
+    document.getElementById('fd-state').textContent = row.getAttribute('data-state') || 'open';
+    document.getElementById('fd-date').textContent = row.getAttribute('data-date') || '—';
+    document.getElementById('fd-meta').textContent = (row.getAttribute('data-ip') || '') + (row.getAttribute('data-cve') ? ' · ' + row.getAttribute('data-cve') : '');
+    backdrop.classList.remove('hidden');
+    drawer.style.transform = 'translateX(0)';
+  };
+  window.zdsCloseDrawer = function () {
+    if (!drawer || !backdrop) return;
+    backdrop.classList.add('hidden');
+    drawer.style.transform = 'translateX(120%)';
+  };
+  var search = document.getElementById('findings-search');
+  if (search) {
+    search.addEventListener('input', function () {
+      var q = search.value.trim().toLowerCase();
+      document.querySelectorAll('#findings-table tbody tr[data-title]').forEach(function (tr) {
+        var hay = (tr.getAttribute('data-title') + ' ' + tr.getAttribute('data-ip') + ' ' + tr.getAttribute('data-cve')).toLowerCase();
+        tr.style.display = (!q || hay.indexOf(q) !== -1) ? '' : 'none';
+      });
+    });
+  }
+})();
+</script>
+{{end}}
+
+{{define "findings_rows"}}
+<div class="zds-card">
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr>
+                    <th>Severity</th>
+                    <th>Title</th>
+                    <th>Asset IP</th>
+                    <th>CVE</th>
+                    <th>State</th>
+                    <th>Discovered</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Findings}}
+                <tr class="cursor-pointer"
+                    data-sev="{{.Finding.Severity}}"
+                    data-title="{{.Finding.Title}}"
+                    data-ip="{{.AssetIP}}"
+                    data-cve="{{.Finding.CVEID}}"
+                    data-state="{{.Finding.State}}"
+                    data-date="{{.Finding.DiscoveredAt.Format "2006-01-02"}}"
+                    onclick="window.zdsOpenFinding && window.zdsOpenFinding(this)">
+                    <td>
+                        <span class="inline-block px-2.5 py-0.5 text-[11px]
+                            {{if eq .Finding.Severity "critical"}}sev-badge-critical
+                            {{else if eq .Finding.Severity "high"}}sev-badge-high
+                            {{else if eq .Finding.Severity "medium"}}sev-badge-medium
+                            {{else if eq .Finding.Severity "low"}}sev-badge-low
+                            {{else}}sev-badge-info{{end}}">
+                            {{.Finding.Severity}}
+                        </span>
+                    </td>
+                    <td class="text-zds-text max-w-md truncate font-medium">{{.Finding.Title}}</td>
+                    <td class="font-mono text-zds-link text-xs">{{.AssetIP}}</td>
+                    <td class="font-mono text-zds-muted text-xs">{{if .Finding.CVEID}}{{.Finding.CVEID}}{{else}}—{{end}}</td>
+                    <td>
+                        <span class="inline-block px-2.5 py-0.5 text-[11px] status-{{.Finding.State}}">
+                            {{.Finding.State}}
+                        </span>
+                    </td>
+                    <td class="font-mono tabular-nums text-zds-muted text-xs whitespace-nowrap">{{.Finding.DiscoveredAt.Format "2006-01-02"}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="6" class="text-center text-zds-dim py-10">
+                    <p>No findings match the current filter</p>
+                </td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+{{end}}

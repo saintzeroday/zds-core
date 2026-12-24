@@ -1,0 +1,48 @@
+{{define "content"}}
+<div class="flex items-center justify-between mb-8">
+    <div>
+        <h2 class="text-2xl font-semibold tracking-tight">File Integrity Monitoring</h2>
+        <p class="text-sm text-zds-dim mt-1">File change events across monitored endpoints</p>
+    </div>
+</div>
+
+<div class="zds-card">
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>Agent</th>
+                    <th>Path</th>
+                    <th>Event</th>
+                    <th>Mode</th>
+                    <th>SHA256</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Events}}
+                <tr>
+                    <td class="font-mono tabular-nums text-zds-muted whitespace-nowrap">{{.Finding.DiscoveredAt.Format "2006-01-02 15:04"}}</td>
+                    <td>{{.AssetHostname}}</td>
+                    <td class="font-mono text-xs" title="{{.Finding.Title}}">{{truncate .Finding.Title 60}}</td>
+                    <td>
+                        <span class="px-2 py-0.5 rounded text-xs font-medium
+                            {{if eq .Finding.Severity "info"}}sev-badge-info
+                            {{else if eq .Finding.Severity "medium"}}sev-badge-medium
+                            {{else if eq .Finding.Severity "high"}}sev-badge-high
+                            {{else if eq .Finding.Severity "critical"}}sev-badge-critical
+                            {{else}}sev-badge-low{{end}}">
+                            {{.Finding.Service}}
+                        </span>
+                    </td>
+                    <td class="font-mono text-xs text-zds-muted">{{.Finding.Protocol}}</td>
+                    <td class="font-mono text-xs text-zds-muted">{{truncate .Finding.FingerprintHash 16}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="6" class="text-center text-zds-dim py-8">No FIM events found</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+{{end}}

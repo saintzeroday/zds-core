@@ -1,0 +1,159 @@
+{{define "content"}}
+<h2 class="text-2xl font-semibold tracking-tight mb-6">Diamond Model Analysis</h2>
+
+<!-- Stats Row -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <div class="bg-surface-2 border border-surface-3 rounded-xl p-5">
+        <div class="text-zds-muted text-sm">Active Threads</div>
+        <div class="text-2xl font-bold tabular-nums text-sev-info">{{.ActiveThreads}}</div>
+    </div>
+    <div class="bg-surface-2 border border-surface-3 rounded-xl p-5">
+        <div class="text-zds-muted text-sm">Total Events</div>
+        <div class="text-2xl font-bold tabular-nums text-status-success">{{.TotalEvents}}</div>
+    </div>
+    <div class="bg-surface-2 border border-surface-3 rounded-xl p-5">
+        <div class="text-zds-muted text-sm">Kill Chain Phases</div>
+        <div class="text-2xl font-bold tabular-nums text-sev-medium">{{len .PhaseCount}}</div>
+    </div>
+</div>
+
+<!-- Kill Chain Phase Bar -->
+<div class="zds-card mb-6">
+    <div class="zds-card-body">
+        <h3 class="text-lg font-semibold mb-3">Kill Chain Coverage</h3>
+        <div class="flex gap-1 h-8">
+            {{$pc := .PhaseCount}}
+            {{with index $pc "reconnaissance"}}<div class="flex-1 rounded bg-sev-critical flex items-center justify-center text-xs" title="reconnaissance: {{.}} events">{{.}}</div>{{else}}<div class="flex-1 rounded bg-surface-3 flex items-center justify-center text-xs" title="reconnaissance: 0 events"></div>{{end}}
+            {{with index $pc "weaponization"}}<div class="flex-1 rounded bg-sev-critical flex items-center justify-center text-xs" title="weaponization: {{.}} events">{{.}}</div>{{else}}<div class="flex-1 rounded bg-surface-3 flex items-center justify-center text-xs" title="weaponization: 0 events"></div>{{end}}
+            {{with index $pc "delivery"}}<div class="flex-1 rounded bg-sev-critical flex items-center justify-center text-xs" title="delivery: {{.}} events">{{.}}</div>{{else}}<div class="flex-1 rounded bg-surface-3 flex items-center justify-center text-xs" title="delivery: 0 events"></div>{{end}}
+            {{with index $pc "exploitation"}}<div class="flex-1 rounded bg-sev-critical flex items-center justify-center text-xs" title="exploitation: {{.}} events">{{.}}</div>{{else}}<div class="flex-1 rounded bg-surface-3 flex items-center justify-center text-xs" title="exploitation: 0 events"></div>{{end}}
+            {{with index $pc "installation"}}<div class="flex-1 rounded bg-sev-critical flex items-center justify-center text-xs" title="installation: {{.}} events">{{.}}</div>{{else}}<div class="flex-1 rounded bg-surface-3 flex items-center justify-center text-xs" title="installation: 0 events"></div>{{end}}
+            {{with index $pc "command-and-control"}}<div class="flex-1 rounded bg-sev-critical flex items-center justify-center text-xs" title="command-and-control: {{.}} events">{{.}}</div>{{else}}<div class="flex-1 rounded bg-surface-3 flex items-center justify-center text-xs" title="command-and-control: 0 events"></div>{{end}}
+            {{with index $pc "actions-on-objectives"}}<div class="flex-1 rounded bg-sev-critical flex items-center justify-center text-xs" title="actions-on-objectives: {{.}} events">{{.}}</div>{{else}}<div class="flex-1 rounded bg-surface-3 flex items-center justify-center text-xs" title="actions-on-objectives: 0 events"></div>{{end}}
+            {{with index $pc "lateral-movement"}}<div class="flex-1 rounded bg-sev-critical flex items-center justify-center text-xs" title="lateral-movement: {{.}} events">{{.}}</div>{{else}}<div class="flex-1 rounded bg-surface-3 flex items-center justify-center text-xs" title="lateral-movement: 0 events"></div>{{end}}
+            {{with index $pc "persistence"}}<div class="flex-1 rounded bg-sev-critical flex items-center justify-center text-xs" title="persistence: {{.}} events">{{.}}</div>{{else}}<div class="flex-1 rounded bg-surface-3 flex items-center justify-center text-xs" title="persistence: 0 events"></div>{{end}}
+            {{with index $pc "exfiltration"}}<div class="flex-1 rounded bg-sev-critical flex items-center justify-center text-xs" title="exfiltration: {{.}} events">{{.}}</div>{{else}}<div class="flex-1 rounded bg-surface-3 flex items-center justify-center text-xs" title="exfiltration: 0 events"></div>{{end}}
+            {{with index $pc "impact"}}<div class="flex-1 rounded bg-sev-critical flex items-center justify-center text-xs" title="impact: {{.}} events">{{.}}</div>{{else}}<div class="flex-1 rounded bg-surface-3 flex items-center justify-center text-xs" title="impact: 0 events"></div>{{end}}
+        </div>
+        <div class="flex gap-1 mt-1 text-xs text-zds-dim">
+            <div class="flex-1 text-center">Recon</div>
+            <div class="flex-1 text-center">Weapon</div>
+            <div class="flex-1 text-center">Deliver</div>
+            <div class="flex-1 text-center">Exploit</div>
+            <div class="flex-1 text-center">Install</div>
+            <div class="flex-1 text-center">C2</div>
+            <div class="flex-1 text-center">Action</div>
+            <div class="flex-1 text-center">Lateral</div>
+            <div class="flex-1 text-center">Persist</div>
+            <div class="flex-1 text-center">Exfil</div>
+            <div class="flex-1 text-center">Impact</div>
+        </div>
+    </div>
+</div>
+
+<!-- Activity Threads -->
+<div class="mb-6">
+    <h3 class="text-lg font-semibold mb-3">Activity Threads</h3>
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Adversary</th>
+                    <th>Status</th>
+                    <th>Events</th>
+                    <th>First Seen</th>
+                    <th>Last Seen</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Threads}}
+                <tr>
+                    <td>{{.ID}}</td>
+                    <td class="font-medium">{{.Name}}</td>
+                    <td>{{.Adversary}}</td>
+                    <td>
+                        <span class="px-2 py-0.5 rounded text-xs font-medium {{if eq .Status "active"}}status-open{{else if eq .Status "contained"}}status-investigating{{else}}status-completed{{end}}">
+                            {{.Status}}
+                        </span>
+                    </td>
+                    <td class="tabular-nums">{{.EventCount}}</td>
+                    <td>{{.FirstSeen.Format "2006-01-02 15:04"}}</td>
+                    <td>{{.LastSeen.Format "2006-01-02 15:04"}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="7" class="text-center text-zds-dim py-8">No activity threads</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Recent Events Timeline -->
+<div>
+    <h3 class="text-lg font-semibold mb-3">Recent Diamond Events</h3>
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Timestamp</th>
+                    <th>Phase</th>
+                    <th>Adversary</th>
+                    <th>Capability</th>
+                    <th>Victim</th>
+                    <th>Infrastructure</th>
+                    <th>Source</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Events}}
+                <tr>
+                    <td>{{.ID}}</td>
+                    <td>{{.Timestamp.Format "2006-01-02 15:04"}}</td>
+                    <td>
+                        <span class="px-2 py-0.5 rounded text-xs sev-badge-info">{{.Phase}}</span>
+                    </td>
+                    <td>{{.Adversary}}</td>
+                    <td>{{.Capability}}</td>
+                    <td>{{.Victim}}</td>
+                    <td>{{.Infrastructure}}</td>
+                    <td class="text-zds-muted">{{.SourceType}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="8" class="text-center text-zds-dim py-8">No events — run <code>diamond build</code> to generate from existing data</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Diamond Diagram (selected event) -->
+<div class="mt-6 zds-card p-6" id="diamond-diagram" style="display:none">
+    <h3 class="text-lg font-semibold mb-4 text-center">Diamond Model View</h3>
+    <div class="grid grid-cols-3 gap-4 max-w-xl mx-auto">
+        <div></div>
+        <div class="bg-surface-3 rounded p-3 text-center">
+            <div class="text-xs text-zds-dim">Adversary</div>
+            <div class="font-medium" id="dm-adversary">-</div>
+        </div>
+        <div></div>
+        <div class="bg-surface-3 rounded p-3 text-center">
+            <div class="text-xs text-zds-dim">Infrastructure</div>
+            <div class="font-medium" id="dm-infrastructure">-</div>
+        </div>
+        <div class="flex items-center justify-center text-zds-dim text-2xl">&#x25C7;</div>
+        <div class="bg-surface-3 rounded p-3 text-center">
+            <div class="text-xs text-zds-dim">Capability</div>
+            <div class="font-medium" id="dm-capability">-</div>
+        </div>
+        <div></div>
+        <div class="bg-surface-3 rounded p-3 text-center">
+            <div class="text-xs text-zds-dim">Victim</div>
+            <div class="font-medium" id="dm-victim">-</div>
+        </div>
+        <div></div>
+    </div>
+</div>
+{{end}}

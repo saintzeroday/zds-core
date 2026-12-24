@@ -1,0 +1,11 @@
+{
+  "task": "Repair terminal-state and input validation in the event parser",
+  "hypothesis": "The baseline unconditionally returns completed and reads unvalidated events. Track completion and failure independently, validate the full stream, and select only string agent messages.",
+  "changes": [
+    {
+      "path": "worker.py",
+      "content": "\"\"\"Read one Codex turn without treating partial output as completed work.\"\"\"\nimport json\nimport sys\n\n\ndef parse(payload):\n    if not isinstance(payload, dict) or not isinstance(payload.get(\"stream\"), str):\n        return {\"status\": \"invalid\", \"message\": None}\n    message = None\n    completed = False\n    failed = False\n    for line in payload[\"stream\"].splitlines():\n        if not line.strip():\n            continue\n        try:\n            event = json.loads(line)\n        except (ValueError, RecursionError):\n            return {\"status\": \"invalid\", \"message\": None}\n        if not isinstance(event, dict) or not isinstance(event.get(\"type\"), str):\n            return {\"status\": \"invalid\", \"message\": None}\n        kind = event[\"type\"]\n        if kind in {\"error\", \"turn.failed\"}:\n            failed = True\n        elif kind == \"turn.completed\":\n            completed = True\n        elif kind == \"item.completed\":\n            item = event.get(\"item\")\n            if (isinstance(item, dict) and item.get(\"type\") == \"agent_message\"\n                    and isinstance(item.get(\"text\"), str)):\n                message = item[\"text\"]\n    if failed:\n        return {\"status\": \"failed\", \"message\": None}\n    if completed and message is not None:\n        return {\"status\": \"completed\", \"message\": message}\n    return {\"status\": \"incomplete\", \"message\": None}\n\n\nif __name__ == \"__main__\":\n    try:\n        result = parse(json.load(sys.stdin))\n    except (ValueError, RecursionError):\n        result = {\"status\": \"invalid\", \"message\": None}\n    print(json.dumps(result))\n"
+    }
+  ],
+  "lesson": "For a single Codex turn, a final-looking message is insufficient: require a successful terminal event, reject failure events, and validate the event envelope before interpreting it."
+}

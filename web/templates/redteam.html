@@ -1,0 +1,373 @@
+{{define "content"}}
+<div class="flex items-center justify-between mb-8">
+    <div>
+        <h2 class="text-2xl font-semibold tracking-tight">Red Team / Pentest</h2>
+        <p class="text-sm text-zds-dim mt-1">Engagement tracking, findings, and ATT&CK coverage</p>
+    </div>
+</div>
+
+<!-- Severity stat cards — findings breakdown -->
+<div class="grid grid-cols-2 lg:grid-cols-6 gap-4 mb-8">
+    <div class="sev-card-critical border rounded-xl p-5">
+        <p class="text-xs font-medium uppercase tracking-wider text-zds-muted mb-1">Critical</p>
+        <p class="text-3xl font-bold tabular-nums text-sev-critical">{{.Stats.Critical}}</p>
+    </div>
+    <div class="sev-card-high border rounded-xl p-5">
+        <p class="text-xs font-medium uppercase tracking-wider text-zds-muted mb-1">High</p>
+        <p class="text-3xl font-bold tabular-nums text-sev-high">{{.Stats.High}}</p>
+    </div>
+    <div class="sev-card-medium border rounded-xl p-5">
+        <p class="text-xs font-medium uppercase tracking-wider text-zds-muted mb-1">Medium</p>
+        <p class="text-3xl font-bold tabular-nums text-sev-medium">{{.Stats.Medium}}</p>
+    </div>
+    <div class="sev-card-low border rounded-xl p-5">
+        <p class="text-xs font-medium uppercase tracking-wider text-zds-muted mb-1">Low</p>
+        <p class="text-3xl font-bold tabular-nums text-sev-low">{{.Stats.Low}}</p>
+    </div>
+    <div class="sev-card-info border rounded-xl p-5">
+        <p class="text-xs font-medium uppercase tracking-wider text-zds-muted mb-1">Info</p>
+        <p class="text-3xl font-bold tabular-nums text-sev-info">{{.Stats.Info}}</p>
+    </div>
+    <div class="bg-surface-1 border border-surface-3 rounded-xl p-5">
+        <p class="text-xs font-medium uppercase tracking-wider text-zds-muted mb-1">Open</p>
+        <p class="text-3xl font-bold tabular-nums text-status-danger">{{.Stats.Open}}</p>
+    </div>
+</div>
+
+<!-- Asymmetric grid: engagements (8) + coverage stats (4) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+
+    <!-- Engagements — primary table, 8 cols -->
+    <div class="lg:col-span-8 zds-card">
+        <div class="zds-card-header flex items-center justify-between">
+            <h3 class="text-sm font-semibold">Engagements</h3>
+            <span class="text-xs text-zds-dim tabular-nums">{{len .Engagements}} total</span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="zds-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Lead</th>
+                        <th>Dates</th>
+                        <th class="text-right">Findings</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Engagements}}
+                    <tr>
+                        <td class="font-medium">{{.Name}}</td>
+                        <td>
+                            <span class="px-2 py-0.5 rounded text-xs font-medium
+                                {{if eq .Type "red_team"}}sev-badge-critical
+                                {{else if eq .Type "pentest"}}sev-badge-info
+                                {{else if eq .Type "bas"}}sev-badge-medium
+                                {{else}}sev-badge-low{{end}}">
+                                {{.Type}}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="px-2 py-0.5 rounded text-xs font-medium status-{{.Status}}">
+                                {{.Status}}
+                            </span>
+                        </td>
+                        <td class="text-zds-muted">{{if .LeadTester}}{{.LeadTester}}{{else}}<span class="text-zds-dim">&mdash;</span>{{end}}</td>
+                        <td class="text-xs text-zds-muted">{{.StartDate}}{{if .EndDate}} &rarr; {{.EndDate}}{{end}}</td>
+                        <td class="text-right tabular-nums font-medium">{{.FindingsCount}}</td>
+                    </tr>
+                    {{else}}
+                    <tr><td colspan="6" class="text-center text-zds-dim py-8">No engagements found</td></tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ATT&CK Coverage stats sidebar — 4 cols -->
+    {{if .Coverage}}
+    <div class="lg:col-span-4 space-y-4">
+        <div class="zds-card zds-card-body">
+            <p class="text-xs font-medium uppercase tracking-wider text-zds-dim mb-4">ATT&CK Coverage</p>
+            <div class="space-y-4">
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs text-zds-muted">Techniques</span>
+                        <span class="text-lg font-bold tabular-nums text-zds-text">{{.CoverageTotal}}</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs text-zds-muted">Tested</span>
+                        <span class="text-lg font-bold tabular-nums text-sev-info">{{printf "%.0f" .TestedPct}}%</span>
+                    </div>
+                    <div class="bg-surface-3 rounded-full h-1.5 overflow-hidden">
+                        <div class="bg-sev-info h-full rounded-full" style="width: {{printf "%.0f" .TestedPct}}%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs text-zds-muted">Detected</span>
+                        <span class="text-lg font-bold tabular-nums text-status-success">{{printf "%.0f" .DetectedPct}}%</span>
+                    </div>
+                    <div class="bg-surface-3 rounded-full h-1.5 overflow-hidden">
+                        <div class="bg-status-success h-full rounded-full" style="width: {{printf "%.0f" .DetectedPct}}%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs text-zds-muted">Blocked</span>
+                        <span class="text-lg font-bold tabular-nums text-sev-medium">{{printf "%.0f" .BlockedPct}}%</span>
+                    </div>
+                    <div class="bg-surface-3 rounded-full h-1.5 overflow-hidden">
+                        <div class="bg-sev-medium h-full rounded-full" style="width: {{printf "%.0f" .BlockedPct}}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {{end}}
+</div>
+
+<!-- Findings table — full width -->
+<div class="lg:col-span-12 zds-card mb-6">
+    <div class="zds-card-header flex items-center justify-between">
+        <h3 class="text-sm font-semibold">Pentest Findings</h3>
+        <div class="flex items-center gap-3">
+            <span class="text-xs tabular-nums text-zds-dim">{{.Stats.Total}} total</span>
+            {{if .Stats.Open}}<span class="text-xs tabular-nums font-medium text-status-danger">{{.Stats.Open}} open</span>{{end}}
+            {{if .Stats.Fixed}}<span class="text-xs tabular-nums font-medium text-status-success">{{.Stats.Fixed}} fixed</span>{{end}}
+        </div>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Severity</th>
+                    <th class="text-right">CVSS</th>
+                    <th>CVE</th>
+                    <th>Status</th>
+                    <th>Discovered</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Findings}}
+                <tr>
+                    <td class="font-medium max-w-xs truncate">{{truncate .Title 60}}</td>
+                    <td>
+                        <span class="px-2 py-0.5 rounded text-xs font-medium
+                            {{if eq .Severity "critical"}}sev-badge-critical
+                            {{else if eq .Severity "high"}}sev-badge-high
+                            {{else if eq .Severity "medium"}}sev-badge-medium
+                            {{else if eq .Severity "low"}}sev-badge-low
+                            {{else}}sev-badge-info{{end}}">
+                            {{.Severity}}
+                        </span>
+                    </td>
+                    <td class="text-right tabular-nums font-mono text-zds-muted">{{if .CVSSScore}}{{printf "%.1f" .CVSSScore}}{{else}}&mdash;{{end}}</td>
+                    <td class="font-mono text-xs text-zds-link">{{if .CVEID}}{{.CVEID}}{{else}}<span class="text-zds-dim">&mdash;</span>{{end}}</td>
+                    <td>
+                        <span class="px-2 py-0.5 rounded text-xs font-medium status-{{.Status}}">
+                            {{.Status}}
+                        </span>
+                    </td>
+                    <td class="text-xs text-zds-muted">{{.DiscoveredAt.Format "2006-01-02"}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="6" class="text-center text-zds-dim py-8">No findings found</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ATT&CK Coverage detail + BAS Results — asymmetric -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Coverage table — 8 cols -->
+    {{if .Coverage}}
+    <div class="lg:col-span-8 zds-card">
+        <div class="zds-card-header flex items-center justify-between">
+            <h3 class="text-sm font-semibold">ATT&CK Technique Coverage</h3>
+            <span class="text-xs text-zds-dim tabular-nums">{{.CoverageTotal}} techniques</span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="zds-table">
+                <thead>
+                    <tr>
+                        <th>Technique</th>
+                        <th>Tactic</th>
+                        <th class="text-center">Tested</th>
+                        <th class="text-center">Detected</th>
+                        <th class="text-center">Blocked</th>
+                        <th>Source</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Coverage}}
+                    <tr>
+                        <td class="font-mono text-xs">{{.TechniqueID}} &mdash; {{.TechniqueName}}</td>
+                        <td class="text-xs text-zds-muted">{{.Tactic}}</td>
+                        <td class="text-center">
+                            {{if .Tested}}<span class="text-status-success font-medium">Yes</span>{{else}}<span class="text-zds-dim">No</span>{{end}}
+                        </td>
+                        <td class="text-center">
+                            {{if .Detected}}<span class="text-status-success font-medium">Yes</span>{{else}}<span class="text-zds-dim">No</span>{{end}}
+                        </td>
+                        <td class="text-center">
+                            {{if .Blocked}}<span class="text-sev-medium font-medium">Yes</span>{{else}}<span class="text-zds-dim">No</span>{{end}}
+                        </td>
+                        <td class="text-xs text-zds-muted">{{.Source}}</td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {{end}}
+
+    <!-- BAS Results — 4 cols (or 12 if no coverage) -->
+    {{if .BASResults}}
+    <div class="{{if .Coverage}}lg:col-span-4{{else}}lg:col-span-12{{end}} zds-card">
+        <div class="zds-card-header flex items-center justify-between">
+            <h3 class="text-sm font-semibold">BAS Results</h3>
+            <span class="text-xs text-zds-dim tabular-nums">{{len .BASResults}} tests</span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="zds-table">
+                <thead>
+                    <tr>
+                        <th>Technique</th>
+                        <th>Result</th>
+                        <th class="text-right">Detection</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .BASResults}}
+                    <tr>
+                        <td>
+                            <div class="font-mono text-xs">{{.TechniqueID}}</div>
+                            <div class="text-xs text-zds-muted truncate max-w-[12rem]">{{.TestName}}</div>
+                        </td>
+                        <td>
+                            <span class="px-2 py-0.5 rounded text-xs font-medium
+                                {{if eq .Result "blocked"}}status-blocked
+                                {{else if eq .Result "detected"}}status-detected
+                                {{else if eq .Result "success"}}status-success
+                                {{else}}sev-badge-info{{end}}">
+                                {{.Result}}
+                            </span>
+                        </td>
+                        <td class="text-right tabular-nums font-mono text-xs text-zds-muted">{{if .DetectionTime}}{{printf "%.1fs" .DetectionTime}}{{else}}&mdash;{{end}}</td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {{end}}
+</div>
+
+<!-- Threat Actor Intelligence -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+    <div class="lg:col-span-12 zds-card">
+        <div class="zds-card-header">
+            <h3 class="text-sm font-semibold">Threat Actor Intelligence</h3>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-4 p-4">
+            {{range .Actors}}
+            <div class="bg-surface-2 border border-surface-3 rounded-lg p-4">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-sm font-bold text-zds-text">{{.Name}}</h3>
+                    {{if eq .Motivation "espionage"}}
+                    <span class="px-2 py-0.5 text-xs font-medium rounded-full sev-badge-info"><i data-lucide="eye" class="w-3.5 h-3.5 inline mr-1"></i>espionage</span>
+                    {{else if eq .Motivation "financial"}}
+                    <span class="px-2 py-0.5 text-xs font-medium rounded-full sev-badge-medium"><i data-lucide="dollar-sign" class="w-3.5 h-3.5 inline mr-1"></i>financial</span>
+                    {{else if eq .Motivation "disruption"}}
+                    <span class="px-2 py-0.5 text-xs font-medium rounded-full sev-badge-critical"><i data-lucide="zap" class="w-3.5 h-3.5 inline mr-1"></i>disruption</span>
+                    {{else}}
+                    <span class="px-2 py-0.5 text-xs font-medium rounded-full sev-badge-low">{{.Motivation}}</span>
+                    {{end}}
+                </div>
+                <p class="text-xs text-zds-dim mb-2">{{.Attribution}}</p>
+                <p class="text-xs text-zds-muted mb-1">{{len .TechniqueIDs}} techniques</p>
+                {{$name := .Name}}
+                {{$scores := $.ActorScores}}
+                <div class="mt-2">
+                    <div class="flex justify-between text-xs mb-1">
+                        <span class="text-zds-muted">Detection Coverage</span>
+                        <span class="text-zds-text">{{printf "%.0f" (index $scores $name)}}%</span>
+                    </div>
+                    <div class="w-full bg-surface-3 rounded-full h-1.5 overflow-hidden">
+                        {{$score := index $scores $name}}
+                        <div class="rounded-full h-1.5 {{if lt $score 30.0}}bg-sev-critical{{else if lt $score 60.0}}bg-sev-medium{{else}}bg-status-success{{end}}" style="width: {{printf "%.0f" $score}}%"></div>
+                    </div>
+                </div>
+            </div>
+            {{end}}
+        </div>
+    </div>
+</div>
+
+<!-- Detection Gap Analysis -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-12 zds-card">
+        <div class="zds-card-header flex items-center justify-between">
+            <h3 class="text-sm font-semibold">Detection Gap Analysis</h3>
+            <div class="flex items-center gap-3">
+                <span class="text-xs tabular-nums text-zds-dim">{{.DetectionRuleCount}} rules</span>
+                <span class="text-xs tabular-nums text-zds-dim">{{.TechniqueCount}} techniques</span>
+                <span class="text-xs tabular-nums font-medium text-status-danger">{{.GapCount}} gaps</span>
+            </div>
+        </div>
+        {{if .Gaps}}
+        <div class="overflow-x-auto">
+            <table class="zds-table">
+                <thead>
+                    <tr>
+                        <th>Technique</th>
+                        <th>Name</th>
+                        <th>Tactic</th>
+                        <th>Used By</th>
+                        <th>Priority</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Gaps}}
+                    <tr>
+                        <td class="font-mono text-xs">{{.TechniqueID}}</td>
+                        <td class="font-medium">{{.TechniqueName}}</td>
+                        <td class="text-xs text-zds-muted">{{.Tactic}}</td>
+                        <td>
+                            {{range .UsedByActors}}
+                            <span class="inline-block px-2 py-0.5 text-xs font-medium rounded-full bg-surface-3 text-zds-muted mr-1 mb-1">{{.}}</span>
+                            {{end}}
+                            {{if not .UsedByActors}}
+                            <span class="text-zds-dim text-xs">&mdash;</span>
+                            {{end}}
+                        </td>
+                        <td>
+                            {{if eq .Priority "critical"}}
+                            <span class="px-2 py-0.5 rounded text-xs font-medium sev-badge-critical">critical</span>
+                            {{else if eq .Priority "high"}}
+                            <span class="px-2 py-0.5 rounded text-xs font-medium sev-badge-high">high</span>
+                            {{else if eq .Priority "medium"}}
+                            <span class="px-2 py-0.5 rounded text-xs font-medium sev-badge-medium">medium</span>
+                            {{else}}
+                            <span class="px-2 py-0.5 rounded text-xs font-medium sev-badge-low">low</span>
+                            {{end}}
+                        </td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+        {{else}}
+        <p class="text-status-success text-sm p-4">All tracked ATT&CK techniques have matching detection rules.</p>
+        {{end}}
+    </div>
+</div>
+<script>lucide.createIcons();</script>
+{{end}}

@@ -1,0 +1,113 @@
+{{define "content"}}
+<div class="flex items-center justify-between mb-8">
+    <div>
+        <h2 class="text-2xl font-semibold tracking-tight">Attack Path Analysis</h2>
+        <p class="text-sm text-zds-dim mt-1">Shortest attack routes from internet-facing assets to crown jewels (up to 3 per entry→target pair), plus Tier-0 posture scoring</p>
+    </div>
+</div>
+
+<!-- Results Table -->
+<div class="zds-card">
+    <div class="zds-card-header">
+        <h3 class="text-sm font-semibold">Analysis Results</h3>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Analyzed At</th>
+                    <th>Shortest Attack Routes</th>
+                    <th>High-Risk</th>
+                    <th>Assets on Routes</th>
+                    <th>Coverage</th>
+                    <th>Duration</th>
+                    <th>Top Entry Points</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Results}}
+                <tr>
+                    <td class="font-mono text-xs">{{.ID}}</td>
+                    <td class="font-mono tabular-nums text-xs text-zds-muted">{{.AnalyzedAt.Format "2006-01-02 15:04:05"}}</td>
+                    <td>
+                        <span class="px-2 py-0.5 rounded text-xs font-medium sev-badge-info">{{.TotalPaths}}</span>
+                    </td>
+                    <td>
+                        {{if gt .CriticalPaths 0}}
+                        <span class="px-2 py-0.5 rounded text-xs font-medium sev-badge-critical">{{.CriticalPaths}}</span>
+                        {{else}}
+                        <span class="px-2 py-0.5 rounded text-xs font-medium status-success">0</span>
+                        {{end}}
+                    </td>
+                    <td>
+                        {{if gt .AssetsAtRisk 0}}
+                        <span class="px-2 py-0.5 rounded text-xs font-medium sev-badge-high">{{.AssetsAtRisk}}</span>
+                        {{else}}
+                        <span class="text-zds-dim">0</span>
+                        {{end}}
+                    </td>
+                    <td class="text-xs">
+                        {{if gt .ReachablePairs 0}}<span class="font-mono tabular-nums">{{.CoveredPairs}}/{{.ReachablePairs}} pairs</span>{{end}}
+                        {{if .Truncated}}
+                        <span class="block mt-1 px-2 py-0.5 rounded text-xs font-medium sev-badge-medium" title="{{.TruncationReasons}}">Search limited; additional routes may exist</span>
+                        {{end}}
+                        {{if gt .OmittedPairs 0}}
+                        <span class="block mt-1 px-2 py-0.5 rounded text-xs font-medium sev-badge-high">{{.OmittedPairs}} pairs without a stored route</span>
+                        {{end}}
+                    </td>
+                    <td class="text-xs font-mono tabular-nums text-zds-muted">{{.DurationMS}}ms</td>
+                    <td class="text-xs text-zds-muted">{{truncate .TopEntryPoints 60}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="8" class="text-center text-zds-dim py-8">No analysis results found. Run an analysis from the CLI or API.</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Tier-0 Posture -->
+{{if .Posture}}
+<div class="mt-8 space-y-4">
+    <h3 class="text-lg font-semibold tracking-tight">Tier-0 Posture</h3>
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+        <div class="bg-surface-2 border border-surface-3 rounded-xl p-5">
+            <p class="text-xs font-medium uppercase tracking-wider text-zds-muted mb-1">Score</p>
+            <p class="text-3xl font-bold tabular-nums {{if ge .Posture.Score 80}}text-status-success{{else if ge .Posture.Score 50}}text-status-warning{{else}}text-status-danger{{end}}">{{.Posture.Score}}/100</p>
+        </div>
+        <div class="sev-card-info border rounded-xl p-5">
+            <p class="text-xs font-medium uppercase tracking-wider text-zds-muted mb-1">Tier-0 Assets</p>
+            <p class="text-3xl font-bold tabular-nums text-sev-info">{{.Posture.AssetCount}}</p>
+        </div>
+        <div class="sev-card-critical border rounded-xl p-5">
+            <p class="text-xs font-medium uppercase tracking-wider text-zds-muted mb-1">Exposed</p>
+            <p class="text-3xl font-bold tabular-nums {{if gt .Posture.ExposedCount 0}}text-status-danger{{else}}text-status-success{{end}}">{{.Posture.ExposedCount}}</p>
+        </div>
+        <div class="sev-card-high border rounded-xl p-5">
+            <p class="text-xs font-medium uppercase tracking-wider text-zds-muted mb-1">Vulnerabilities</p>
+            <p class="text-3xl font-bold tabular-nums {{if gt .Posture.VulnCount 0}}text-sev-high{{else}}text-status-success{{end}}">{{.Posture.VulnCount}}</p>
+        </div>
+        <div class="sev-card-critical border rounded-xl p-5">
+            <p class="text-xs font-medium uppercase tracking-wider text-zds-muted mb-1">Weak Auth</p>
+            <p class="text-3xl font-bold tabular-nums {{if gt .Posture.WeakAuthCount 0}}text-status-danger{{else}}text-status-success{{end}}">{{.Posture.WeakAuthCount}}</p>
+        </div>
+    </div>
+
+    {{if .Posture.Recommendations}}
+    <div class="zds-card">
+        <div class="zds-card-header">
+            <h4 class="text-sm font-semibold text-status-warning">Recommendations</h4>
+        </div>
+        <div class="zds-card-body">
+            <ul class="list-disc list-inside text-sm text-zds-muted space-y-1">
+                {{range .Posture.Recommendations}}
+                <li>{{.}}</li>
+                {{end}}
+            </ul>
+        </div>
+    </div>
+    {{end}}
+</div>
+{{end}}
+{{end}}

@@ -1,0 +1,51 @@
+{
+  "id": "fixture/DeepSeek-tiny",
+  "sha": "4444444444444444444444444444444444444444",
+  "private": false,
+  "disabled": false,
+  "gated": false,
+  "lastModified": "2026-09-01T00:00:00Z",
+  "library_name": "synthetic-runtime",
+  "cardData": {
+    "license": "apache-2.0",
+    "license_link": "https://example.invalid/synthetic-license",
+    "restrictions_note": "Synthetic metadata only; not a real release or rights determination."
+  },
+  "config": {
+    "architectures": [
+      "SyntheticForCausalLM"
+    ],
+    "torch_dtype": "BF16"
+  },
+  "safetensors": {
+    "total": 1000
+  },
+  "siblings": [
+    {
+      "rfilename": "config.json",
+      "size": 100,
+      "blobId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "rfilename": "tokenizer.json",
+      "size": 200,
+      "blobId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
+      "rfilename": "model-00001-of-00002.safetensors",
+      "size": 400,
+      "lfs": {
+        "size": 400,
+        "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      }
+    },
+    {
+      "rfilename": "model-00002-of-00002.safetensors",
+      "size": 900000,
+      "lfs": {
+        "size": 900000,
+        "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
+    }
+  ]
+}

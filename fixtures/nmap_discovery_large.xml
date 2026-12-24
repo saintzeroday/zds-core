@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<?xml-stylesheet href="file:///usr/share/nmap/nmap.xsl" type="text/xsl"?>
+<nmaprun scanner="nmap" args="nmap -sn -oX scan.xml 172.16.0.0/24" start="1709568000" startstr="Mon Mar  4 12:00:00 2026" version="7.95" xmloutputversion="1.05">
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.1" addrtype="ipv4"/>
+<hostnames><hostname name="fw-01.corp.local" type="PTR"/></hostnames>
+</host>
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.2" addrtype="ipv4"/>
+<hostnames><hostname name="fw-02.corp.local" type="PTR"/></hostnames>
+</host>
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.10" addrtype="ipv4"/>
+<hostnames><hostname name="dc-01.corp.local" type="PTR"/></hostnames>
+</host>
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.11" addrtype="ipv4"/>
+<hostnames><hostname name="dc-02.corp.local" type="PTR"/></hostnames>
+</host>
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.20" addrtype="ipv4"/>
+<hostnames><hostname name="exchange-01.corp.local" type="PTR"/></hostnames>
+</host>
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.21" addrtype="ipv4"/>
+<hostnames><hostname name="sharepoint-01.corp.local" type="PTR"/></hostnames>
+</host>
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.30" addrtype="ipv4"/>
+<hostnames><hostname name="db-01.corp.local" type="PTR"/></hostnames>
+</host>
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.31" addrtype="ipv4"/>
+<hostnames><hostname name="db-02.corp.local" type="PTR"/></hostnames>
+</host>
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.40" addrtype="ipv4"/>
+<hostnames><hostname name="web-01.corp.local" type="PTR"/></hostnames>
+</host>
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.41" addrtype="ipv4"/>
+<hostnames><hostname name="web-02.corp.local" type="PTR"/></hostnames>
+</host>
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.42" addrtype="ipv4"/>
+<hostnames><hostname name="web-03.corp.local" type="PTR"/></hostnames>
+</host>
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.50" addrtype="ipv4"/>
+<hostnames><hostname name="app-01.corp.local" type="PTR"/></hostnames>
+</host>
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.51" addrtype="ipv4"/>
+<hostnames><hostname name="app-02.corp.local" type="PTR"/></hostnames>
+</host>
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.52" addrtype="ipv4"/>
+<hostnames><hostname name="app-03.corp.local" type="PTR"/></hostnames>
+</host>
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.60" addrtype="ipv4"/>
+<hostnames><hostname name="file-01.corp.local" type="PTR"/></hostnames>
+</host>
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.61" addrtype="ipv4"/>
+<hostnames><hostname name="backup-01.corp.local" type="PTR"/></hostnames>
+</host>
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.70" addrtype="ipv4"/>
+<hostnames><hostname name="print-01.corp.local" type="PTR"/></hostnames>
+</host>
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.71" addrtype="ipv4"/>
+<hostnames><hostname name="print-02.corp.local" type="PTR"/></hostnames>
+</host>
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.100" addrtype="ipv4"/>
+<hostnames><hostname name="ws-001.corp.local" type="PTR"/></hostnames>
+</host>
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.101" addrtype="ipv4"/>
+<hostnames><hostname name="ws-002.corp.local" type="PTR"/></hostnames>
+</host>
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.102" addrtype="ipv4"/>
+<hostnames><hostname name="ws-003.corp.local" type="PTR"/></hostnames>
+</host>
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.103" addrtype="ipv4"/>
+<hostnames><hostname name="ws-004.corp.local" type="PTR"/></hostnames>
+</host>
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.104" addrtype="ipv4"/>
+<hostnames><hostname name="ws-005.corp.local" type="PTR"/></hostnames>
+</host>
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.105" addrtype="ipv4"/>
+<hostnames></hostnames>
+</host>
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.200" addrtype="ipv4"/>
+<hostnames><hostname name="voip-01.corp.local" type="PTR"/></hostnames>
+</host>
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.201" addrtype="ipv4"/>
+<hostnames><hostname name="voip-02.corp.local" type="PTR"/></hostnames>
+</host>
+<host starttime="1709568001" endtime="1709568001"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.250" addrtype="ipv4"/>
+<hostnames><hostname name="cam-01" type="PTR"/></hostnames>
+</host>
+<runstats><finished time="1709568010" timestr="Mon Mar  4 12:00:10 2026" summary="Nmap done at Mon Mar  4 12:00:10 2026; 256 IP addresses (27 hosts up) scanned in 10.00 seconds" elapsed="10.00" exit="success"/><hosts up="27" down="229" total="256"/></runstats>
+</nmaprun>

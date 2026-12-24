@@ -1,0 +1,50 @@
+{
+  "resources": [
+    {
+      "device_id": "abc123def456",
+      "hostname": "WORKSTATION-01",
+      "local_ip": "10.0.1.50",
+      "external_ip": "203.0.113.10",
+      "mac_address": "AA:BB:CC:DD:EE:01",
+      "os_version": "Windows 10 21H2",
+      "platform_name": "Windows",
+      "status": "normal",
+      "agent_version": "7.04.17603",
+      "last_seen": "2026-03-09T12:30:00Z",
+      "tags": ["production", "finance"],
+      "grouping_tags": [],
+      "containment_status": "normal"
+    },
+    {
+      "device_id": "def789ghi012",
+      "hostname": "SERVER-DB-01",
+      "local_ip": "10.0.2.10",
+      "external_ip": "203.0.113.11",
+      "mac_address": "AA:BB:CC:DD:EE:02",
+      "os_version": "Ubuntu 22.04",
+      "platform_name": "Linux",
+      "status": "normal",
+      "agent_version": "7.04.17603",
+      "last_seen": "2026-03-09T12:25:00Z",
+      "tags": ["database"],
+      "grouping_tags": ["tier-1"],
+      "containment_status": "normal"
+    },
+    {
+      "device_id": "ghi345jkl678",
+      "hostname": "ISOLATED-HOST",
+      "local_ip": "10.0.3.99",
+      "external_ip": "",
+      "mac_address": "AA:BB:CC:DD:EE:03",
+      "os_version": "Windows 11 23H2",
+      "platform_name": "Windows",
+      "status": "contained",
+      "agent_version": "7.04.17603",
+      "last_seen": "2026-03-08T08:00:00Z",
+      "tags": [],
+      "grouping_tags": [],
+      "containment_status": "contained"
+    }
+  ],
+  "errors": []
+}

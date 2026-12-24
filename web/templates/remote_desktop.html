@@ -1,0 +1,173 @@
+{{define "content"}}
+<div class="space-y-4">
+    <div class="flex items-center justify-between">
+        <h2 class="text-2xl font-semibold tracking-tight">Desktop &mdash; {{.Agent.Hostname}}</h2>
+        <div class="flex items-center gap-3">
+            <span id="status-badge" class="text-sm px-2 py-0.5 rounded font-medium status-pending">Connecting...</span>
+            <select id="quality-select" class="bg-surface-3 text-zds-text rounded px-2 py-1">
+                <option value="30">Low</option>
+                <option value="60" selected>Medium</option>
+                <option value="90">High</option>
+            </select>
+            <span id="fps-counter" class="text-sm text-zds-muted tabular-nums">0 fps</span>
+            <button id="disconnect-btn" class="bg-sev-critical hover:opacity-90 text-white px-4 py-2 rounded">
+                Disconnect
+            </button>
+        </div>
+    </div>
+
+    <div id="desktop-container" class="bg-black rounded-lg overflow-hidden" style="position:relative;">
+        <canvas id="desktop-canvas" tabindex="1" style="display:block; width:100%; cursor:default;"></canvas>
+    </div>
+</div>
+
+<script>
+(function() {
+    "use strict";
+
+    var FRAME_TYPE_SCREEN  = 0x01;
+    var FRAME_TYPE_KEY     = 0x02;
+    var FRAME_TYPE_MOUSE   = 0x03;
+    var FRAME_TYPE_CONTROL = 0x06;
+    var HEADER_SIZE        = 5;
+
+    var sessionID = "{{.SessionID}}";
+    var wsProto = (location.protocol === "https:") ? "wss:" : "ws:";
+    var wsURL = wsProto + "//" + location.host + "/api/v1/remote/sessions/" + sessionID + "/ws";
+
+    var canvas = document.getElementById("desktop-canvas");
+    var ctx = canvas.getContext("2d");
+    var badge = document.getElementById("status-badge");
+    var fpsEl = document.getElementById("fps-counter");
+    var ws = null;
+    var frameCount = 0;
+
+    setInterval(function() {
+        fpsEl.textContent = frameCount + " fps";
+        frameCount = 0;
+    }, 1000);
+
+    function encodeFrame(type, payload) {
+        var buf = new ArrayBuffer(HEADER_SIZE + payload.byteLength);
+        var view = new DataView(buf);
+        view.setUint8(0, type);
+        view.setUint32(1, payload.byteLength, false);
+        new Uint8Array(buf, HEADER_SIZE).set(new Uint8Array(payload));
+        return buf;
+    }
+
+    function sendJSON(frameType, obj) {
+        if (!ws || ws.readyState !== WebSocket.OPEN) return;
+        var enc = new TextEncoder();
+        var bytes = enc.encode(JSON.stringify(obj));
+        ws.send(encodeFrame(frameType, bytes));
+    }
+
+    function connect() {
+        ws = new WebSocket(wsURL);
+        ws.binaryType = "arraybuffer";
+
+        ws.onopen = function() {
+            badge.textContent = "Connected";
+            badge.className = "text-sm px-2 py-0.5 rounded font-medium status-success";
+        };
+
+        ws.onmessage = function(evt) {
+            var data = new Uint8Array(evt.data);
+            if (data.length < HEADER_SIZE) return;
+            var frameType = data[0];
+            if (frameType !== FRAME_TYPE_SCREEN) return;
+
+            var view = new DataView(evt.data);
+            var payloadLen = view.getUint32(1, false);
+            var jpegData = new Uint8Array(evt.data, HEADER_SIZE, payloadLen);
+
+            var blob = new Blob([jpegData], { type: "image/jpeg" });
+            var url = URL.createObjectURL(blob);
+            var img = new Image();
+            img.onload = function() {
+                if (canvas.width !== img.width || canvas.height !== img.height) {
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                }
+                ctx.drawImage(img, 0, 0);
+                URL.revokeObjectURL(url);
+                frameCount++;
+            };
+            img.src = url;
+        };
+
+        ws.onclose = function() {
+            badge.textContent = "Disconnected";
+            badge.className = "text-sm px-2 py-0.5 rounded font-medium status-failed";
+        };
+
+        ws.onerror = function() {
+            badge.textContent = "Error";
+            badge.className = "text-sm px-2 py-0.5 rounded font-medium status-failed";
+        };
+    }
+
+    function canvasCoords(e) {
+        var rect = canvas.getBoundingClientRect();
+        var scaleX = canvas.width / rect.width;
+        var scaleY = canvas.height / rect.height;
+        return {
+            x: Math.round((e.clientX - rect.left) * scaleX),
+            y: Math.round((e.clientY - rect.top) * scaleY)
+        };
+    }
+
+    canvas.addEventListener("mousedown", function(e) {
+        e.preventDefault();
+        var pos = canvasCoords(e);
+        sendJSON(FRAME_TYPE_MOUSE, { x: pos.x, y: pos.y, button: e.button, action: "down", delta_x: 0, delta_y: 0 });
+    });
+
+    canvas.addEventListener("mouseup", function(e) {
+        e.preventDefault();
+        var pos = canvasCoords(e);
+        sendJSON(FRAME_TYPE_MOUSE, { x: pos.x, y: pos.y, button: e.button, action: "up", delta_x: 0, delta_y: 0 });
+    });
+
+    canvas.addEventListener("mousemove", function(e) {
+        var pos = canvasCoords(e);
+        sendJSON(FRAME_TYPE_MOUSE, { x: pos.x, y: pos.y, button: -1, action: "move", delta_x: 0, delta_y: 0 });
+    });
+
+    canvas.addEventListener("wheel", function(e) {
+        e.preventDefault();
+        var pos = canvasCoords(e);
+        sendJSON(FRAME_TYPE_MOUSE, { x: pos.x, y: pos.y, button: -1, action: "scroll", delta_x: Math.round(e.deltaX), delta_y: Math.round(e.deltaY) });
+    }, { passive: false });
+
+    canvas.addEventListener("contextmenu", function(e) { e.preventDefault(); });
+
+    document.addEventListener("keydown", function(e) {
+        if (document.activeElement !== canvas) return;
+        e.preventDefault();
+        sendJSON(FRAME_TYPE_KEY, { key: e.key, down: true, shift: e.shiftKey, ctrl: e.ctrlKey, alt: e.altKey, meta: e.metaKey });
+    });
+
+    document.addEventListener("keyup", function(e) {
+        if (document.activeElement !== canvas) return;
+        e.preventDefault();
+        sendJSON(FRAME_TYPE_KEY, { key: e.key, down: false, shift: e.shiftKey, ctrl: e.ctrlKey, alt: e.altKey, meta: e.metaKey });
+    });
+
+    document.getElementById("quality-select").addEventListener("change", function(e) {
+        sendJSON(FRAME_TYPE_CONTROL, { action: "set_quality", quality: parseInt(e.target.value, 10) });
+    });
+
+    document.getElementById("disconnect-btn").addEventListener("click", function() {
+        if (ws) {
+            ws.close(1000, "user disconnect");
+        }
+        window.location.href = "/remote";
+    });
+
+    connect();
+    canvas.focus();
+})();
+</script>
+{{end}}

@@ -1,0 +1,137 @@
+{{define "content"}}
+<div class="flex items-end justify-between mb-6">
+    <div>
+        <h2 class="text-2xl font-semibold tracking-tight">EDR Overview</h2>
+        <p class="text-sm text-zds-dim mt-1">Endpoint detection &amp; response status</p>
+    </div>
+</div>
+
+<!-- Connection Status -->
+<div class="mb-8">
+    <p class="text-xs tracking-wider uppercase text-zds-dim mb-3">Connection Status</p>
+    <div class="bg-surface-2 border border-surface-3 rounded-xl p-4 inline-flex items-center gap-4">
+        {{if .Connected}}
+        <span class="inline-block w-3 h-3 rounded-full bg-status-success animate-pulse"></span>
+        <span class="text-status-success font-medium">Connected</span>
+        {{else}}
+        <span class="inline-block w-3 h-3 rounded-full bg-status-danger"></span>
+        <span class="text-status-danger font-medium">Disconnected</span>
+        {{end}}
+        {{if .WazuhURL}}
+        <span class="text-zds-muted text-sm ml-4">Manager: <span class="font-mono">{{.WazuhURL}}</span></span>
+        {{end}}
+        {{if .ManagerVersion}}
+        <span class="text-zds-muted text-sm font-mono">v{{.ManagerVersion}}</span>
+        {{end}}
+    </div>
+</div>
+
+<!-- Agent Overview Cards -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+    <div class="border rounded-xl p-5 sev-card-low">
+        <p class="text-xs tracking-wider uppercase text-zds-dim mb-1"><i data-lucide="activity" class="w-3.5 h-3.5 inline mr-1"></i>Active Agents</p>
+        <p class="text-3xl font-semibold tabular-nums text-sev-low">{{.ActiveAgents}}</p>
+    </div>
+    <div class="border rounded-xl p-5 sev-card-critical">
+        <p class="text-xs tracking-wider uppercase text-zds-dim mb-1"><i data-lucide="wifi-off" class="w-3.5 h-3.5 inline mr-1"></i>Disconnected</p>
+        <p class="text-3xl font-semibold tabular-nums text-sev-critical">{{.DisconnectedAgents}}</p>
+    </div>
+    <div class="bg-surface-2 border border-surface-3 rounded-xl p-5">
+        <p class="text-xs tracking-wider uppercase text-zds-dim mb-1"><i data-lucide="circle-off" class="w-3.5 h-3.5 inline mr-1"></i>Never Connected</p>
+        <p class="text-3xl font-semibold tabular-nums text-zds-muted">{{.NeverConnected}}</p>
+    </div>
+    <div class="border rounded-xl p-5 sev-card-info">
+        <p class="text-xs tracking-wider uppercase text-zds-dim mb-1"><i data-lucide="monitor" class="w-3.5 h-3.5 inline mr-1"></i>Total Agents</p>
+        <p class="text-3xl font-semibold tabular-nums text-sev-info">{{.TotalAgents}}</p>
+    </div>
+</div>
+
+<!-- Two-column layout: Recent Alerts (8 cols) + Top Vulnerable Agents (4 cols) -->
+<div class="grid grid-cols-12 gap-6">
+    <!-- Recent Alerts -->
+    <div class="col-span-12 lg:col-span-8">
+        <div class="zds-card">
+            <div class="zds-card-header flex items-center justify-between">
+                <h3 class="text-sm font-semibold tracking-tight text-zds-text">Recent Alerts</h3>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="zds-table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Level</th>
+                            <th>Rule ID</th>
+                            <th>Description</th>
+                            <th>Agent</th>
+                            <th>MITRE Tactic</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{range .RecentAlerts}}
+                        <tr>
+                            <td class="whitespace-nowrap tabular-nums">{{.Finding.DiscoveredAt.Format "2006-01-02 15:04"}}</td>
+                            <td>
+                                <span class="px-2 py-0.5 rounded text-xs font-medium
+                                    {{if eq .Finding.Severity "critical"}}sev-badge-critical
+                                    {{else if eq .Finding.Severity "high"}}sev-badge-high
+                                    {{else if eq .Finding.Severity "medium"}}sev-badge-medium
+                                    {{else if eq .Finding.Severity "low"}}sev-badge-low
+                                    {{else}}sev-badge-info{{end}}">
+                                    {{.Finding.Severity}}
+                                </span>
+                            </td>
+                            <td class="font-mono">{{.Finding.ScannerFindingID}}</td>
+                            <td>{{.Finding.Title}}</td>
+                            <td class="font-mono">{{.AssetHostname}}</td>
+                            <td>{{.Finding.Evidence}}</td>
+                        </tr>
+                        {{else}}
+                        <tr><td colspan="6" class="text-center text-zds-dim py-8">No recent alerts</td></tr>
+                        {{end}}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Vulnerable Agents -->
+    <div class="col-span-12 lg:col-span-4">
+        <div class="zds-card">
+            <div class="zds-card-header flex items-center justify-between">
+                <h3 class="text-sm font-semibold tracking-tight text-zds-text">Top Vulnerable Agents</h3>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="zds-table">
+                    <thead>
+                        <tr>
+                            <th>Agent</th>
+                            <th>IP</th>
+                            <th class="text-center">C</th>
+                            <th class="text-center">H</th>
+                            <th class="text-center">M</th>
+                            <th class="text-center">L</th>
+                            <th class="text-center">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{range .TopAgents}}
+                        <tr>
+                            <td>{{.Hostname}}</td>
+                            <td class="font-mono">{{.IPAddress}}</td>
+                            <td class="text-center tabular-nums text-sev-critical">{{.Critical}}</td>
+                            <td class="text-center tabular-nums text-sev-high">{{.High}}</td>
+                            <td class="text-center tabular-nums text-sev-medium">{{.Medium}}</td>
+                            <td class="text-center tabular-nums text-sev-low">{{.Low}}</td>
+                            <td class="text-center tabular-nums font-semibold text-zds-text">{{.Total}}</td>
+                        </tr>
+                        {{else}}
+                        <tr><td colspan="7" class="text-center text-zds-dim py-8">No agent data</td></tr>
+                        {{end}}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script>lucide.createIcons();</script>
+{{end}}

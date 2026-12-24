@@ -1,0 +1,79 @@
+{{define "content"}}
+<div class="flex items-center justify-between mb-6">
+    <div>
+        <h2 class="text-2xl font-semibold tracking-tight">Customers</h2>
+        <p class="text-sm text-zds-dim mt-1">Each customer is fully isolated. Deploy an agent on the customer's domain controller with that customer's enrollment token.</p>
+    </div>
+</div>
+
+{{if .NewSecret}}
+<div class="zds-card zds-card-body max-w-3xl mb-6 border border-zds-accent">
+    <div class="flex items-start gap-3">
+        <i data-lucide="key-round" class="w-5 h-5 text-zds-accent mt-0.5"></i>
+        <div class="flex-1">
+            <h3 class="text-sm font-semibold">Enrollment token for {{.NewSecretFor}}</h3>
+            <p class="text-xs text-zds-dim mt-1">Copy this now — it is shown only once. Deploy the agent with <code class="text-zds-text">-tenant {{.NewSecretSlug}} -enroll-secret &lt;token&gt;</code></p>
+            <div class="mt-2 font-mono text-sm bg-surface-2 border border-surface-3 rounded px-3 py-2 break-all select-all">{{.NewSecret}}</div>
+        </div>
+    </div>
+</div>
+{{end}}
+
+{{if .Error}}
+<div class="zds-card zds-card-body max-w-3xl mb-6 border border-sev-high">
+    <p class="text-sm text-sev-high">{{.Error}}</p>
+</div>
+{{end}}
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Customer list -->
+    <div class="lg:col-span-2 zds-card zds-card-body">
+        <h3 class="text-sm font-semibold mb-3">All customers</h3>
+        <div class="divide-y divide-surface-3">
+            {{range .Customers}}
+            <div class="flex items-center justify-between py-3">
+                <div>
+                    <span class="text-sm font-medium">{{.Name}}</span>
+                    {{if eq .ID $.Current}}<span class="ml-2 text-[0.625rem] uppercase tracking-wide status-active px-1.5 py-0.5 rounded">Active</span>{{end}}
+                    <div class="text-xs text-zds-dim font-mono">{{.Slug}}</div>
+                </div>
+                <div class="flex items-center gap-2">
+                    {{if ne .ID $.Current}}
+                    <form method="POST" action="/switch-tenant">
+                        <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                        <input type="hidden" name="tenant_id" value="{{.ID}}">
+                        <button type="submit" class="px-3 py-1 rounded text-xs bg-surface-3 text-zds-muted hover:text-zds-text">Switch to</button>
+                    </form>
+                    {{end}}
+                    <form method="POST" action="/tenants/{{.ID}}/regen-secret" onsubmit="return confirm('Issue a new enrollment token? Existing agents keep working; new enrollments must use the new token.')">
+                        <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                        <button type="submit" class="px-3 py-1 rounded text-xs bg-surface-3 text-zds-muted hover:text-zds-text" title="Issue a new enrollment token">New token</button>
+                    </form>
+                </div>
+            </div>
+            {{end}}
+        </div>
+    </div>
+
+    <!-- Add customer -->
+    <div class="zds-card zds-card-body">
+        <h3 class="text-sm font-semibold mb-3">Add customer</h3>
+        <form method="POST" action="/tenants" class="space-y-3">
+            <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+            <div>
+                <label class="text-xs text-zds-dim">Name</label>
+                <input type="text" name="name" required maxlength="128" placeholder="Acme Corp"
+                    class="mt-1 w-full bg-surface-2 border border-surface-3 rounded text-sm px-2 py-1.5 focus:outline-none focus:border-zds-accent">
+            </div>
+            <div>
+                <label class="text-xs text-zds-dim">Slug</label>
+                <input type="text" name="slug" required maxlength="64" pattern="[a-z0-9-]+" placeholder="acme"
+                    class="mt-1 w-full bg-surface-2 border border-surface-3 rounded text-sm px-2 py-1.5 focus:outline-none focus:border-zds-accent">
+                <p class="text-[0.625rem] text-zds-dim mt-1">lowercase letters, numbers, hyphens — used by agents at enrollment</p>
+            </div>
+            <button type="submit" class="w-full px-3 py-2 rounded text-sm font-medium bg-zds-accent text-surface-0 hover:opacity-90">Create customer</button>
+        </form>
+    </div>
+</div>
+<script>lucide.createIcons();</script>
+{{end}}

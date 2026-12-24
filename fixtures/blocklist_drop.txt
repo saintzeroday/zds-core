@@ -1,0 +1,11 @@
+# Spamhaus DROP List - https://www.spamhaus.org/drop/
+# Last-Modified: Mon, 04 Mar 2024 10:00:00 GMT
+# Entries: 5
+
+1.10.16.0/20 ; SBL123456
+5.188.10.0/23 ; SBL234567
+27.146.0.0/16 ; SBL345678
+45.134.26.0/24
+91.243.44.0/24 ; SBL567890
+
+# End of list

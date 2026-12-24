@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  zds-agent.wxs - WiX v4 installer source for the ZDS Core endpoint AGENT.
+
+  Target toolset: WiX Toolset v4 (wix build). Core WiX v4 only (no firewall
+  rule: the agent makes only OUTBOUND connections to the server, so no inbound
+  exception is needed).
+
+  XML-comment note: XML forbids a literal double hyphen inside comments, so the
+  prose below names command-line flags without their dashes (e.g. "the server
+  flag", "the api-key flag"). The flags appear correctly dashed only inside
+  element attribute VALUES, which is legal.
+
+  What this MSI does:
+    - Installs zds-agent.exe into "C:\Program Files\ZDS Agent\".
+    - Registers the "ZDSAgent" Windows service via WiX ServiceInstall and
+      ServiceControl (same rationale as the server MSI: transactional, rolled
+      back on failure, owned by Add/Remove Programs).
+    - Feeds the agent the server URL from the SERVER property, and stores the
+      APIKEY property in HKLM\SOFTWARE\ZDS\Agent (value ApiKey) under a
+      DACL for SYSTEM and Administrators only. The key is never placed in the
+      service arguments, and the property is Hidden so it stays out of MSI
+      logs.
+
+  Required properties (the install fails if missing or CHANGE_ME):
+    SERVER  - ZDS Core server URL, e.g. https://10.0.0.5:8443
+    ENROLLSECRET or APIKEY - ENROLLSECRET (the tenant enrollment token) is
+              preferred: the agent enrolls with it and then authenticates
+              with its own per-agent token, never holding the admin key.
+              APIKEY (the server's admin key) is the legacy alternative.
+  Optional:
+    TENANT       - tenant slug (default "default").
+    ENROLLSECRET - tenant enrollment token, if the tenant requires one.
+    SERVERPIN    - server cert SHA-256 pin (recommended for self-signed TLS).
+
+  NOTE on flag syntax: the agent's Go flag package accepts both single- and
+  double-dash forms, so the service args below use the double-dash form. This
+  matches what the binary's own install path writes into the SCM.
+
+  Build:
+    wix build zds-agent.wxs -d Version=1.0.0 -o zds-agent.msi
+  Install with values:
+    msiexec /i zds-agent.msi SERVER=https://10.0.0.5:8443 APIKEY=...
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+
+  <!-- Stable, never-changing identity for the agent product line. -->
+  <Package Name="ZDS Security Agent"
+           Manufacturer="ZDS Security"
+           Version="$(var.Version)"
+           UpgradeCode="A1D4E2B8-9C33-4F61-8B0E-2C7F4A6E1D90"
+           Scope="perMachine"
+           Compressed="yes">
+
+    <!-- Remove the old version before installing the new one; block downgrades. -->
+    <MajorUpgrade Schedule="afterInstallExecute"
+                  DowngradeErrorMessage="A newer version of ZDS Security Agent is already installed." />
+
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- Public properties consumed by the service arguments below. -->
+    <Property Id="SERVER" Secure="yes" />
+    <Property Id="APIKEY" Secure="yes" Hidden="yes" />
+    <Launch Condition="Installed OR (SERVER AND SERVER &lt;&gt; &quot;CHANGE_ME&quot; AND (ENROLLSECRET OR (APIKEY AND APIKEY &lt;&gt; &quot;CHANGE_ME&quot;)))"
+            Message="SERVER plus ENROLLSECRET (recommended) or APIKEY are required, e.g. msiexec /i zds-agent.msi SERVER=https://10.0.0.5:8443 TENANT=acme ENROLLSECRET=&lt;secret&gt;" />
+    <Property Id="TENANT" Value="default" />
+    <Property Id="ENROLLSECRET" Value="" />
+    <Property Id="SERVERPIN" Value="" />
+
+    <!-- ============================ DIRECTORIES ============================ -->
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="ZDS Agent" />
+    </StandardDirectory>
+
+    <!-- ============================ COMPONENTS ============================ -->
+    <ComponentGroup Id="AgentComponents" Directory="INSTALLFOLDER">
+      <Component Id="ZdsAgentExe" Guid="*">
+        <File Id="zds_agent_exe" Source="zds-agent.exe" KeyPath="yes" />
+
+        <!--
+          ServiceInstall: create "ZDSAgent" as LocalSystem (Account omitted),
+          auto-start. Arguments pass the server URL, API key, tenant slug, and
+          (optionally) the enrollment secret and server pin through from MSI
+          properties. The agent's flag parser accepts the double-dash forms.
+
+          If SERVERPIN / ENROLLSECRET are left empty, the corresponding empty
+          server-pin and enroll-secret values are harmless no-ops (empty pin =
+          pinning disabled; empty secret = none required), so a single static
+          argument string covers all cases without conditional components.
+        -->
+        <ServiceInstall Id="ZdsAgentSvc"
+                        Name="ZDSAgent"
+                        DisplayName="ZDS Security Agent"
+                        Description="Zero Day Security endpoint agent - collects system inventory and reports to ZDS Core dashboard."
+                        Type="ownProcess"
+                        Start="auto"
+                        ErrorControl="normal"
+                        Arguments="--server [SERVER] --tenant [TENANT] --enroll-secret [ENROLLSECRET] --server-pin [SERVERPIN]"
+                        Vital="yes" />
+
+        <!-- Start on install/upgrade, stop and remove on uninstall. -->
+        <ServiceControl Id="ZdsAgentSvcControl"
+                        Name="ZDSAgent"
+                        Start="install"
+                        Stop="both"
+                        Remove="uninstall"
+                        Wait="yes" />
+      </Component>
+
+      <!--
+        The API key, in a registry key readable only by SYSTEM and
+        Administrators (protected DACL). The agent reads it when no flag,
+        environment variable or key file supplies one.
+      -->
+      <Component Id="ZdsAgentApiKey" Guid="*" Condition="APIKEY">
+        <RegistryKey Root="HKLM" Key="SOFTWARE\ZDS\Agent">
+          <PermissionEx Sddl="D:P(A;;KA;;;SY)(A;;KA;;;BA)" />
+          <RegistryValue Name="ApiKey" Type="string" Value="[APIKEY]" KeyPath="yes" />
+        </RegistryKey>
+      </Component>
+    </ComponentGroup>
+
+    <!-- ============================== FEATURE ============================== -->
+    <Feature Id="Main" Title="ZDS Security Agent" Level="1">
+      <ComponentGroupRef Id="AgentComponents" />
+    </Feature>
+
+  </Package>
+</Wix>

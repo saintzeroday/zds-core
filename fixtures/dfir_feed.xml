@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>The DFIR Report</title>
+    <link>https://thedfirreport.com</link>
+    <description>Real intrusions by real attackers</description>
+    <item>
+      <title>IcedID to Dagon Locker Ransomware in 29 Days</title>
+      <link>https://thedfirreport.com/2024/04/01/icedid-to-dagonlocker/</link>
+      <pubDate>Mon, 01 Apr 2024 00:00:00 +0000</pubDate>
+      <description>IcedID was used as initial access, followed by Cobalt Strike and Dagon Locker ransomware deployment.</description>
+      <content:encoded><![CDATA[
+        <p>Initial C2: 94.232.42.100, c2-icedid.example.net</p>
+        <p>Cobalt Strike beacon: 185.70.184.50</p>
+        <p>SHA256: cafebabecafebabecafebabecafebabecafebabecafebabecafebabecafebabe</p>
+        <p>MITRE: T1566.001, T1059.001, T1486</p>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>From OneNote to Ransomware via Qbot</title>
+      <link>https://thedfirreport.com/2024/03/25/onenote-qbot-ransomware/</link>
+      <pubDate>Mon, 25 Mar 2024 00:00:00 +0000</pubDate>
+      <description>Qbot distributed via OneNote attachments led to network-wide ransomware in 5 days. CVE-2023-23397 used for privilege escalation.</description>
+      <content:encoded><![CDATA[
+        <p>CVE-2023-23397 (Outlook privilege escalation) was used after initial Qbot infection.</p>
+        <p>C2: 77.91.68.200, qbot-drop.example.cc</p>
+        <p>T1566.001, T1068, T1486</p>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>BlackBasta Intrusion Begins with Callback Phishing</title>
+      <link>https://thedfirreport.com/2024/03/18/blackbasta-callback-phishing/</link>
+      <pubDate>Mon, 18 Mar 2024 00:00:00 +0000</pubDate>
+      <description>BlackBasta operators used callback phishing to gain initial access, then deployed SystemBC for C2.</description>
+      <content:encoded><![CDATA[
+        <p>No CVEs. Attack was entirely social engineering based.</p>
+        <p>SystemBC C2: 45.89.67.100</p>
+        <p>T1566, T1059.003, T1071.001</p>
+      ]]></content:encoded>
+    </item>
+  </channel>
+</rss>

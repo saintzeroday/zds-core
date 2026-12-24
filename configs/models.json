@@ -1,0 +1,43 @@
+{
+  "providers": {
+    "anthropic": {
+      "api_key_env": "ANTHROPIC_API_KEY",
+      "default_model": "claude-sonnet-4-6",
+      "enabled": true
+    },
+    "openai": {
+      "api_key_env": "OPENAI_API_KEY",
+      "default_model": "gpt-4o",
+      "enabled": true
+    },
+    "gemini": {
+      "api_key_env": "GEMINI_API_KEY",
+      "default_model": "gemini-2.5-flash",
+      "enabled": true
+    },
+    "ollama": {
+      "base_url": "http://localhost:11434",
+      "default_model": "llama3",
+      "enabled": true
+    }
+  },
+  "fallback_chains": {
+    "default": ["anthropic", "openai", "ollama"],
+    "cheap": ["ollama", "openai"],
+    "best": ["anthropic", "openai", "gemini"]
+  },
+  "agents": {
+    "threat-classifier": {
+      "model": "claude-sonnet-4-6",
+      "fallback": "gpt-4o",
+      "temperature": 0.1,
+      "max_tokens": 2048
+    },
+    "general": {
+      "model": "gpt-4o",
+      "fallback": "claude-haiku-4-5",
+      "temperature": 0.7,
+      "max_tokens": 4096
+    }
+  }
+}

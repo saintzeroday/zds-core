@@ -1,0 +1,72 @@
+{
+  "id": "fixture-response-05",
+  "object": "response",
+  "status": "completed",
+  "model": "grok-4.6-fixture-resolution",
+  "created_at": 1789430400,
+  "output": [
+    {
+      "type": "web_search_call",
+      "id": "fixture-web",
+      "status": "completed"
+    },
+    {
+      "type": "x_search_call",
+      "id": "fixture-x",
+      "status": "completed"
+    },
+    {
+      "type": "reasoning",
+      "status": "completed",
+      "summary": [
+        {
+          "type": "summary_text",
+          "text": "synthetic-internal-thought-not-retained"
+        }
+      ]
+    },
+    {
+      "type": "message",
+      "role": "assistant",
+      "status": "completed",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "Synthetic public report dated 2026-09-14. [[1]](https://example.com/research) A second unverified signal. [[2]](https://x.com/fixture/status/123)",
+          "annotations": [
+            {
+              "type": "url_citation",
+              "url": "https://example.com/research",
+              "title": "Synthetic public report",
+              "start_index": 42,
+              "end_index": 77
+            },
+            {
+              "type": "url_citation",
+              "url": "https://x.com/fixture/status/123",
+              "title": "Synthetic social signal",
+              "start_index": 106,
+              "end_index": 145
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "usage": {
+    "input_tokens": 10,
+    "output_tokens": 5,
+    "total_tokens": 15,
+    "input_tokens_details": {
+      "cached_tokens": 4
+    },
+    "output_tokens_details": {
+      "reasoning_tokens": 2
+    },
+    "num_sources_used": 2,
+    "num_server_side_tools_used": 2,
+    "cost_in_usd_ticks": 123
+  },
+  "error": null,
+  "incomplete_details": null
+}

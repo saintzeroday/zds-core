@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Unit 42</title>
+    <link>https://unit42.paloaltonetworks.com</link>
+    <description>Palo Alto Networks Unit 42 Threat Research</description>
+    <item>
+      <title>Threat Brief: CVE-2024-3400 PAN-OS GlobalProtect Gateway Vulnerability</title>
+      <link>https://unit42.paloaltonetworks.com/threat-brief-cve-2024-3400/</link>
+      <pubDate>Fri, 12 Apr 2024 00:00:00 +0000</pubDate>
+      <description>Palo Alto Networks is aware of active exploitation of CVE-2024-3400, a critical command injection vulnerability in PAN-OS GlobalProtect. CVSS 10.0.</description>
+      <content:encoded><![CDATA[
+        <p>On April 10, 2024, Volexity identified zero-day exploitation of CVE-2024-3400 in PAN-OS GlobalProtect.</p>
+        <p>This vulnerability allows unauthenticated remote code execution. We also observed CVE-2024-21762 being chained in some attacks against FortiOS.</p>
+        <p>IOCs: 203.0.113.50, 198.51.100.25, evil-c2.example.com</p>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>Stealing the Show: APT Group Targets Defense Sector</title>
+      <link>https://unit42.paloaltonetworks.com/apt-defense-sector/</link>
+      <pubDate>Mon, 08 Apr 2024 00:00:00 +0000</pubDate>
+      <description>Unit 42 researchers discovered a campaign exploiting CVE-2023-46805 and CVE-2024-21887 in Ivanti Connect Secure appliances.</description>
+      <content:encoded><![CDATA[
+        <p>The threat actors leveraged CVE-2023-46805 for authentication bypass followed by CVE-2024-21887 for command injection.</p>
+        <p>Additional payloads exploited CVE-2021-44228 (Log4Shell) on internal systems.</p>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>New Malware Family Targets Financial Institutions</title>
+      <link>https://unit42.paloaltonetworks.com/new-malware-finance/</link>
+      <pubDate>Wed, 03 Apr 2024 00:00:00 +0000</pubDate>
+      <description>A sophisticated malware campaign targets banks. No CVEs involved — purely social engineering and custom tooling.</description>
+      <content:encoded><![CDATA[
+        <p>IOCs: badsite.example.org, 192.0.2.100</p>
+        <p>SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</p>
+      ]]></content:encoded>
+    </item>
+  </channel>
+</rss>

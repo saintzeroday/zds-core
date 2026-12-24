@@ -1,0 +1,133 @@
+{{define "content"}}
+<h2 class="text-2xl font-semibold tracking-tight mb-6">External Attack Surface</h2>
+
+<!-- Stats Cards -->
+<div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+    <div class="sev-card-info border rounded-xl p-5">
+        <p class="text-sm text-zds-muted">Total Assets</p>
+        <p class="text-3xl font-bold tabular-nums text-sev-info">{{.Stats.TotalAssets}}</p>
+    </div>
+    <div class="sev-card-low border rounded-xl p-5">
+        <p class="text-sm text-zds-muted">New Assets</p>
+        <p class="text-3xl font-bold tabular-nums text-sev-low">{{.Stats.NewAssets}}</p>
+    </div>
+    <div class="sev-card-critical border rounded-xl p-5">
+        <p class="text-sm text-zds-muted">Critical Risk</p>
+        <p class="text-3xl font-bold tabular-nums text-sev-critical">{{.Stats.CriticalRisk}}</p>
+    </div>
+    <div class="sev-card-high border rounded-xl p-5">
+        <p class="text-sm text-zds-muted">High Risk</p>
+        <p class="text-3xl font-bold tabular-nums text-sev-high">{{.Stats.HighRisk}}</p>
+    </div>
+    <div class="sev-card-medium border rounded-xl p-5">
+        <p class="text-sm text-zds-muted">Medium Risk</p>
+        <p class="text-3xl font-bold tabular-nums text-sev-medium">{{.Stats.MediumRisk}}</p>
+    </div>
+</div>
+
+<!-- Certificate Status -->
+<div class="grid grid-cols-3 gap-4 mb-8">
+    <div class="bg-surface-2 border border-surface-3 rounded-xl p-5">
+        <p class="text-sm text-zds-muted">Total Certificates</p>
+        <p class="text-2xl font-bold tabular-nums text-zds-text">{{.Stats.TotalCerts}}</p>
+    </div>
+    <div class="sev-card-critical border rounded-xl p-5">
+        <p class="text-sm text-zds-muted">Expired Certs</p>
+        <p class="text-2xl font-bold tabular-nums text-sev-critical">{{.Stats.ExpiredCerts}}</p>
+    </div>
+    <div class="sev-card-medium border rounded-xl p-5">
+        <p class="text-sm text-zds-muted">Expiring Soon</p>
+        <p class="text-2xl font-bold tabular-nums text-sev-medium">{{.Stats.ExpiringSoon}}</p>
+    </div>
+</div>
+
+<!-- External Assets Table -->
+<div class="mb-8">
+    <h3 class="text-lg font-semibold mb-3">External Assets</h3>
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Type</th>
+                    <th>Value</th>
+                    <th>Hostname</th>
+                    <th>Port</th>
+                    <th>Risk</th>
+                    <th>Score</th>
+                    <th>Source</th>
+                    <th>Last Seen</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Assets}}
+                <tr>
+                    <td>{{.ID}}</td>
+                    <td class="font-mono text-xs">{{.Type}}</td>
+                    <td>{{truncate .Value 40}} <a class="underline" href="/easm/graph/{{.ID}}">Investigate</a></td>
+                    <td>{{.Hostname}}</td>
+                    <td>{{if .Port}}{{.Port}}{{end}}</td>
+                    <td>
+                        <span class="px-2 py-0.5 rounded text-xs font-medium
+                            {{if eq .RiskLevel "critical"}}sev-badge-critical
+                            {{else if eq .RiskLevel "high"}}sev-badge-high
+                            {{else if eq .RiskLevel "medium"}}sev-badge-medium
+                            {{else if eq .RiskLevel "low"}}sev-badge-low
+                            {{else}}sev-badge-info{{end}}">
+                            {{.RiskLevel}}
+                        </span>
+                    </td>
+                    <td class="font-mono tabular-nums">{{.RiskScore}}</td>
+                    <td class="text-xs">{{.Source}}</td>
+                    <td class="whitespace-nowrap">{{.LastSeen.Format "2006-01-02"}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="9" class="text-center text-zds-dim py-8">No external assets discovered</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Certificates Table -->
+<div>
+    <h3 class="text-lg font-semibold mb-3">Certificates</h3>
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Issuer</th>
+                    <th>Not After</th>
+                    <th>Status</th>
+                    <th>Source</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Certs}}
+                <tr>
+                    <td>{{truncate .Subject 35}}</td>
+                    <td>{{truncate .Issuer 30}}</td>
+                    <td class="whitespace-nowrap">{{.NotAfter.Format "2006-01-02"}}</td>
+                    <td>
+                        {{if .IsExpired}}
+                        <span class="px-2 py-0.5 rounded text-xs font-medium sev-badge-critical">expired</span>
+                        {{else if .IsExpiringSoon}}
+                        <span class="px-2 py-0.5 rounded text-xs font-medium sev-badge-medium">expiring</span>
+                        {{else}}
+                        <span class="px-2 py-0.5 rounded text-xs font-medium status-success">valid</span>
+                        {{end}}
+                        {{if .IsWeakAlgorithm}}
+                        <span class="px-2 py-0.5 rounded text-xs font-medium sev-badge-high ml-1">weak algo</span>
+                        {{end}}
+                    </td>
+                    <td class="text-xs">{{.Source}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="5" class="text-center text-zds-dim py-8">No certificates tracked</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+{{end}}

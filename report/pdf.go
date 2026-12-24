@@ -1,0 +1,491 @@
+// Package report renders the client-facing PDF security assessment.
+//
+// Entry point: GeneratePDF(data, outputPath) lays out cover, executive summary
+// (risk score + severity breakdown), top findings, asset inventory, and a
+// compliance summary, writing an A4 PDF via go-pdf/fpdf. ReportData is the fully
+// pre-aggregated input — the caller loads it from the store; nothing here queries
+// the DB. ComputeRiskScore derives the headline 0-100 score from severity counts
+// and compliance stats (clamped at 100); riskLabel maps that to a band/color.
+//
+// Where to look if it breaks: GeneratePDF drives section order; the add*Section
+// helpers each render one block and are the place to adjust layout. checkPageSpace
+// guards against mid-table page overflow.
+package report
+
+import (
+	"fmt"
+	"time"
+
+	"github.com/saintzeroday/zds-core/store"
+	"github.com/go-pdf/fpdf"
+)
+
+// ReportData holds all data needed to generate a PDF report.
+type ReportData struct {
+	TenantName      string
+	GeneratedAt     time.Time
+	SeverityCounts  *store.SeverityCounts
+	InternalAssets  int
+	ExternalAssets  int
+	TopAssets       []store.AssetSummaryRow
+	Findings        []store.FindingRow
+	ComplianceStats *store.ComplianceStats
+	SLABreaches     int
+	RiskScore       int
+}
+
+// ComputeRiskScore calculates a 0-100 risk score.
+// 100 = highest recorded finding score; 0 means no weighted recorded findings.
+// The score does not measure coverage or establish that unassessed assets are safe.
+func ComputeRiskScore(s *store.SeverityCounts, cs *store.ComplianceStats) int {
+	score := 0
+	score += s.Critical * 20
+	score += s.High * 10
+	score += s.Medium * 3
+	score += s.Low * 1
+	score += cs.KEVOpenFindings * 25
+	score += cs.ExternalCriticalHigh * 15
+	if score > 100 {
+		score = 100
+	}
+	return score
+}
+
+// color constants
+var (
+	colorWhite    = [3]int{255, 255, 255}
+	colorBlack    = [3]int{0, 0, 0}
+	colorDarkGray = [3]int{60, 60, 60}
+	colorMedGray  = [3]int{128, 128, 128}
+	colorRed      = [3]int{200, 30, 30}
+	colorOrange   = [3]int{220, 120, 20}
+	colorYellow   = [3]int{180, 160, 0}
+	colorGreen    = [3]int{40, 160, 60}
+	colorBlue     = [3]int{30, 80, 160}
+	colorHeaderBg = [3]int{30, 50, 80}
+	colorRowAlt   = [3]int{245, 248, 252}
+)
+
+// GeneratePDF creates a PDF security assessment report.
+func GeneratePDF(data *ReportData, outputPath string) error {
+	pdf := fpdf.New("P", "mm", "A4", "")
+	pdf.SetAutoPageBreak(true, 20)
+
+	// --- Footer ---
+	pdf.SetFooterFunc(func() {
+		pdf.SetY(-15)
+		pdf.SetFont("Helvetica", "I", 8)
+		setColor(pdf, colorMedGray)
+		pdf.CellFormat(0, 10,
+			fmt.Sprintf("CONFIDENTIAL - Zero Day Security LLC - Page %d", pdf.PageNo()),
+			"", 0, "C", false, 0, "")
+	})
+
+	// --- Cover Page ---
+	addCoverPage(pdf, data)
+
+	// --- Executive Summary ---
+	pdf.AddPage()
+	sectionTitle(pdf, "Executive Summary")
+	addRiskScoreSection(pdf, data)
+	addSeverityBreakdown(pdf, data)
+
+	// --- Top Findings ---
+	if len(data.Findings) > 0 {
+		sectionTitle(pdf, "Top Findings")
+		addFindingsTable(pdf, data)
+	}
+
+	// --- Asset Inventory ---
+	checkPageSpace(pdf, 80)
+	sectionTitle(pdf, "Asset Inventory")
+	addAssetTable(pdf, data)
+
+	// --- Compliance Summary ---
+	checkPageSpace(pdf, 70)
+	sectionTitle(pdf, "Compliance Summary")
+	addComplianceSection(pdf, data)
+
+	return pdf.OutputFileAndClose(outputPath)
+}
+
+func setColor(pdf *fpdf.Fpdf, c [3]int) {
+	pdf.SetTextColor(c[0], c[1], c[2])
+}
+
+func setFillColor(pdf *fpdf.Fpdf, c [3]int) {
+	pdf.SetFillColor(c[0], c[1], c[2])
+}
+
+func setDrawColor(pdf *fpdf.Fpdf, c [3]int) {
+	pdf.SetDrawColor(c[0], c[1], c[2])
+}
+
+func sectionTitle(pdf *fpdf.Fpdf, title string) {
+	pdf.Ln(4)
+	setFillColor(pdf, colorHeaderBg)
+	setColor(pdf, colorWhite)
+	pdf.SetFont("Helvetica", "B", 13)
+	pdf.CellFormat(0, 9, "  "+title, "", 1, "L", true, 0, "")
+	setColor(pdf, colorBlack)
+	pdf.Ln(3)
+}
+
+func checkPageSpace(pdf *fpdf.Fpdf, needed float64) {
+	_, h := pdf.GetPageSize()
+	if pdf.GetY()+needed > h-20 {
+		pdf.AddPage()
+	}
+}
+
+// addCoverPage renders the report cover.
+func addCoverPage(pdf *fpdf.Fpdf, data *ReportData) {
+	pdf.AddPage()
+
+	// Top band
+	pdf.Ln(50)
+
+	// Title
+	pdf.SetFont("Helvetica", "B", 28)
+	setColor(pdf, colorHeaderBg)
+	pdf.CellFormat(0, 14, "Security Assessment Report", "", 1, "C", false, 0, "")
+	pdf.Ln(6)
+
+	// Confidential
+	pdf.SetFont("Helvetica", "B", 14)
+	setColor(pdf, colorRed)
+	pdf.CellFormat(0, 10, "CONFIDENTIAL", "", 1, "C", false, 0, "")
+	pdf.Ln(8)
+
+	// Tenant name
+	pdf.SetFont("Helvetica", "", 18)
+	setColor(pdf, colorDarkGray)
+	pdf.CellFormat(0, 10, data.TenantName, "", 1, "C", false, 0, "")
+	pdf.Ln(6)
+
+	// Date
+	pdf.SetFont("Helvetica", "", 13)
+	setColor(pdf, colorMedGray)
+	pdf.CellFormat(0, 8, data.GeneratedAt.Format("January 2, 2006"), "", 1, "C", false, 0, "")
+	pdf.Ln(20)
+
+	// Branding
+	pdf.SetFont("Helvetica", "I", 11)
+	setColor(pdf, colorMedGray)
+	pdf.CellFormat(0, 8, "Generated by ZDS Core", "", 1, "C", false, 0, "")
+	pdf.CellFormat(0, 6, "Zero Day Security LLC", "", 1, "C", false, 0, "")
+
+	// Horizontal rule
+	pdf.Ln(15)
+	setDrawColor(pdf, colorMedGray)
+	lm, _, rm, _ := pdf.GetMargins()
+	w, _ := pdf.GetPageSize()
+	lineW := w - lm - rm
+	y := pdf.GetY()
+	pdf.Line(lm, y, lm+lineW, y)
+}
+
+// addRiskScoreSection labels the stored-finding score and its coverage limits.
+func addRiskScoreSection(pdf *fpdf.Fpdf, data *ReportData) {
+	label, labelColor := riskLabel(data.RiskScore)
+
+	pdf.SetFont("Helvetica", "B", 14)
+	setColor(pdf, labelColor)
+	pdf.CellFormat(0, 10, fmt.Sprintf("Recorded finding score: %d/100 (%s)", data.RiskScore, label), "", 1, "L", false, 0, "")
+
+	pdf.SetFont("Helvetica", "", 12)
+	setColor(pdf, colorDarkGray)
+	pdf.CellFormat(0, 8, fmt.Sprintf("Total Open Findings: %d", data.SeverityCounts.Total), "", 1, "L", false, 0, "")
+	pdf.SetFont("Helvetica", "", 10)
+	pdf.MultiCell(0, 5, "This score reflects stored findings only.", "", "L", false)
+	pdf.MultiCell(0, 5, "Unassessed controls, hosts, and software have not been proven safe.", "", "L", false)
+	pdf.Ln(4)
+}
+
+func riskLabel(score int) (string, [3]int) {
+	switch {
+	case score >= 70:
+		return "CRITICAL", colorRed
+	case score >= 50:
+		return "HIGH", colorOrange
+	case score >= 25:
+		return "MEDIUM", colorYellow
+	default:
+		return "LOW", colorGreen
+	}
+}
+
+// addSeverityBreakdown renders the severity counts table.
+func addSeverityBreakdown(pdf *fpdf.Fpdf, data *ReportData) {
+	colWidths := []float64{50, 30, 100}
+
+	// Header
+	setFillColor(pdf, colorHeaderBg)
+	setColor(pdf, colorWhite)
+	pdf.SetFont("Helvetica", "B", 10)
+	pdf.CellFormat(colWidths[0], 7, "  Severity", "1", 0, "L", true, 0, "")
+	pdf.CellFormat(colWidths[1], 7, "Count", "1", 0, "C", true, 0, "")
+	pdf.CellFormat(colWidths[2], 7, "", "1", 1, "L", true, 0, "")
+
+	rows := []struct {
+		name  string
+		count int
+		color [3]int
+	}{
+		{"Critical", data.SeverityCounts.Critical, colorRed},
+		{"High", data.SeverityCounts.High, colorOrange},
+		{"Medium", data.SeverityCounts.Medium, colorYellow},
+		{"Low", data.SeverityCounts.Low, colorBlue},
+		{"Info", data.SeverityCounts.Info, colorMedGray},
+	}
+
+	pdf.SetFont("Helvetica", "", 10)
+	for i, r := range rows {
+		if i%2 == 1 {
+			setFillColor(pdf, colorRowAlt)
+		} else {
+			setFillColor(pdf, colorWhite)
+		}
+		setColor(pdf, r.color)
+		pdf.CellFormat(colWidths[0], 7, "  "+r.name, "1", 0, "L", true, 0, "")
+		setColor(pdf, colorBlack)
+		pdf.CellFormat(colWidths[1], 7, fmt.Sprintf("%d", r.count), "1", 0, "C", true, 0, "")
+		// bar visualization
+		barWidth := 0.0
+		if data.SeverityCounts.Total > 0 {
+			barWidth = float64(r.count) / float64(data.SeverityCounts.Total) * 90
+		}
+		x := pdf.GetX()
+		y := pdf.GetY()
+		pdf.CellFormat(colWidths[2], 7, "", "1", 1, "L", true, 0, "")
+		if barWidth > 0 {
+			setFillColor(pdf, r.color)
+			pdf.Rect(x+2, y+1.5, barWidth, 4, "F")
+		}
+	}
+	pdf.Ln(6)
+}
+
+// addFindingsTable renders the top findings.
+func addFindingsTable(pdf *fpdf.Fpdf, data *ReportData) {
+	cols := []struct {
+		title string
+		width float64
+	}{
+		{"Sev", 16},
+		{"Title", 62},
+		{"CVE", 30},
+		{"CVSS", 14},
+		{"Asset IP", 30},
+		{"State", 28},
+	}
+
+	// Header
+	setFillColor(pdf, colorHeaderBg)
+	setColor(pdf, colorWhite)
+	pdf.SetFont("Helvetica", "B", 8)
+	for _, c := range cols {
+		pdf.CellFormat(c.width, 6, "  "+c.title, "1", 0, "L", true, 0, "")
+	}
+	pdf.Ln(-1)
+
+	// Rows
+	limit := 25
+	if len(data.Findings) < limit {
+		limit = len(data.Findings)
+	}
+
+	pdf.SetFont("Helvetica", "", 7)
+	for i := 0; i < limit; i++ {
+		checkPageSpace(pdf, 7)
+		f := data.Findings[i]
+
+		if i%2 == 1 {
+			setFillColor(pdf, colorRowAlt)
+		} else {
+			setFillColor(pdf, colorWhite)
+		}
+
+		setColor(pdf, severityColor(f.Severity))
+		pdf.CellFormat(cols[0].width, 6, "  "+f.Severity, "1", 0, "L", true, 0, "")
+
+		setColor(pdf, colorBlack)
+		title := truncate(f.Title, 45)
+		pdf.CellFormat(cols[1].width, 6, "  "+title, "1", 0, "L", true, 0, "")
+
+		cve := f.CVEID
+		if cve == "" {
+			cve = "-"
+		}
+		pdf.CellFormat(cols[2].width, 6, "  "+truncate(cve, 18), "1", 0, "L", true, 0, "")
+
+		cvss := "-"
+		if f.CVSSBaseScore > 0 {
+			cvss = fmt.Sprintf("%.1f", f.CVSSBaseScore)
+		}
+		pdf.CellFormat(cols[3].width, 6, " "+cvss, "1", 0, "C", true, 0, "")
+
+		pdf.CellFormat(cols[4].width, 6, "  "+f.AssetIP, "1", 0, "L", true, 0, "")
+		pdf.CellFormat(cols[5].width, 6, "  "+f.State, "1", 1, "L", true, 0, "")
+	}
+
+	if len(data.Findings) > limit {
+		pdf.SetFont("Helvetica", "I", 8)
+		setColor(pdf, colorMedGray)
+		pdf.CellFormat(0, 6,
+			fmt.Sprintf("  ... and %d more findings not shown", len(data.Findings)-limit),
+			"", 1, "L", false, 0, "")
+	}
+	pdf.Ln(4)
+}
+
+func severityColor(sev string) [3]int {
+	switch sev {
+	case "critical":
+		return colorRed
+	case "high":
+		return colorOrange
+	case "medium":
+		return colorYellow
+	case "low":
+		return colorBlue
+	default:
+		return colorMedGray
+	}
+}
+
+func truncate(s string, max int) string {
+	if len(s) <= max {
+		return s
+	}
+	return s[:max-3] + "..."
+}
+
+// addAssetTable renders the asset inventory section.
+func addAssetTable(pdf *fpdf.Fpdf, data *ReportData) {
+	// Scope summary
+	pdf.SetFont("Helvetica", "", 11)
+	setColor(pdf, colorDarkGray)
+	pdf.CellFormat(60, 8, fmt.Sprintf("Internal Assets: %d", data.InternalAssets), "", 0, "L", false, 0, "")
+	pdf.CellFormat(60, 8, fmt.Sprintf("External Assets: %d", data.ExternalAssets), "", 0, "L", false, 0, "")
+	pdf.CellFormat(0, 8, fmt.Sprintf("Total: %d", data.InternalAssets+data.ExternalAssets), "", 1, "L", false, 0, "")
+	pdf.Ln(3)
+
+	if len(data.TopAssets) == 0 {
+		return
+	}
+
+	// Top assets by findings
+	pdf.SetFont("Helvetica", "B", 10)
+	setColor(pdf, colorDarkGray)
+	pdf.CellFormat(0, 7, "Top Assets by Finding Count", "", 1, "L", false, 0, "")
+	pdf.Ln(1)
+
+	cols := []struct {
+		title string
+		width float64
+	}{
+		{"IP Address", 32},
+		{"Hostname", 36},
+		{"Context", 20},
+		{"OS", 30},
+		{"Crit", 13},
+		{"High", 13},
+		{"Med", 13},
+		{"Total", 16},
+	}
+
+	// Header
+	setFillColor(pdf, colorHeaderBg)
+	setColor(pdf, colorWhite)
+	pdf.SetFont("Helvetica", "B", 8)
+	for _, c := range cols {
+		pdf.CellFormat(c.width, 6, "  "+c.title, "1", 0, "L", true, 0, "")
+	}
+	pdf.Ln(-1)
+
+	// Rows
+	limit := 15
+	if len(data.TopAssets) < limit {
+		limit = len(data.TopAssets)
+	}
+
+	pdf.SetFont("Helvetica", "", 7)
+	for i := 0; i < limit; i++ {
+		checkPageSpace(pdf, 7)
+		a := data.TopAssets[i]
+
+		if i%2 == 1 {
+			setFillColor(pdf, colorRowAlt)
+		} else {
+			setFillColor(pdf, colorWhite)
+		}
+
+		setColor(pdf, colorBlack)
+		pdf.CellFormat(cols[0].width, 6, "  "+a.IPAddress, "1", 0, "L", true, 0, "")
+
+		hostname := a.Hostname
+		if hostname == "" {
+			hostname = "-"
+		}
+		pdf.CellFormat(cols[1].width, 6, "  "+truncate(hostname, 20), "1", 0, "L", true, 0, "")
+		pdf.CellFormat(cols[2].width, 6, "  "+a.Context, "1", 0, "L", true, 0, "")
+		pdf.CellFormat(cols[3].width, 6, "  "+truncate(a.OSFamily, 18), "1", 0, "L", true, 0, "")
+
+		setColor(pdf, colorRed)
+		pdf.CellFormat(cols[4].width, 6, fmt.Sprintf(" %d", a.Critical), "1", 0, "C", true, 0, "")
+		setColor(pdf, colorOrange)
+		pdf.CellFormat(cols[5].width, 6, fmt.Sprintf(" %d", a.High), "1", 0, "C", true, 0, "")
+		setColor(pdf, colorYellow)
+		pdf.CellFormat(cols[6].width, 6, fmt.Sprintf(" %d", a.Medium), "1", 0, "C", true, 0, "")
+		setColor(pdf, colorBlack)
+		pdf.SetFont("Helvetica", "B", 7)
+		pdf.CellFormat(cols[7].width, 6, fmt.Sprintf(" %d", a.Total), "1", 1, "C", true, 0, "")
+		pdf.SetFont("Helvetica", "", 7)
+	}
+	pdf.Ln(4)
+}
+
+// addComplianceSection renders compliance stats.
+func addComplianceSection(pdf *fpdf.Fpdf, data *ReportData) {
+	cs := data.ComplianceStats
+
+	items := []struct {
+		label string
+		value string
+		warn  bool
+	}{
+		{"Total Assets", fmt.Sprintf("%d", cs.TotalAssets), false},
+		{"Assets with Findings", fmt.Sprintf("%d", cs.AssetsWithFindings), cs.AssetsWithFindings > 0},
+		{"Software Tracked", fmt.Sprintf("%d", cs.TotalSoftware), false},
+		{"EOL Software", fmt.Sprintf("%d", cs.EOLSoftware), cs.EOLSoftware > 0},
+		{"Open Critical", fmt.Sprintf("%d", cs.OpenCritical), cs.OpenCritical > 0},
+		{"Open High", fmt.Sprintf("%d", cs.OpenHigh), cs.OpenHigh > 0},
+		{"KEV Open Findings", fmt.Sprintf("%d", cs.KEVOpenFindings), cs.KEVOpenFindings > 0},
+		{"External Critical/High", fmt.Sprintf("%d", cs.ExternalCriticalHigh), cs.ExternalCriticalHigh > 0},
+		{"Unassigned Critical/High", fmt.Sprintf("%d", cs.UnassignedCritHigh), cs.UnassignedCritHigh > 0},
+		{"SLA Breaches", fmt.Sprintf("%d", data.SLABreaches), data.SLABreaches > 0},
+	}
+
+	pdf.SetFont("Helvetica", "", 10)
+	for i, item := range items {
+		if i%2 == 1 {
+			setFillColor(pdf, colorRowAlt)
+		} else {
+			setFillColor(pdf, colorWhite)
+		}
+
+		setColor(pdf, colorDarkGray)
+		pdf.CellFormat(80, 7, "  "+item.label, "1", 0, "L", true, 0, "")
+
+		if item.warn {
+			setColor(pdf, colorRed)
+			pdf.SetFont("Helvetica", "B", 10)
+		} else {
+			setColor(pdf, colorBlack)
+		}
+		pdf.CellFormat(40, 7, item.value, "1", 0, "C", true, 0, "")
+		pdf.CellFormat(0, 7, "", "", 1, "L", false, 0, "")
+		pdf.SetFont("Helvetica", "", 10)
+	}
+}

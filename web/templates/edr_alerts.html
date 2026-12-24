@@ -1,0 +1,79 @@
+{{define "content"}}
+<div class="flex items-center justify-between mb-8">
+    <div>
+        <h2 class="text-2xl font-semibold tracking-tight">EDR Alerts</h2>
+        <p class="text-sm text-zds-dim mt-1">Endpoint detection alerts from all EDR providers</p>
+    </div>
+</div>
+
+<!-- Severity Filter Buttons -->
+<div class="flex flex-wrap gap-2 mb-6" id="severity-filter">
+    <a href="/edr/alerts"
+       class="px-3 py-1.5 rounded-lg text-xs font-medium uppercase tracking-wide transition-colors
+              {{if eq .Filter ""}}bg-surface-3 text-zds-text{{else}}bg-surface-2 text-zds-muted hover:bg-surface-3 hover:text-zds-text{{end}}">All</a>
+    <a href="/edr/alerts?severity=critical"
+       hx-get="/edr/alerts?severity=critical&partial=1" hx-target="#alerts-table" hx-swap="innerHTML"
+       class="px-3 py-1.5 rounded-lg text-xs font-medium uppercase tracking-wide transition-colors
+              {{if eq .Filter "critical"}}sev-badge-critical{{else}}bg-surface-2 text-zds-muted hover:bg-surface-3 hover:text-sev-critical{{end}}">Critical</a>
+    <a href="/edr/alerts?severity=high"
+       hx-get="/edr/alerts?severity=high&partial=1" hx-target="#alerts-table" hx-swap="innerHTML"
+       class="px-3 py-1.5 rounded-lg text-xs font-medium uppercase tracking-wide transition-colors
+              {{if eq .Filter "high"}}sev-badge-high{{else}}bg-surface-2 text-zds-muted hover:bg-surface-3 hover:text-sev-high{{end}}">High</a>
+    <a href="/edr/alerts?severity=medium"
+       hx-get="/edr/alerts?severity=medium&partial=1" hx-target="#alerts-table" hx-swap="innerHTML"
+       class="px-3 py-1.5 rounded-lg text-xs font-medium uppercase tracking-wide transition-colors
+              {{if eq .Filter "medium"}}sev-badge-medium{{else}}bg-surface-2 text-zds-muted hover:bg-surface-3 hover:text-sev-medium{{end}}">Medium</a>
+    <a href="/edr/alerts?severity=low"
+       hx-get="/edr/alerts?severity=low&partial=1" hx-target="#alerts-table" hx-swap="innerHTML"
+       class="px-3 py-1.5 rounded-lg text-xs font-medium uppercase tracking-wide transition-colors
+              {{if eq .Filter "low"}}sev-badge-low{{else}}bg-surface-2 text-zds-muted hover:bg-surface-3 hover:text-sev-low{{end}}">Low</a>
+</div>
+
+<div id="alerts-table">
+{{template "alerts_rows" .}}
+</div>
+{{end}}
+
+{{define "alerts_rows"}}
+<div class="zds-card">
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>Level</th>
+                    <th>Rule ID</th>
+                    <th>Description</th>
+                    <th>Agent</th>
+                    <th>Location</th>
+                    <th>MITRE</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Alerts}}
+                <tr>
+                    <td class="font-mono tabular-nums text-zds-muted whitespace-nowrap">{{.Finding.DiscoveredAt.Format "2006-01-02 15:04"}}</td>
+                    <td>
+                        <span class="px-2 py-0.5 rounded text-xs font-medium
+                            {{if eq .Finding.Severity "critical"}}sev-badge-critical
+                            {{else if eq .Finding.Severity "high"}}sev-badge-high
+                            {{else if eq .Finding.Severity "medium"}}sev-badge-medium
+                            {{else if eq .Finding.Severity "low"}}sev-badge-low
+                            {{else}}sev-badge-info{{end}}">
+                            {{.Finding.Severity}}
+                        </span>
+                    </td>
+                    <td class="font-mono">{{.Finding.ScannerFindingID}}</td>
+                    <td class="text-zds-text">{{truncate .Finding.Title 80}}</td>
+                    <td>{{.AssetHostname}}</td>
+                    <td class="font-mono text-xs text-zds-muted">{{.AssetIP}}</td>
+                    <td class="text-zds-muted">{{.Finding.Evidence}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="7" class="text-center text-zds-dim py-8">No alerts found</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+{{end}}

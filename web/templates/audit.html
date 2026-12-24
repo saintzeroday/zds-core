@@ -1,0 +1,86 @@
+{{define "content"}}
+<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div>
+        <p class="text-[11px] font-mono uppercase tracking-[0.18em] text-zds-dim">Tamper-Evident Ledger</p>
+        <h2 class="text-3xl font-semibold tracking-tight mt-0.5">Audit Log</h2>
+        <p class="text-xs text-zds-dim mt-1">Immutable record of operator and system actions</p>
+    </div>
+    <div>
+        <label for="action-filter" class="sr-only">Filter by action</label>
+        <select id="action-filter" name="action"
+            class="rounded-full bg-white/5 border border-white/10 text-zds-text px-4 py-2 text-xs focus:outline-none focus:border-zds-focus"
+            hx-get="/audit?partial=1" hx-target="#audit-table" hx-swap="innerHTML">
+            <option value="">All Actions</option>
+            {{range $action, $count := .Summary.ByAction}}
+            <option value="{{$action}}" {{if eq $.Filter $action}}selected{{end}}>{{$action}} ({{$count}})</option>
+            {{end}}
+        </select>
+    </div>
+</div>
+
+<!-- Summary Strip -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div class="sev-card-info p-5">
+        <p class="text-[10px] font-mono uppercase tracking-wider text-zds-muted">Total Events</p>
+        <p class="text-3xl font-semibold tabular-nums text-sev-info mt-1">{{.Summary.TotalEvents}}</p>
+    </div>
+    <div class="zds-card p-5">
+        <p class="text-[10px] font-mono uppercase tracking-wider text-zds-muted">Unique Users</p>
+        <p class="text-3xl font-semibold tabular-nums text-status-success mt-1">{{.Summary.UniqueUsers}}</p>
+    </div>
+    <div class="sev-card-critical p-5">
+        <p class="text-[10px] font-mono uppercase tracking-wider text-zds-muted">Failed Events</p>
+        <p class="text-3xl font-semibold tabular-nums text-sev-critical mt-1">{{.Summary.FailedEvents}}</p>
+    </div>
+    <div class="zds-card p-5">
+        <p class="text-[10px] font-mono uppercase tracking-wider text-zds-muted">Action Types</p>
+        <p class="text-3xl font-semibold tabular-nums text-zds-text mt-1">{{len .Summary.ByAction}}</p>
+    </div>
+</div>
+
+<!-- Events Table -->
+<div id="audit-table" aria-live="polite">
+{{template "audit_rows" .}}
+</div>
+{{end}}
+
+{{define "audit_rows"}}
+<div class="zds-card">
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Timestamp</th>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Resource</th>
+                    <th>Success</th>
+                    <th>Detail</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Events}}
+                <tr>
+                    <td class="font-mono text-xs">{{.ID}}</td>
+                    <td class="font-mono tabular-nums text-xs text-zds-muted whitespace-nowrap">{{.Timestamp.Format "2006-01-02 15:04:05"}}</td>
+                    <td>{{.Username}}</td>
+                    <td><span class="px-2.5 py-0.5 text-[11px] status-detected">{{.Action}}</span></td>
+                    <td class="text-xs text-zds-muted font-mono">{{.Resource}}{{if .ResourceID}}/{{.ResourceID}}{{end}}</td>
+                    <td>
+                        {{if .Success}}
+                        <span class="px-2.5 py-0.5 text-[11px] status-success">OK</span>
+                        {{else}}
+                        <span class="px-2.5 py-0.5 text-[11px] status-failed">FAIL</span>
+                        {{end}}
+                    </td>
+                    <td class="text-xs text-zds-muted">{{truncate .Detail 80}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="7" class="text-center text-zds-dim py-10">No audit events match the current filter</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+{{end}}

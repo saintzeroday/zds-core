@@ -1,0 +1,107 @@
+{{define "content"}}
+<div class="flex items-center justify-between mb-6">
+    <div>
+        <h2 class="text-2xl font-semibold tracking-tight">AD Security Assessment</h2>
+        <p class="text-sm text-zds-dim mt-1">Active Directory security scan results</p>
+    </div>
+</div>
+
+{{range .Results}}
+<div class="zds-card mb-6 stagger-item">
+    <div class="zds-card-header flex items-center justify-between">
+        <div class="flex items-center gap-2">
+            <i data-lucide="network" class="w-4 h-4 text-zds-accent opacity-70"></i>
+            <h3 class="text-sm font-semibold">{{.ServerAddress}}</h3>
+            <span class="text-xs text-zds-dim">({{.BaseDN}})</span>
+        </div>
+        <span class="text-xs text-zds-dim tabular-nums">{{.ScannedAt.Format "Jan 2, 2006 15:04"}}</span>
+    </div>
+    <div class="zds-card-body">
+        <div class="flex flex-col md:flex-row gap-6 mb-6">
+            <!-- Score -->
+            <div class="flex flex-col items-center">
+                <div class="relative w-20 h-20 mb-2">
+                    <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">
+                        <circle cx="50" cy="50" r="42" fill="none" stroke="#2a2a23" stroke-width="8"/>
+                        <circle cx="50" cy="50" r="42" fill="none"
+                            stroke="{{if ge .OverallScore 80}}#34d79e{{else if ge .OverallScore 60}}#f5a623{{else if ge .OverallScore 40}}#f6753d{{else}}#ef3e40{{end}}"
+                            stroke-width="8" stroke-linecap="round"
+                            stroke-dasharray="{{multiply .OverallScore 2.64}} 264"/>
+                    </svg>
+                    <span class="absolute inset-0 flex items-center justify-center text-xl font-bold
+                        {{if ge .OverallScore 80}}text-status-success
+                        {{else if ge .OverallScore 60}}text-sev-medium
+                        {{else if ge .OverallScore 40}}text-sev-high
+                        {{else}}text-sev-critical{{end}}">{{.OverallScore}}</span>
+                </div>
+                <p class="text-xs text-zds-dim">{{.PassedChecks}}/{{.TotalChecks}} passed</p>
+            </div>
+
+            <!-- Category Scores -->
+            <div class="flex-1 grid grid-cols-2 md:grid-cols-3 gap-3">
+                {{range $cat, $score := .CategoryScores}}
+                <div class="bg-surface-0 border border-surface-3 rounded-lg p-3">
+                    <p class="text-[0.625rem] text-zds-dim uppercase tracking-wider mb-1">{{$cat}}</p>
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg font-bold tabular-nums
+                            {{if ge $score 80}}text-status-success
+                            {{else if ge $score 60}}text-sev-medium
+                            {{else if ge $score 40}}text-sev-high
+                            {{else}}text-sev-critical{{end}}">{{$score}}</span>
+                        <div class="flex-1 bg-surface-3 rounded-full h-1">
+                            <div class="h-full rounded-full
+                                {{if ge $score 80}}bg-status-success
+                                {{else if ge $score 60}}bg-sev-medium
+                                {{else if ge $score 40}}bg-sev-high
+                                {{else}}bg-sev-critical{{end}}"
+                                style="width: {{$score}}%"></div>
+                        </div>
+                    </div>
+                </div>
+                {{end}}
+            </div>
+        </div>
+
+        <!-- Failed Checks -->
+        {{$hasFailures := false}}
+        {{range .Results}}{{if eq .Status "fail"}}{{$hasFailures = true}}{{end}}{{end}}
+        {{if $hasFailures}}
+        <div class="border-t border-surface-3 pt-4">
+            <p class="text-xs font-medium uppercase tracking-wider text-zds-dim mb-3">Failed Checks</p>
+            <div class="space-y-2">
+                {{range .Results}}
+                {{if eq .Status "fail"}}
+                <div class="flex items-start gap-3 bg-surface-0 border border-surface-3 rounded-lg p-3">
+                    <span class="px-2 py-0.5 rounded text-xs font-medium flex-shrink-0
+                        {{if eq .Severity "critical"}}sev-badge-critical
+                        {{else if eq .Severity "high"}}sev-badge-high
+                        {{else if eq .Severity "medium"}}sev-badge-medium
+                        {{else}}sev-badge-low{{end}}">{{.Severity}}</span>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-zds-text">{{.Title}}</p>
+                        {{if .Evidence}}<p class="text-xs text-zds-muted mt-0.5 truncate">{{.Evidence}}</p>{{end}}
+                    </div>
+                    {{if .MITREIDs}}
+                    <div class="flex gap-1 flex-shrink-0">
+                        {{range .MITREIDs}}
+                        <span class="text-[0.6rem] font-mono text-zds-dim bg-surface-3 px-1.5 py-0.5 rounded">{{.}}</span>
+                        {{end}}
+                    </div>
+                    {{end}}
+                </div>
+                {{end}}
+                {{end}}
+            </div>
+        </div>
+        {{end}}
+    </div>
+</div>
+{{else}}
+<div class="text-center text-zds-dim py-16">
+    <i data-lucide="network" class="w-12 h-12 mx-auto mb-3 opacity-20"></i>
+    <p class="text-sm">No AD scan results found</p>
+    <p class="text-xs mt-1 max-w-sm mx-auto">Run an AD security assessment:<br><code class="text-zds-link text-[0.65rem]">zds-core ad scan --server dc.corp.local --user 'DOMAIN\admin' --password '...' --base-dn 'DC=corp,DC=local'</code></p>
+</div>
+{{end}}
+<script>lucide.createIcons();</script>
+{{end}}

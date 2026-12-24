@@ -1,0 +1,31 @@
+{
+  "targets": [
+    {
+      "family": "Qwen",
+      "repository": "fixture/Qwen-tiny",
+      "ref": "main"
+    },
+    {
+      "family": "GLM",
+      "repository": "fixture/GLM-tiny",
+      "ref": "main"
+    },
+    {
+      "family": "Kimi",
+      "repository": "fixture/Kimi-tiny",
+      "ref": "main"
+    },
+    {
+      "family": "DeepSeek",
+      "repository": "fixture/DeepSeek-tiny",
+      "ref": "main"
+    }
+  ],
+  "fixture_files": {
+    "fixture/Qwen-tiny": "qwen.json",
+    "fixture/GLM-tiny": "glm.json",
+    "fixture/Kimi-tiny": "kimi.json",
+    "fixture/DeepSeek-tiny": "deepseek.json"
+  },
+  "fixture_observed_at": "2026-09-16T00:00:00Z"
+}

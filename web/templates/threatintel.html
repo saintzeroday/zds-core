@@ -1,0 +1,125 @@
+{{define "content"}}
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+    <h2 class="text-2xl font-semibold tracking-tight">Threat Intelligence</h2>
+    <div class="flex flex-wrap gap-2">
+        <a href="/global-intel?mode=globe" class="px-3 py-1.5 rounded-lg border border-surface-3 text-xs font-medium hover:bg-surface-2">3D Globe &amp; Live Feed</a>
+        <a href="/global-intel?mode=2d" class="px-3 py-1.5 rounded-lg border border-surface-3 text-xs font-medium hover:bg-surface-2">2D Threat Map</a>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+    <div class="sev-card-info border rounded-xl p-5">
+        <p class="text-sm text-zds-muted">Total IOCs</p>
+        <p class="text-3xl font-bold tabular-nums text-sev-info">{{.TotalIOCs}}</p>
+    </div>
+    <div class="sev-card-low border rounded-xl p-5">
+        <p class="text-sm text-zds-muted">Active IOCs</p>
+        <p class="text-3xl font-bold tabular-nums text-sev-low">{{.ActiveIOCs}}</p>
+    </div>
+    <div class="bg-surface-2 border border-surface-3 rounded-xl p-5">
+        <p class="text-sm text-zds-muted">Feeds</p>
+        <p class="text-3xl font-bold tabular-nums text-zds-text">{{len .Feeds}}</p>
+    </div>
+    <div class="bg-surface-2 border border-surface-3 rounded-xl p-5">
+        <p class="text-sm text-zds-muted">IOC Types</p>
+        <p class="text-3xl font-bold tabular-nums text-zds-text">{{len .IOCsByType}}</p>
+    </div>
+</div>
+
+<!-- IOCs by Type -->
+{{if .IOCsByType}}
+<div class="mb-8">
+    <h3 class="text-lg font-semibold mb-3">IOCs by Type</h3>
+    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
+        {{range $type, $count := .IOCsByType}}
+        <div class="bg-surface-2 border border-surface-3 rounded-lg p-3 text-center">
+            <p class="text-xs text-zds-dim uppercase">{{$type}}</p>
+            <p class="text-xl font-bold tabular-nums text-zds-text">{{$count}}</p>
+        </div>
+        {{end}}
+    </div>
+</div>
+{{end}}
+
+<!-- Feeds Table -->
+<div class="mb-8">
+    <h3 class="text-lg font-semibold mb-3">Configured Feeds</h3>
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>URL</th>
+                    <th>Enabled</th>
+                    <th>IOCs</th>
+                    <th>Interval</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Feeds}}
+                <tr>
+                    <td class="font-medium">{{.Name}}</td>
+                    <td>{{.FeedType}}</td>
+                    <td class="text-xs font-mono">{{truncate .URL 50}}</td>
+                    <td>
+                        {{if .Enabled}}
+                        <span class="px-2 py-0.5 rounded text-xs font-medium status-success">yes</span>
+                        {{else}}
+                        <span class="px-2 py-0.5 rounded text-xs font-medium status-pending">no</span>
+                        {{end}}
+                    </td>
+                    <td class="tabular-nums">{{.IOCCount}}</td>
+                    <td>{{.PollIntervalMinutes}}m</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="6" class="text-center text-zds-dim py-8">No feeds configured</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Recent IOCs -->
+<div>
+    <h3 class="text-lg font-semibold mb-3">Recent IOCs</h3>
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Value</th>
+                    <th>Source</th>
+                    <th>Severity</th>
+                    <th>Last Seen</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .IOCs}}
+                <tr>
+                    <td>
+                        <span class="px-2 py-0.5 rounded text-xs font-medium sev-badge-info">{{.IOCType}}</span>
+                    </td>
+                    <td class="font-mono text-xs">{{truncate .Value 60}}</td>
+                    <td>{{.Source}}</td>
+                    <td>
+                        <span class="px-2 py-0.5 rounded text-xs font-medium
+                            {{if eq .Severity "critical"}}sev-badge-critical
+                            {{else if eq .Severity "high"}}sev-badge-high
+                            {{else if eq .Severity "medium"}}sev-badge-medium
+                            {{else if eq .Severity "low"}}sev-badge-low
+                            {{else}}sev-badge-info{{end}}">
+                            {{.Severity}}
+                        </span>
+                    </td>
+                    <td class="text-xs">{{.LastSeen.Format "2006-01-02 15:04"}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="5" class="text-center text-zds-dim py-8">No IOCs found</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+{{end}}

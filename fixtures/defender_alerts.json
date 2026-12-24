@@ -1,0 +1,62 @@
+{
+  "value": [
+    {
+      "id": "mde-alert-001",
+      "title": "Suspicious credential dumping activity",
+      "description": "A process was observed attempting to dump credentials from LSASS memory",
+      "severity": "High",
+      "status": "New",
+      "category": "CredentialAccess",
+      "threatFamilyName": "Mimikatz",
+      "machineId": "mde-machine-001",
+      "alertCreationTime": "2026-03-09T08:00:00Z",
+      "mitreTechniques": ["T1003.001", "T1003"],
+      "evidence": [
+        {
+          "entityType": "Process",
+          "fileName": "mimikatz.exe",
+          "filePath": "C:\\Users\\admin\\Desktop\\mimikatz.exe",
+          "sha256": "aabbccdd11223344",
+          "ipAddress": "",
+          "url": ""
+        }
+      ]
+    },
+    {
+      "id": "mde-alert-002",
+      "title": "Potential lateral movement via PsExec",
+      "description": "PsExec was used to execute a remote command on another machine",
+      "severity": "Medium",
+      "status": "InProgress",
+      "category": "LateralMovement",
+      "threatFamilyName": "",
+      "machineId": "mde-machine-002",
+      "alertCreationTime": "2026-03-09T09:30:00Z",
+      "mitreTechniques": ["T1570", "T1021.002"],
+      "evidence": [
+        {
+          "entityType": "Process",
+          "fileName": "psexec.exe",
+          "filePath": "C:\\Windows\\Temp\\psexec.exe",
+          "sha256": "eeff00112233",
+          "ipAddress": "",
+          "url": ""
+        }
+      ]
+    },
+    {
+      "id": "mde-alert-003",
+      "title": "Informational: New service installed",
+      "description": "A new service was installed on the machine",
+      "severity": "Informational",
+      "status": "Resolved",
+      "category": "Persistence",
+      "threatFamilyName": "",
+      "machineId": "mde-machine-001",
+      "alertCreationTime": "2026-03-08T14:00:00Z",
+      "mitreTechniques": ["T1543.003"],
+      "evidence": []
+    }
+  ],
+  "@odata.count": 3
+}

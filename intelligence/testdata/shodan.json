@@ -1,0 +1,30 @@
+{
+  "ip_str": "203.0.113.42",
+  "asn": "AS64500",
+  "org": "Example Parish — synthetic",
+  "hostnames": ["vpn.example.test"],
+  "domains": ["example.test"],
+  "last_update": "2026-09-01T12:00:00.000000",
+  "ports": [443, 10443],
+  "vulns": ["CVE-2024-21762"],
+  "data": [
+    {
+      "ip_str": "203.0.113.42", "port": 443, "transport": "tcp",
+      "product": "nginx", "version": "1.26.0",
+      "timestamp": "2026-09-01T11:58:00.000000",
+      "_shodan": {"module": "https"},
+      "ssl": {"cert": {
+        "fingerprint": {"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+        "subject": {"CN": "vpn.example.test"}, "expires": "20270101000000Z",
+        "extensions": [{"name": "subjectAltName", "data": "DNS:vpn.example.test, DNS:remote.example.test, DNS:outside.test"}]
+      }}
+    },
+    {
+      "ip_str": "203.0.113.42", "port": 10443, "transport": "tcp",
+      "product": "Fortinet FortiGate", "version": "7.0.0",
+      "timestamp": "2026-08-29T10:20:00.000000",
+      "_shodan": {"module": "https"},
+      "vulns": {"CVE-2024-21762": {"verified": true}}
+    }
+  ]
+}

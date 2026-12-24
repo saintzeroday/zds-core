@@ -1,0 +1,115 @@
+{{define "content"}}
+<h2 class="text-2xl font-semibold tracking-tight mb-6">Identity Threat Detection & Response</h2>
+
+<!-- Summary Cards -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+    <div class="sev-card-info border rounded-xl p-5">
+        <p class="text-sm text-zds-muted">Total Alerts</p>
+        <p class="text-3xl font-bold tabular-nums text-sev-info">{{.TotalAlerts}}</p>
+    </div>
+    <div class="sev-card-medium border rounded-xl p-5">
+        <p class="text-sm text-zds-muted">Unacknowledged</p>
+        <p class="text-3xl font-bold tabular-nums text-sev-medium">{{.Unacked}}</p>
+    </div>
+    <div class="sev-card-critical border rounded-xl p-5">
+        <p class="text-sm text-zds-muted">Critical</p>
+        <p class="text-3xl font-bold tabular-nums text-sev-critical">{{.Critical}}</p>
+    </div>
+    <div class="sev-card-high border rounded-xl p-5">
+        <p class="text-sm text-zds-muted">High</p>
+        <p class="text-3xl font-bold tabular-nums text-sev-high">{{.High}}</p>
+    </div>
+</div>
+
+<!-- Identity Alerts Table -->
+<div class="mb-8">
+    <h3 class="text-lg font-semibold mb-3">Identity Alerts</h3>
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>User</th>
+                    <th>Threat Type</th>
+                    <th>Severity</th>
+                    <th>Description</th>
+                    <th>Risk Score</th>
+                    <th>Ack</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Alerts}}
+                <tr>
+                    <td>{{.ID}}</td>
+                    <td class="font-mono text-xs">{{.UserID}}</td>
+                    <td>{{.ThreatType}}</td>
+                    <td>
+                        <span class="px-2 py-0.5 rounded text-xs font-medium
+                            {{if eq .Severity "critical"}}sev-badge-critical
+                            {{else if eq .Severity "high"}}sev-badge-high
+                            {{else if eq .Severity "medium"}}sev-badge-medium
+                            {{else}}sev-badge-info{{end}}">
+                            {{.Severity}}
+                        </span>
+                    </td>
+                    <td>{{truncate .Description 45}}</td>
+                    <td class="font-mono tabular-nums">{{printf "%.0f" .RiskScore}}</td>
+                    <td>
+                        {{if .Acknowledged}}
+                        <span class="px-2 py-0.5 rounded text-xs font-medium status-success">yes</span>
+                        {{else}}
+                        <span class="px-2 py-0.5 rounded text-xs font-medium status-open">no</span>
+                        {{end}}
+                    </td>
+                    <td class="whitespace-nowrap">{{.CreatedAt.Format "2006-01-02 15:04"}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="8" class="text-center text-zds-dim py-8">No identity alerts</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Recent Events Table -->
+<div>
+    <h3 class="text-lg font-semibold mb-3">Recent Identity Events</h3>
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Category</th>
+                    <th>Action</th>
+                    <th>Source IP</th>
+                    <th>Success</th>
+                    <th>Destination</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Events}}
+                <tr>
+                    <td class="font-mono text-xs">{{.UserID}}</td>
+                    <td>{{.Category}}</td>
+                    <td>{{truncate .Action 25}}</td>
+                    <td class="font-mono text-xs">{{.SourceIP}}</td>
+                    <td>
+                        {{if .Success}}
+                        <span class="px-2 py-0.5 rounded text-xs font-medium status-success">yes</span>
+                        {{else}}
+                        <span class="px-2 py-0.5 rounded text-xs font-medium status-failed">no</span>
+                        {{end}}
+                    </td>
+                    <td>{{.DestinationHost}}</td>
+                    <td class="whitespace-nowrap">{{.Timestamp.Format "2006-01-02 15:04"}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="7" class="text-center text-zds-dim py-8">No recent identity events</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+{{end}}

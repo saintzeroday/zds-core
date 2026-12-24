@@ -1,0 +1,58 @@
+{{define "content"}}
+<div class="flex items-end justify-between mb-6">
+    <div>
+        <h2 class="text-2xl font-semibold tracking-tight">Scan History</h2>
+        <p class="text-sm text-zds-dim mt-1">Completed and in-progress scan runs</p>
+    </div>
+</div>
+
+<div class="zds-card">
+    <div class="zds-card-header flex items-center justify-between">
+        <h3 class="text-sm font-semibold tracking-tight text-zds-text"><i data-lucide="scan-line" class="w-4 h-4 inline mr-1.5 opacity-70"></i>Scans</h3>
+        {{if .Scans}}<span class="text-xs text-zds-dim tabular-nums">{{len .Scans}} runs</span>{{end}}
+    </div>
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Tool</th>
+                    <th>Target</th>
+                    <th>Status</th>
+                    <th>Start Time</th>
+                    <th>End Time</th>
+                    <th>Integrity</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Scans}}
+                <tr>
+                    <td class="tabular-nums text-xs text-zds-dim">{{.ID}}</td>
+                    <td class="text-xs">{{.Tool}}</td>
+                    <td class="font-mono text-xs text-zds-link">{{.Target}}</td>
+                    <td>
+                        <span class="px-2 py-0.5 rounded text-xs font-medium
+                            {{if eq .Status "completed"}}status-completed
+                            {{else if eq .Status "running"}}status-active
+                            {{else if eq .Status "failed"}}status-failed
+                            {{else}}status-pending{{end}}">
+                            {{.Status}}
+                        </span>
+                    </td>
+                    <td class="whitespace-nowrap tabular-nums text-xs text-zds-muted">{{.StartTime.Format "2006-01-02 15:04:05"}}</td>
+                    <td class="whitespace-nowrap tabular-nums text-xs text-zds-muted">{{if not .EndTime.IsZero}}{{.EndTime.Format "2006-01-02 15:04:05"}}{{else}}<span class="text-zds-dim">—</span>{{end}}</td>
+                    <td class="font-mono text-[0.625rem] text-zds-dim">{{if .MerkleRoot}}{{truncate .MerkleRoot 20}}{{else}}<span class="text-zds-dim">—</span>{{end}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="7" class="text-center text-zds-dim py-12">
+                    <i data-lucide="scan-line" class="w-10 h-10 mx-auto mb-3 opacity-20"></i>
+                    <p class="text-sm">No scans recorded yet</p>
+                    <p class="text-xs mt-1">Run a discovery or port scan to begin:<br><code class="text-zds-link text-[0.65rem]">zds-core internal discover --target 10.0.0.0/24</code></p>
+                </td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+<script>lucide.createIcons();</script>
+{{end}}

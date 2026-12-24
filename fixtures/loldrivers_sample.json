@@ -1,0 +1,87 @@
+[
+  {
+    "Id": "rtcore64",
+    "Author": "loldrivers.io",
+    "Category": "Vulnerable",
+    "Commands": {
+      "Description": "MSI Afterburner RTCore64.sys arbitrary read/write",
+      "Command": "sc create RTCore64 type=kernel binPath=C:\\RTCore64.sys"
+    },
+    "KnownVulnerableSamples": [
+      {
+        "SHA256": "01aa278b07b58dc46c84bd0b1b5c8e9ee4e62ea0bf7a695862571c4025e654ce",
+        "MD5": "2d8e4f38b36c334d0a32a7324832aac1",
+        "Filename": "RTCore64.sys"
+      }
+    ]
+  },
+  {
+    "Id": "dbutil",
+    "Author": "loldrivers.io",
+    "Category": "Vulnerable",
+    "Commands": {
+      "Description": "Dell DBUtil_2_3.sys privilege escalation",
+      "Command": ""
+    },
+    "KnownVulnerableSamples": [
+      {
+        "SHA256": "0296e2ce999e67c76352613a718e11516fe1b0efc3ffdb8918fc999dd76a73a5",
+        "MD5": "c948ae14761095e4d76b55d9de86412258be7afd",
+        "Filename": "DBUtil_2_3.sys"
+      }
+    ]
+  },
+  {
+    "Id": "gdrv",
+    "Author": "loldrivers.io",
+    "Category": "Vulnerable",
+    "Commands": {
+      "Description": "Gigabyte gdrv.sys arbitrary read/write",
+      "Command": "sc create gdrv type=kernel binPath=C:\\gdrv.sys"
+    },
+    "KnownVulnerableSamples": [
+      {
+        "SHA256": "31f4cfb4c71da44120752721103a16512444c13c2ac2d857a7e6f13cb679b427",
+        "MD5": "9ab9f3b75a2eb87fafb1b7361be9dfb3",
+        "Filename": "gdrv.sys"
+      }
+    ]
+  },
+  {
+    "Id": "asio",
+    "Author": "loldrivers.io",
+    "Category": "Vulnerable",
+    "Commands": {
+      "Description": "ASUS ASIO driver for ring-0 access",
+      "Command": ""
+    },
+    "KnownVulnerableSamples": [
+      {
+        "SHA256": "b3b38dbb4b2d8b2e85b86b92aa0af0b417dc60f1e74f6b42e3a142e6f32a8de4",
+        "MD5": "",
+        "Filename": "AsIO.sys"
+      },
+      {
+        "SHA256": "",
+        "MD5": "empty_sha256_should_be_skipped",
+        "Filename": "AsIO2.sys"
+      }
+    ]
+  },
+  {
+    "Id": "procexp",
+    "Author": "loldrivers.io",
+    "Category": "Vulnerable",
+    "Commands": {
+      "Description": "Process Explorer driver used for BYOVD",
+      "Command": "sc create procexp152 type=kernel binPath=C:\\procexp152.sys"
+    },
+    "KnownVulnerableSamples": [
+      {
+        "SHA256": "e7436618245c6d9e1e14cf86e4eba2e0df8bae87af30ed377a4a8deb4a66b5a5",
+        "MD5": "faaab0ed6db4d34a8f6e0da0f4c79d63",
+        "Filename": "procexp152.sys"
+      }
+    ]
+  }
+]

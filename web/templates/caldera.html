@@ -1,0 +1,83 @@
+{{define "content"}}
+<div class="flex flex-wrap items-start justify-between gap-4 mb-8">
+    <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-zds-dim mb-2">Adversary emulation</p>
+        <h2 class="text-2xl font-semibold tracking-tight">CALDERA</h2>
+        <p class="text-sm text-zds-dim mt-1">Local server status and ATT&amp;CK-mapped abilities</p>
+    </div>
+    <a href="/caldera" class="px-4 py-2 rounded-lg border border-surface-3 text-sm font-medium">Refresh</a>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <div class="zds-card zds-card-body">
+        <p class="text-xs font-medium uppercase tracking-wider text-zds-dim">Connection</p>
+        <p class="text-lg font-semibold mt-2">{{if .Connected}}Connected{{else}}Not connected{{end}}</p>
+        <p class="text-xs text-zds-muted mt-1">CALDERA on the machine running ZDS Core</p>
+    </div>
+    <div class="zds-card zds-card-body">
+        <p class="text-xs font-medium uppercase tracking-wider text-zds-dim">Server</p>
+        <p class="text-lg font-semibold mt-2">{{if .Connected}}{{.Server}}{{else}}Unavailable{{end}}</p>
+        <p class="text-xs text-zds-muted mt-1">Local research installation</p>
+    </div>
+    <div class="zds-card zds-card-body">
+        <p class="text-xs font-medium uppercase tracking-wider text-zds-dim">Abilities</p>
+        <p class="text-lg font-semibold tabular-nums mt-2">{{if .Connected}}{{len .Abilities}}{{else}}—{{end}}</p>
+        <p class="text-xs text-zds-muted mt-1">Inventory from the CALDERA server</p>
+    </div>
+</div>
+
+{{if .Connected}}
+<div class="zds-card mb-6">
+    <div class="zds-card-header"><h3 class="text-sm font-semibold">MITRE CALDERA interface</h3><p class="text-xs text-zds-dim mt-1">Local read-only interface. Its server address refers to the isolated container; use the lab controls below to run the approved exercise.</p></div>
+    <iframe title="MITRE CALDERA" src="http://127.0.0.1:8888/" sandbox="allow-scripts allow-same-origin" style="width:100%;height:720px;border:0;background:#fff"></iframe>
+</div>
+{{end}}
+
+<div class="zds-card zds-card-body mb-6">
+    <h3 class="text-sm font-semibold">Local lab controls</h3>
+    <p class="text-sm text-zds-muted mt-2">Run the approved disposable Linux exercise: system information (T1082) and process discovery (T1057). A signed-in browser on this computer and the local CALDERA policy are required.</p>
+    <div class="flex flex-wrap gap-3 mt-4">
+        <form method="POST" action="/caldera/start"><input type="hidden" name="csrf_token" value="{{csrf}}"><button type="submit" class="px-4 py-2 rounded-lg border border-surface-3 text-sm font-medium">Start CALDERA</button></form>
+        <form method="POST" action="/caldera/stop"><input type="hidden" name="csrf_token" value="{{csrf}}"><button type="submit" class="px-4 py-2 rounded-lg border border-surface-3 text-sm font-medium">Emergency stop lab</button></form>
+    </div>
+    <form method="POST" action="/caldera/init" class="mt-4">
+        <input type="hidden" name="csrf_token" value="{{csrf}}">
+        <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="approve" value="yes" required> I authorize enabling the fixed local lab policy on this computer.</label>
+        <button type="submit" class="mt-3 px-4 py-2 rounded-lg border border-surface-3 text-sm font-medium" {{if .Job.Active}}disabled{{end}}>Enable lab policy</button>
+    </form>
+    <form method="POST" action="/caldera/run" class="mt-4">
+        <input type="hidden" name="csrf_token" value="{{csrf}}">
+        <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="approve" value="yes" required> I approve this exercise on the disposable local lab target.</label>
+        <button type="submit" class="mt-3 px-4 py-2 rounded-lg border border-surface-3 text-sm font-medium" {{if .Job.Active}}disabled{{end}}>Run approved lab</button>
+    </form>
+    {{if .Job.State}}<p class="text-sm mt-4">{{.Job.Action}}: <strong>{{.Job.State}}</strong></p>{{end}}
+    {{if .Job.Output}}<pre class="text-xs text-zds-muted mt-2 whitespace-pre-wrap">{{.Job.Output}}</pre>{{end}}
+    {{range .Job.Results}}<div class="mt-3"><p class="text-xs font-semibold">{{.Technique}} — verified result</p><pre class="text-xs text-zds-muted mt-1 whitespace-pre-wrap">{{.Output}}</pre></div>{{end}}
+    {{if .Job.Active}}<script>setTimeout(function(){ window.location.reload(); }, 4000);</script>{{end}}
+</div>
+
+{{if .Connected}}
+<div class="zds-card mb-6">
+    <div class="zds-card-header flex items-center justify-between gap-3">
+        <div><h3 class="text-sm font-semibold">Ability inventory</h3><p class="text-xs text-zds-dim mt-1">Read-only view of the local server</p></div>
+        <span class="text-xs text-zds-muted tabular-nums">{{len .Abilities}} abilities</span>
+    </div>
+    <div class="overflow-x-auto"><table class="zds-table">
+        <thead><tr><th>Ability</th><th>ATT&amp;CK technique</th><th>Tactic</th></tr></thead>
+        <tbody>{{range .Abilities}}<tr><td>{{.Name}}</td><td>{{.TechniqueID}}</td><td>{{.Tactic}}</td></tr>
+        {{else}}<tr><td colspan="3" class="text-center text-zds-dim py-8">No abilities are available while the server is stopped.</td></tr>{{end}}</tbody>
+    </table></div>
+</div>
+{{else}}
+<div class="zds-card zds-card-body mb-6">
+    <h3 class="text-sm font-semibold">Start CALDERA to see its inventory</h3>
+    <p class="text-sm text-zds-muted mt-2">On the machine running ZDS Core, start the local ZDS CALDERA installation, then refresh this page.</p>
+    <p class="text-sm mt-3"><code>zds-caldera start</code></p>
+    <p class="text-xs text-zds-dim mt-2">The current research installation requires its prepared container runtime and images.</p>
+</div>
+{{end}}
+<div class="zds-card zds-card-body">
+    <h3 class="text-sm font-semibold">Local authorization</h3>
+    <p class="text-sm text-zds-muted mt-2">The local policy authorizes the lab before CALDERA executes it. This page only offers the fixed disposable exercise.</p>
+</div>
+{{end}}

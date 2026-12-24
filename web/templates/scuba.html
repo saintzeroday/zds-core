@@ -1,0 +1,175 @@
+{{define "content"}}
+<div class="space-y-6">
+    <header class="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+            <h1 class="text-2xl font-semibold text-zds-text">CISA SCuBA</h1>
+            <p class="text-sm text-zds-muted mt-1">Secure Cloud Business Applications baselines for Microsoft 365 and Google Workspace — bundled from CISA's ScubaGear and ScubaGoggles projects.</p>
+        </div>
+        <div class="text-xs text-zds-dim text-right">
+            {{.Attribution}}<br>
+            <a href="{{.ScubaGearURL}}" class="text-zds-link hover:underline">ScubaGear</a>
+            &middot;
+            <a href="{{.ScubaGogglesURL}}" class="text-zds-link hover:underline">ScubaGoggles</a>
+        </div>
+    </header>
+
+    <!-- Summary -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="bg-surface-1 border border-surface-3 rounded-lg p-4">
+            <div class="text-xs uppercase tracking-wider text-zds-dim">Microsoft 365 policies</div>
+            <div class="text-2xl font-semibold text-zds-text mt-1">{{.M365Count}}</div>
+            <div class="text-xs text-zds-muted mt-1">{{len .M365Products}} products covered</div>
+        </div>
+        <div class="bg-surface-1 border border-surface-3 rounded-lg p-4">
+            <div class="text-xs uppercase tracking-wider text-zds-dim">Google Workspace policies</div>
+            <div class="text-2xl font-semibold text-zds-text mt-1">{{.GWSCount}}</div>
+            <div class="text-xs text-zds-muted mt-1">{{len .GWSProducts}} products covered</div>
+        </div>
+        <div class="bg-surface-1 border border-surface-3 rounded-lg p-4">
+            <div class="text-xs uppercase tracking-wider text-zds-dim">Total controls</div>
+            <div class="text-2xl font-semibold text-zds-text mt-1">{{add .M365Count .GWSCount}}</div>
+            <div class="text-xs text-zds-muted mt-1">flows into OSCAL exports</div>
+        </div>
+        <div class="bg-surface-1 border border-surface-3 rounded-lg p-4">
+            <div class="text-xs uppercase tracking-wider text-zds-dim">License</div>
+            <div class="text-2xl font-semibold text-zds-text mt-1">CC0</div>
+            <div class="text-xs text-zds-muted mt-1">public domain (no attribution required)</div>
+        </div>
+    </div>
+
+    <!-- Per-product breakdown -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-surface-1 border border-surface-3 rounded-lg">
+            <header class="px-4 py-3 border-b border-surface-3 flex items-center justify-between">
+                <h2 class="text-sm font-semibold text-zds-text uppercase tracking-wider">Microsoft 365 — by product</h2>
+                <span class="text-xs text-zds-dim">ScubaGear</span>
+            </header>
+            <table class="w-full text-xs">
+                <thead class="bg-surface-2 text-zds-dim uppercase tracking-wider">
+                    <tr>
+                        <th class="text-left px-3 py-2">Product</th>
+                        <th class="text-right px-3 py-2">Total</th>
+                        <th class="text-right px-3 py-2">SHALL</th>
+                        <th class="text-right px-3 py-2">SHOULD</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-surface-3 text-zds-muted">
+                    {{range .M365Products}}
+                        <tr>
+                            <td class="px-3 py-2 text-zds-text">{{.Product}}</td>
+                            <td class="px-3 py-2 text-right font-mono">{{.Total}}</td>
+                            <td class="px-3 py-2 text-right font-mono text-sev-high">{{.Shall}}</td>
+                            <td class="px-3 py-2 text-right font-mono text-sev-medium">{{.Should}}</td>
+                        </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+        <div class="bg-surface-1 border border-surface-3 rounded-lg">
+            <header class="px-4 py-3 border-b border-surface-3 flex items-center justify-between">
+                <h2 class="text-sm font-semibold text-zds-text uppercase tracking-wider">Google Workspace — by product</h2>
+                <span class="text-xs text-zds-dim">ScubaGoggles</span>
+            </header>
+            <table class="w-full text-xs">
+                <thead class="bg-surface-2 text-zds-dim uppercase tracking-wider">
+                    <tr>
+                        <th class="text-left px-3 py-2">Product</th>
+                        <th class="text-right px-3 py-2">Total</th>
+                        <th class="text-right px-3 py-2">SHALL</th>
+                        <th class="text-right px-3 py-2">SHOULD</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-surface-3 text-zds-muted">
+                    {{range .GWSProducts}}
+                        <tr>
+                            <td class="px-3 py-2 text-zds-text">{{.Product}}</td>
+                            <td class="px-3 py-2 text-right font-mono">{{.Total}}</td>
+                            <td class="px-3 py-2 text-right font-mono text-sev-high">{{.Shall}}</td>
+                            <td class="px-3 py-2 text-right font-mono text-sev-medium">{{.Should}}</td>
+                        </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- How to run -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-surface-1 border border-surface-3 rounded-lg p-4">
+            <h2 class="text-sm font-semibold text-zds-text uppercase tracking-wider mb-3">Run ScubaGear (M365)</h2>
+            <pre class="text-xs bg-surface-0 border border-surface-3 rounded p-3 overflow-x-auto"><code># PowerShell, ScubaGear installed
+zds-core scuba run --suite M365 \
+  --tenant acme.onmicrosoft.com \
+  --products aad,exo,defender,sharepoint,teams</code></pre>
+            <p class="text-xs text-zds-muted mt-3">If ScubaGear isn't installed, import an existing report:</p>
+            <pre class="text-xs bg-surface-0 border border-surface-3 rounded p-3 overflow-x-auto mt-2"><code>zds-core scuba import --file ./ScubaResults.json --tenant acme</code></pre>
+        </div>
+        <div class="bg-surface-1 border border-surface-3 rounded-lg p-4">
+            <h2 class="text-sm font-semibold text-zds-text uppercase tracking-wider mb-3">Run ScubaGoggles (Google Workspace)</h2>
+            <pre class="text-xs bg-surface-0 border border-surface-3 rounded p-3 overflow-x-auto"><code># Python, scubagoggles installed
+zds-core scuba run --suite GWS \
+  --tenant example.com \
+  --products gmail,drive,calendar,meet,chat</code></pre>
+            <p class="text-xs text-zds-muted mt-3">Coverage stats from a single report:</p>
+            <pre class="text-xs bg-surface-0 border border-surface-3 rounded p-3 overflow-x-auto mt-2"><code>zds-core scuba coverage --file ./ScubaResults.json</code></pre>
+        </div>
+    </section>
+
+    <!-- Full baseline tables (compact) -->
+    <section class="bg-surface-1 border border-surface-3 rounded-lg">
+        <header class="px-4 py-3 border-b border-surface-3">
+            <h2 class="text-sm font-semibold text-zds-text uppercase tracking-wider">Microsoft 365 Baseline (full)</h2>
+        </header>
+        <div class="overflow-y-auto max-h-96">
+            <table class="w-full text-xs">
+                <thead class="bg-surface-2 text-zds-dim uppercase tracking-wider sticky top-0">
+                    <tr>
+                        <th class="text-left px-3 py-2">Policy ID</th>
+                        <th class="text-left px-3 py-2">Crit.</th>
+                        <th class="text-left px-3 py-2">Product</th>
+                        <th class="text-left px-3 py-2">Title</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-surface-3 text-zds-muted">
+                    {{range .M365Baseline}}
+                        <tr>
+                            <td class="px-3 py-2 font-mono text-zds-accent whitespace-nowrap">{{.ID}}</td>
+                            <td class="px-3 py-2 font-mono {{if eq .Criticality "SHALL"}}text-sev-high{{else if eq .Criticality "SHOULD"}}text-sev-medium{{else}}text-zds-dim{{end}}">{{.Criticality}}</td>
+                            <td class="px-3 py-2 text-zds-muted whitespace-nowrap">{{.Product}}</td>
+                            <td class="px-3 py-2 text-zds-text">{{.Title}}</td>
+                        </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="bg-surface-1 border border-surface-3 rounded-lg">
+        <header class="px-4 py-3 border-b border-surface-3">
+            <h2 class="text-sm font-semibold text-zds-text uppercase tracking-wider">Google Workspace Baseline (full)</h2>
+        </header>
+        <div class="overflow-y-auto max-h-96">
+            <table class="w-full text-xs">
+                <thead class="bg-surface-2 text-zds-dim uppercase tracking-wider sticky top-0">
+                    <tr>
+                        <th class="text-left px-3 py-2">Policy ID</th>
+                        <th class="text-left px-3 py-2">Crit.</th>
+                        <th class="text-left px-3 py-2">Product</th>
+                        <th class="text-left px-3 py-2">Title</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-surface-3 text-zds-muted">
+                    {{range .GWSBaseline}}
+                        <tr>
+                            <td class="px-3 py-2 font-mono text-zds-accent whitespace-nowrap">{{.ID}}</td>
+                            <td class="px-3 py-2 font-mono {{if eq .Criticality "SHALL"}}text-sev-high{{else if eq .Criticality "SHOULD"}}text-sev-medium{{else}}text-zds-dim{{end}}">{{.Criticality}}</td>
+                            <td class="px-3 py-2 text-zds-muted whitespace-nowrap">{{.Product}}</td>
+                            <td class="px-3 py-2 text-zds-text">{{.Title}}</td>
+                        </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{{end}}

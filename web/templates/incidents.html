@@ -1,0 +1,91 @@
+{{define "content"}}
+<div class="flex items-end justify-between mb-6">
+    <div>
+        <h2 class="text-2xl font-semibold tracking-tight">Incident Response</h2>
+        <p class="text-sm text-zds-dim mt-1">Active and historical incidents</p>
+    </div>
+</div>
+
+<!-- Incident Status Summary -->
+<div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+    <div class="sev-card-critical border rounded-xl p-5 stagger-item">
+        <p class="text-xs font-medium uppercase tracking-wider text-zds-muted mb-1"><i data-lucide="alert-circle" class="w-3.5 h-3.5 inline mr-1"></i>Open</p>
+        <p class="text-3xl font-bold tabular-nums text-sev-critical">{{.StatusCounts.Open}}</p>
+    </div>
+    <div class="sev-card-medium border rounded-xl p-5 stagger-item">
+        <p class="text-xs font-medium uppercase tracking-wider text-zds-muted mb-1"><i data-lucide="search" class="w-3.5 h-3.5 inline mr-1"></i>Investigating</p>
+        <p class="text-3xl font-bold tabular-nums text-sev-medium">{{.StatusCounts.Investigating}}</p>
+    </div>
+    <div class="sev-card-high border rounded-xl p-5 stagger-item">
+        <p class="text-xs font-medium uppercase tracking-wider text-zds-muted mb-1"><i data-lucide="shield-alert" class="w-3.5 h-3.5 inline mr-1"></i>Containing</p>
+        <p class="text-3xl font-bold tabular-nums text-sev-high">{{.StatusCounts.Containing}}</p>
+    </div>
+    <div class="sev-card-low border rounded-xl p-5 stagger-item">
+        <p class="text-xs font-medium uppercase tracking-wider text-zds-muted mb-1"><i data-lucide="check-circle" class="w-3.5 h-3.5 inline mr-1"></i>Resolved</p>
+        <p class="text-3xl font-bold tabular-nums text-sev-low">{{.StatusCounts.Resolved}}</p>
+    </div>
+    <div class="sev-card-info border rounded-xl p-5 stagger-item">
+        <p class="text-xs font-medium uppercase tracking-wider text-zds-muted mb-1"><i data-lucide="list" class="w-3.5 h-3.5 inline mr-1"></i>Total</p>
+        <p class="text-3xl font-bold tabular-nums text-sev-info">{{.StatusCounts.Total}}</p>
+    </div>
+</div>
+
+<!-- Incidents Table -->
+<div class="zds-card">
+    <div class="zds-card-header flex items-center justify-between">
+        <h3 class="text-sm font-semibold tracking-tight text-zds-text">Incidents</h3>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="zds-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                    <th>Category</th>
+                    <th>Assigned To</th>
+                    <th>Created</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Incidents}}
+                <tr>
+                    <td class="font-mono tabular-nums">{{.ID}}</td>
+                    <td class="font-medium">{{truncate .Title 50}}</td>
+                    <td>
+                        <span class="px-2 py-0.5 rounded text-xs font-medium
+                            {{if eq .Severity "critical"}}sev-badge-critical
+                            {{else if eq .Severity "high"}}sev-badge-high
+                            {{else if eq .Severity "medium"}}sev-badge-medium
+                            {{else if eq .Severity "low"}}sev-badge-low
+                            {{else}}sev-badge-info{{end}}">
+                            {{.Severity}}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="px-2 py-0.5 rounded text-xs font-medium
+                            {{if eq .Status "open"}}status-open
+                            {{else if eq .Status "investigating"}}status-investigating
+                            {{else if eq .Status "containing"}}status-active
+                            {{else if eq .Status "eradicating"}}status-in_progress
+                            {{else if eq .Status "recovering"}}status-detected
+                            {{else if eq .Status "resolved"}}status-resolved
+                            {{else if eq .Status "closed"}}status-closed
+                            {{else}}status-pending{{end}}">
+                            {{.Status}}
+                        </span>
+                    </td>
+                    <td>{{.Category}}</td>
+                    <td>{{if .AssignedTo}}{{.AssignedTo}}{{else}}<span class="text-zds-dim">unassigned</span>{{end}}</td>
+                    <td class="text-xs tabular-nums whitespace-nowrap">{{.CreatedAt.Format "2006-01-02 15:04"}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="7" class="text-center text-zds-dim py-8">No incidents found</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+<script>lucide.createIcons();</script>
+{{end}}

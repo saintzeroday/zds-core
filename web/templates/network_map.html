@@ -1,0 +1,93 @@
+{{define "content"}}
+<div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+    <div>
+        <p class="text-[11px] font-mono uppercase tracking-[0.18em] text-zds-dim">Interactive Topology</p>
+        <h2 class="text-3xl font-semibold tracking-tight mt-0.5">Network Map</h2>
+        <p class="text-xs text-zds-dim mt-1">Perimeter gateways, /24 subnets, open ports, and live lateral-movement exposure paths</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+        <input id="nm-search" type="search" placeholder="Search host, IP, port, subnet..."
+            class="w-56 rounded-full bg-white/5 border border-white/10 px-4 py-1.5 text-xs text-zds-text placeholder:text-zds-dim focus:outline-none focus:border-zds-focus">
+        <button type="button" data-nm-filter="all" class="px-3.5 py-1.5 rounded-full text-xs bg-zds-text text-surface-0 font-semibold transition-colors">All ({{.HostCount}})</button>
+        <button type="button" data-nm-filter="critical" class="px-3.5 py-1.5 rounded-full text-xs bg-white/5 text-zds-muted hover:bg-white/10 hover:text-sev-critical transition-colors">Critical Paths</button>
+        <button type="button" data-nm-filter="external" class="px-3.5 py-1.5 rounded-full text-xs bg-white/5 text-zds-muted hover:bg-white/10 hover:text-zds-text transition-colors">Perimeter</button>
+        <button type="button" data-nm-filter="internal" class="px-3.5 py-1.5 rounded-full text-xs bg-white/5 text-zds-muted hover:bg-white/10 hover:text-zds-text transition-colors">Subnets ({{.SubnetCount}})</button>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <!-- Main Interactive Network Topology Canvas -->
+    <div class="lg:col-span-8 zds-card relative min-h-[600px] flex flex-col justify-between overflow-hidden">
+        <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pointer-events-none">
+            <span class="px-3 py-1 rounded-full bg-surface-0/80 border border-white/10 text-[10px] font-mono uppercase tracking-[0.14em] text-zds-muted">
+                Drag Nodes · Scroll to Zoom · Drag Canvas to Pan
+            </span>
+            <div class="flex items-center gap-1.5 pointer-events-auto">
+                <button type="button" onclick="window.zdsNetworkZoom && window.zdsNetworkZoom(1.2)" class="px-2.5 py-1 rounded-full bg-surface-0/85 hover:bg-white/10 border border-white/10 font-mono text-xs text-zds-text" title="Zoom in">+</button>
+                <button type="button" onclick="window.zdsNetworkZoom && window.zdsNetworkZoom(0.83)" class="px-2.5 py-1 rounded-full bg-surface-0/85 hover:bg-white/10 border border-white/10 font-mono text-xs text-zds-text" title="Zoom out">&minus;</button>
+                <button type="button" onclick="window.zdsNetworkFit && window.zdsNetworkFit()" class="px-3 py-1 rounded-full bg-surface-0/85 hover:bg-white/10 border border-white/10 text-[11px] text-zds-muted hover:text-zds-text">Fit</button>
+                <button type="button" onclick="window.zdsPulseRadar && window.zdsPulseRadar()" class="px-3 py-1 rounded-full bg-surface-0/85 hover:bg-white/10 border border-white/10 text-[11px] text-zds-muted hover:text-zds-text">Ping</button>
+            </div>
+        </div>
+
+        <canvas id="zds-network-canvas" class="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+
+        <div class="relative z-10 px-5 pb-4 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-zds-dim pointer-events-none">
+            <span>{{.HostCount}} hosts · {{.SubnetCount}} internal subnets · {{.CriticalHosts}} critical exposure nodes</span>
+            <div class="flex items-center gap-3">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-0.5 bg-zds-rosso"></span>Attack Path</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-zds-rosso"></span>Critical</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sev-high"></span>High</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-status-success"></span>Nominal</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Apple Glass Host Telemetry & Open Ports Inspector -->
+    <div class="lg:col-span-4 zds-card flex flex-col justify-between overflow-hidden">
+        <div class="zds-card-header">
+            <div class="flex items-center justify-between mb-2">
+                <span id="nm-insp-sev" class="inline-flex items-center px-2.5 py-0.5 text-[10px] uppercase sev-badge-info">● SELECTED NODE</span>
+                <span id="nm-insp-subnet" class="font-mono text-[10px] text-zds-dim">—</span>
+            </div>
+            <h3 id="nm-insp-title" class="text-xl font-semibold tracking-tight truncate">—</h3>
+            <p id="nm-insp-sub" class="font-mono text-xs text-zds-dim mt-0.5 truncate">Click any host on the map</p>
+        </div>
+
+        <div class="zds-card-body space-y-5 flex-1 overflow-y-auto">
+            <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="rounded-2xl bg-surface-0/75 border border-white/10 p-3">
+                    <p id="nm-insp-crit" class="text-xl font-semibold tabular-nums text-sev-critical">0</p>
+                    <p class="text-[10px] text-zds-dim uppercase mt-0.5">Critical</p>
+                </div>
+                <div class="rounded-2xl bg-surface-0/75 border border-white/10 p-3">
+                    <p id="nm-insp-high" class="text-xl font-semibold tabular-nums text-sev-high">0</p>
+                    <p class="text-[10px] text-zds-dim uppercase mt-0.5">High</p>
+                </div>
+                <div class="rounded-2xl bg-surface-0/75 border border-white/10 p-3">
+                    <p id="nm-insp-total" class="text-xl font-semibold tabular-nums text-zds-text">0</p>
+                    <p class="text-[10px] text-zds-dim uppercase mt-0.5">Findings</p>
+                </div>
+            </div>
+
+            <div>
+                <p class="text-[10px] font-mono uppercase tracking-wider text-zds-dim mb-2">Exposed Ports &amp; Services</p>
+                <div id="nm-insp-ports" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div>
+                <p class="text-[10px] font-mono uppercase tracking-wider text-zds-dim mb-2">Attached Findings</p>
+                <div id="nm-insp-findings" class="space-y-2 max-h-[220px] overflow-y-auto"></div>
+            </div>
+        </div>
+
+        <div class="p-4 border-t border-white/10 flex gap-2 bg-surface-0/50">
+            <a href="/findings" class="zds-btn zds-btn-primary flex-1 !min-h-0 !py-2 !text-xs">Triage Findings</a>
+            <a href="/actions" class="zds-btn zds-btn-ghost !min-h-0 !py-2 !px-3.5 !text-xs">Scan Subnet</a>
+        </div>
+    </div>
+</div>
+
+<script type="application/json" id="zds-network-data">{{.NetworkMapJSON}}</script>
+<script src="/static/network_map.js?v=5"></script>
+{{end}}

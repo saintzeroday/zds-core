@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<?xml-stylesheet href="file:///usr/share/nmap/nmap.xsl" type="text/xsl"?>
+<nmaprun scanner="nmap" args="nmap -sV -oX scan.xml 172.16.0.0/24" start="1709568000" startstr="Mon Mar  4 12:00:00 2026" version="7.95" xmloutputversion="1.05">
+<host starttime="1709568001" endtime="1709568010"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.1" addrtype="ipv4"/>
+<address addr="00:1A:2B:3C:4D:01" addrtype="mac" vendor="Cisco"/>
+<hostnames><hostname name="fw-01.corp.local" type="PTR"/></hostnames>
+<ports>
+<port protocol="tcp" portid="22"><state state="open" reason="syn-ack" reason_ttl="64"/><service name="ssh" product="OpenSSH" version="8.2" method="probed" conf="10"/></port>
+<port protocol="tcp" portid="443"><state state="open" reason="syn-ack" reason_ttl="64"/><service name="https" product="Cisco ASDM" tunnel="ssl" method="probed" conf="10"/></port>
+</ports>
+</host>
+<host starttime="1709568001" endtime="1709568010"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.10" addrtype="ipv4"/>
+<address addr="00:1A:2B:3C:4D:02" addrtype="mac" vendor="Dell"/>
+<hostnames><hostname name="dc-01.corp.local" type="PTR"/></hostnames>
+<ports>
+<port protocol="tcp" portid="53"><state state="open" reason="syn-ack" reason_ttl="128"/><service name="domain" product="Microsoft DNS" method="probed" conf="10"/></port>
+<port protocol="tcp" portid="88"><state state="open" reason="syn-ack" reason_ttl="128"/><service name="kerberos" product="Microsoft Windows Kerberos" method="probed" conf="10"/></port>
+<port protocol="tcp" portid="389"><state state="open" reason="syn-ack" reason_ttl="128"/><service name="ldap" product="Microsoft Windows Active Directory LDAP" method="probed" conf="10"/></port>
+<port protocol="tcp" portid="445"><state state="open" reason="syn-ack" reason_ttl="128"/><service name="microsoft-ds" product="Microsoft Windows Server 2022" method="probed" conf="10"/></port>
+<port protocol="tcp" portid="636"><state state="open" reason="syn-ack" reason_ttl="128"/><service name="ldapssl" product="Microsoft Windows Active Directory LDAP" tunnel="ssl" method="probed" conf="10"/></port>
+</ports>
+</host>
+<host starttime="1709568001" endtime="1709568010"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.11" addrtype="ipv4"/>
+<address addr="00:1A:2B:3C:4D:03" addrtype="mac" vendor="Dell"/>
+<hostnames><hostname name="dc-02.corp.local" type="PTR"/></hostnames>
+<ports>
+<port protocol="tcp" portid="53"><state state="open" reason="syn-ack" reason_ttl="128"/><service name="domain" product="Microsoft DNS" method="probed" conf="10"/></port>
+<port protocol="tcp" portid="88"><state state="open" reason="syn-ack" reason_ttl="128"/><service name="kerberos" product="Microsoft Windows Kerberos" method="probed" conf="10"/></port>
+<port protocol="tcp" portid="389"><state state="open" reason="syn-ack" reason_ttl="128"/><service name="ldap" product="Microsoft Windows Active Directory LDAP" method="probed" conf="10"/></port>
+<port protocol="tcp" portid="445"><state state="open" reason="syn-ack" reason_ttl="128"/><service name="microsoft-ds" product="Microsoft Windows Server 2022" method="probed" conf="10"/></port>
+</ports>
+</host>
+<host starttime="1709568001" endtime="1709568010"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.20" addrtype="ipv4"/>
+<address addr="00:1A:2B:3C:4D:04" addrtype="mac" vendor="Dell"/>
+<hostnames><hostname name="web-01.corp.local" type="PTR"/></hostnames>
+<ports>
+<port protocol="tcp" portid="80"><state state="open" reason="syn-ack" reason_ttl="64"/><service name="http" product="Apache httpd" version="2.4.57" method="probed" conf="10"/></port>
+<port protocol="tcp" portid="443"><state state="open" reason="syn-ack" reason_ttl="64"/><service name="https" product="Apache httpd" version="2.4.57" tunnel="ssl" method="probed" conf="10"/></port>
+</ports>
+</host>
+<host starttime="1709568001" endtime="1709568010"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.21" addrtype="ipv4"/>
+<address addr="00:1A:2B:3C:4D:05" addrtype="mac" vendor="Dell"/>
+<hostnames><hostname name="web-02.corp.local" type="PTR"/></hostnames>
+<ports>
+<port protocol="tcp" portid="80"><state state="open" reason="syn-ack" reason_ttl="64"/><service name="http" product="nginx" version="1.24" method="probed" conf="10"/></port>
+<port protocol="tcp" portid="443"><state state="open" reason="syn-ack" reason_ttl="64"/><service name="https" product="nginx" version="1.24" tunnel="ssl" method="probed" conf="10"/></port>
+<port protocol="tcp" portid="8080"><state state="open" reason="syn-ack" reason_ttl="64"/><service name="http-proxy" product="nginx" version="1.24" method="probed" conf="10"/></port>
+</ports>
+</host>
+<host starttime="1709568001" endtime="1709568010"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.30" addrtype="ipv4"/>
+<address addr="00:1A:2B:3C:4D:06" addrtype="mac" vendor="Dell"/>
+<hostnames><hostname name="db-01.corp.local" type="PTR"/></hostnames>
+<ports>
+<port protocol="tcp" portid="5432"><state state="open" reason="syn-ack" reason_ttl="64"/><service name="postgresql" product="PostgreSQL" version="16.2" method="probed" conf="10"/></port>
+</ports>
+</host>
+<host starttime="1709568001" endtime="1709568010"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.31" addrtype="ipv4"/>
+<address addr="00:1A:2B:3C:4D:07" addrtype="mac" vendor="Dell"/>
+<hostnames><hostname name="db-02.corp.local" type="PTR"/></hostnames>
+<ports>
+<port protocol="tcp" portid="3306"><state state="open" reason="syn-ack" reason_ttl="64"/><service name="mysql" product="MySQL" version="8.0.36" method="probed" conf="10"/></port>
+</ports>
+</host>
+<host starttime="1709568001" endtime="1709568010"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.40" addrtype="ipv4"/>
+<address addr="00:1A:2B:3C:4D:08" addrtype="mac" vendor="Dell"/>
+<hostnames><hostname name="app-01.corp.local" type="PTR"/></hostnames>
+<ports>
+<port protocol="tcp" portid="22"><state state="open" reason="syn-ack" reason_ttl="64"/><service name="ssh" product="OpenSSH" version="9.3" method="probed" conf="10"/></port>
+<port protocol="tcp" portid="8443"><state state="open" reason="syn-ack" reason_ttl="64"/><service name="https-alt" product="Tomcat" version="10.1" tunnel="ssl" method="probed" conf="10"/></port>
+</ports>
+</host>
+<host starttime="1709568001" endtime="1709568010"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.50" addrtype="ipv4"/>
+<address addr="00:1A:2B:3C:4D:09" addrtype="mac" vendor="Dell"/>
+<hostnames><hostname name="ws-01.corp.local" type="PTR"/></hostnames>
+<ports>
+<port protocol="tcp" portid="445"><state state="open" reason="syn-ack" reason_ttl="128"/><service name="microsoft-ds" product="Microsoft Windows 11" method="probed" conf="10"/></port>
+<port protocol="tcp" portid="3389"><state state="open" reason="syn-ack" reason_ttl="128"/><service name="ms-wbt-server" product="Microsoft Terminal Services" method="probed" conf="10"/></port>
+</ports>
+</host>
+<host starttime="1709568001" endtime="1709568010"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.51" addrtype="ipv4"/>
+<address addr="00:1A:2B:3C:4D:0A" addrtype="mac" vendor="Dell"/>
+<hostnames><hostname name="ws-02.corp.local" type="PTR"/></hostnames>
+<ports>
+<port protocol="tcp" portid="445"><state state="open" reason="syn-ack" reason_ttl="128"/><service name="microsoft-ds" product="Microsoft Windows 11" method="probed" conf="10"/></port>
+<port protocol="tcp" portid="3389"><state state="open" reason="syn-ack" reason_ttl="128"/><service name="ms-wbt-server" product="Microsoft Terminal Services" method="probed" conf="10"/></port>
+</ports>
+</host>
+<host starttime="1709568001" endtime="1709568010"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.60" addrtype="ipv4"/>
+<address addr="00:1A:2B:3C:4D:0B" addrtype="mac" vendor="HP"/>
+<hostnames><hostname name="printer-01.corp.local" type="PTR"/></hostnames>
+<ports>
+<port protocol="tcp" portid="80"><state state="open" reason="syn-ack" reason_ttl="64"/><service name="http" product="HP Embedded Web Server" method="probed" conf="10"/></port>
+<port protocol="tcp" portid="9100"><state state="open" reason="syn-ack" reason_ttl="64"/><service name="jetdirect" method="table" conf="3"/></port>
+</ports>
+</host>
+<host starttime="1709568001" endtime="1709568010"><status state="down" reason="no-response" reason_ttl="0"/>
+<address addr="172.16.0.70" addrtype="ipv4"/>
+<hostnames></hostnames>
+<ports>
+<port protocol="tcp" portid="22"><state state="filtered" reason="no-response" reason_ttl="0"/><service name="ssh" method="table" conf="3"/></port>
+<port protocol="tcp" portid="80"><state state="filtered" reason="no-response" reason_ttl="0"/><service name="http" method="table" conf="3"/></port>
+</ports>
+</host>
+<host starttime="1709568001" endtime="1709568010"><status state="up" reason="arp-response" reason_ttl="0"/>
+<address addr="172.16.0.80" addrtype="ipv4"/>
+<address addr="00:1A:2B:3C:4D:0D" addrtype="mac" vendor="Dell"/>
+<hostnames><hostname name="filtered-host.corp.local" type="PTR"/></hostnames>
+<ports>
+<port protocol="tcp" portid="22"><state state="filtered" reason="no-response" reason_ttl="0"/><service name="ssh" method="table" conf="3"/></port>
+<port protocol="tcp" portid="80"><state state="filtered" reason="no-response" reason_ttl="0"/><service name="http" method="table" conf="3"/></port>
+<port protocol="tcp" portid="443"><state state="filtered" reason="no-response" reason_ttl="0"/><service name="https" method="table" conf="3"/></port>
+</ports>
+</host>
+<runstats><finished time="1709568060" timestr="Mon Mar  4 12:01:00 2026" summary="Nmap done at Mon Mar  4 12:01:00 2026; 256 IP addresses (13 hosts up) scanned in 60.00 seconds" elapsed="60.00" exit="success"/><hosts up="13" down="243" total="256"/></runstats>
+</nmaprun>

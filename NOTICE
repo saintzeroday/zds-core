@@ -1,0 +1,34 @@
+ZDS Core — Zero Day Security
+Copyright (c) Zero Day Security
+
+This software is dual-licensed under the GNU Affero General Public License v3.0
+(AGPL-3.0) or a commercial license (see LICENSE and COMMERCIAL-LICENSE.md).
+
+================================================================================
+Third-Party Attributions & Notices
+================================================================================
+
+1. Arcanum Prompt Injection Taxonomy (CC BY 4.0)
+   Files under aisec/data/ are derived from the Arcanum Prompt Injection
+   Taxonomy by Jason Haddix (Arcanum Information Security), licensed under the
+   Creative Commons Attribution 4.0 International License:
+   https://creativecommons.org/licenses/by/4.0/
+   Source: https://github.com/Arcanum-Sec/arc_pi_taxonomy/
+
+2. CISA SCuBA Secure Configuration Baselines (CC0-1.0)
+   Files under scuba/baselines_m365.go and scuba/baselines_gws.go contain
+   policy IDs and titles derived from CISA ScubaGear and ScubaGoggles
+   (public domain, CC0-1.0):
+   https://github.com/cisagov/ScubaGear
+   https://github.com/cisagov/ScubaGoggles
+
+3. Bounded XZ Decompression Package (BSD-3-Clause)
+   Files under internal/xz/ are derived from github.com/ulikunitz/xz
+   Copyright (c) 2014-2024 Ulrich Kunitz, licensed under the BSD-3-Clause
+   License, with dictionary-size hardening for untrusted forensic inputs.
+
+4. Bundled Web Assets
+   - Cytoscape.js (web/static/cytoscape.min.js): MIT License (see web/static/CYTOSCAPE-LICENSE)
+   - Lucide Icons (web/static/lucide.min.js): ISC License
+   - xterm.js (web/static/xterm*.js): MIT License
+   - IBM Plex & Chakra Petch Fonts (web/static/fonts/): SIL Open Font License 1.1

@@ -1,0 +1,407 @@
+{
+  "guidance": {
+    "publisher": "CISA",
+    "source_url": "https://media.defense.gov/2024/Dec/03/2003596322/-1/-1/0/JOINT-GUIDANCE-ENHANCED-VISIBILITY-HARDENING-GUIDE-FOR-COMMS-INFRASTRUCTURE.PDF",
+    "version": "Joint agency guidance, December 3, 2024",
+    "selection": "Original ZDS selection: explicit configuration predicates plus manual review topics. Not a complete publisher benchmark or compliance verdict. Numeric thresholds remain ZDS policy unless explicitly attributed.",
+    "automated_checks": 8,
+    "manual_topics": 6
+  },
+  "profile": "cisa-aligned",
+  "device_version": "unknown",
+  "schema": "zds.network-assurance/v1",
+  "engine": "0.4.0",
+  "identity": {
+    "customer": "synthetic",
+    "asset": "router"
+  },
+  "platform": "cisco-ios-xe",
+  "generated_at": "2026-09-23T22:48:52.107454628Z",
+  "config_sha256": "e47dc497c2d325c73a584f683a6efc3938ae12d44285972edb20cd45d2a57f26",
+  "coverage": {
+    "input_lines": 10,
+    "recognized_lines": 6,
+    "unassessed_lines": [
+      1,
+      5
+    ],
+    "passed": 1,
+    "failed": 4,
+    "not_assessed": 9
+  },
+  "checks": [
+    {
+      "evaluation": "automated_configuration",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "Manufacturer",
+          "url": "https://sec.cloudapps.cisco.com/security/center/resources/IOS_XE_hardening",
+          "mapping": "ZDS explicit-setting predicate aligned to this guidance topic. Numeric thresholds are ZDS policy unless an exact DISA procedure is identified; verify the matching device release.",
+          "version": "Release-specific applicability needs review"
+        },
+        {
+          "publisher": "CISA",
+          "url": "https://media.defense.gov/2024/Dec/03/2003596322/-1/-1/0/JOINT-GUIDANCE-ENHANCED-VISIBILITY-HARDENING-GUIDE-FOR-COMMS-INFRASTRUCTURE.PDF",
+          "mapping": "Harden systems and devices: secure management protocols and reduce exposed services; original topic mapping, not full compliance",
+          "version": "Joint agency guidance, December 3, 2024"
+        }
+      ],
+      "id": "IOS-HTTP",
+      "scope": "global",
+      "title": "Unencrypted HTTP management disabled",
+      "status": "fail",
+      "severity": "high",
+      "evidence": "The unencrypted HTTP management server is explicitly enabled.",
+      "lines": [
+        2
+      ],
+      "remediation": "Review management dependencies, then disable the unencrypted HTTP server. Verify required HTTPS/API management separately.",
+      "reference": "https://sec.cloudapps.cisco.com/security/center/resources/IOS_XE_hardening",
+      "fingerprint": "cab9937a9a64e033968664776eccaf8aa7d85881584856bbff8a908ebb29e982"
+    },
+    {
+      "evaluation": "automated_configuration",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "Manufacturer",
+          "url": "https://sec.cloudapps.cisco.com/security/center/resources/IOS_XE_hardening",
+          "mapping": "ZDS explicit-setting predicate aligned to this guidance topic. Numeric thresholds are ZDS policy unless an exact DISA procedure is identified; verify the matching device release.",
+          "version": "Release-specific applicability needs review"
+        },
+        {
+          "publisher": "CISA",
+          "url": "https://media.defense.gov/2024/Dec/03/2003596322/-1/-1/0/JOINT-GUIDANCE-ENHANCED-VISIBILITY-HARDENING-GUIDE-FOR-COMMS-INFRASTRUCTURE.PDF",
+          "mapping": "Harden systems and devices: secure management protocols and reduce exposed services; original topic mapping, not full compliance",
+          "version": "Joint agency guidance, December 3, 2024"
+        }
+      ],
+      "id": "IOS-SSH",
+      "scope": "global",
+      "title": "SSH version 2 explicitly configured",
+      "status": "pass",
+      "severity": "medium",
+      "evidence": "The explicit setting satisfies this limited configuration check.",
+      "lines": [
+        3
+      ],
+      "remediation": "Require SSHv2 on supported releases; verify keys, algorithms and actual management access separately.",
+      "reference": "https://sec.cloudapps.cisco.com/security/center/resources/IOS_XE_hardening",
+      "fingerprint": "b6723b9d6c7ef2b49b1d7fa006dafc0aa13833d6ffa95d1df5f3290aa129c34c"
+    },
+    {
+      "evaluation": "automated_configuration",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "Manufacturer",
+          "url": "https://sec.cloudapps.cisco.com/security/center/resources/IOS_XE_hardening",
+          "mapping": "ZDS explicit-setting predicate aligned to this guidance topic. Numeric thresholds are ZDS policy unless an exact DISA procedure is identified; verify the matching device release.",
+          "version": "Release-specific applicability needs review"
+        },
+        {
+          "publisher": "CISA",
+          "url": "https://media.defense.gov/2024/Dec/03/2003596322/-1/-1/0/JOINT-GUIDANCE-ENHANCED-VISIBILITY-HARDENING-GUIDE-FOR-COMMS-INFRASTRUCTURE.PDF",
+          "mapping": "Harden systems and devices: secure management protocols and reduce exposed services; original topic mapping, not full compliance",
+          "version": "Joint agency guidance, December 3, 2024"
+        }
+      ],
+      "id": "IOS-AAA",
+      "scope": "global",
+      "title": "AAA framework explicitly enabled",
+      "status": "fail",
+      "severity": "medium",
+      "evidence": "The AAA framework is explicitly disabled.",
+      "lines": [
+        4
+      ],
+      "remediation": "Design and test AAA authentication and a recovery path before enabling aaa new-model; presence alone does not verify authentication enforcement.",
+      "reference": "https://sec.cloudapps.cisco.com/security/center/resources/IOS_XE_hardening",
+      "fingerprint": "a7388d88e32f481188e358ff15fa5ae90e89a5fe93172eb4bf343cd16168020d"
+    },
+    {
+      "evaluation": "automated_configuration",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "Manufacturer",
+          "url": "https://sec.cloudapps.cisco.com/security/center/resources/IOS_XE_hardening",
+          "mapping": "ZDS explicit-setting predicate aligned to this guidance topic. Numeric thresholds are ZDS policy unless an exact DISA procedure is identified; verify the matching device release.",
+          "version": "Release-specific applicability needs review"
+        },
+        {
+          "publisher": "CISA",
+          "url": "https://media.defense.gov/2024/Dec/03/2003596322/-1/-1/0/JOINT-GUIDANCE-ENHANCED-VISIBILITY-HARDENING-GUIDE-FOR-COMMS-INFRASTRUCTURE.PDF",
+          "mapping": "Strengthen visibility: collect logging and maintain trustworthy event timing; original topic mapping, not full compliance",
+          "version": "Joint agency guidance, December 3, 2024"
+        }
+      ],
+      "id": "IOS-LOG",
+      "scope": "global",
+      "title": "Logging explicitly enabled",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "No supported explicit setting was available; defaults are not inferred.",
+      "lines": [],
+      "remediation": "Enable logging and verify remote collection, clock synchronization and retention separately.",
+      "reference": "https://sec.cloudapps.cisco.com/security/center/resources/IOS_XE_hardening",
+      "fingerprint": "cdefb5490e9de962e0f6503995deb2752f11ec311945361fb72d7527098f6828"
+    },
+    {
+      "evaluation": "automated_configuration",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "Manufacturer",
+          "url": "https://sec.cloudapps.cisco.com/security/center/resources/IOS_XE_hardening",
+          "mapping": "ZDS explicit-setting predicate aligned to this guidance topic. Numeric thresholds are ZDS policy unless an exact DISA procedure is identified; verify the matching device release.",
+          "version": "Release-specific applicability needs review"
+        },
+        {
+          "publisher": "CISA",
+          "url": "https://media.defense.gov/2024/Dec/03/2003596322/-1/-1/0/JOINT-GUIDANCE-ENHANCED-VISIBILITY-HARDENING-GUIDE-FOR-COMMS-INFRASTRUCTURE.PDF",
+          "mapping": "Harden systems and devices: secure management protocols and reduce exposed services; original topic mapping, not full compliance",
+          "version": "Joint agency guidance, December 3, 2024"
+        }
+      ],
+      "id": "IOS-SNMP",
+      "scope": "global",
+      "title": "Community-based SNMP review",
+      "status": "not_assessed",
+      "severity": "high",
+      "evidence": "No supported explicit setting was available; defaults are not inferred.",
+      "lines": [],
+      "remediation": "Replace community-based SNMP with an approved SNMPv3 authPriv configuration or disable unnecessary SNMP. Verify monitoring dependencies.",
+      "reference": "https://sec.cloudapps.cisco.com/security/center/resources/IOS_XE_hardening",
+      "fingerprint": "247bc4ebdc113a9495edf5bdcd0e2c828d6513e9fe0df49f0d1c81dc05ecfacd"
+    },
+    {
+      "evaluation": "automated_configuration",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "Manufacturer",
+          "url": "https://sec.cloudapps.cisco.com/security/center/resources/IOS_XE_hardening",
+          "mapping": "ZDS explicit-setting predicate aligned to this guidance topic. Numeric thresholds are ZDS policy unless an exact DISA procedure is identified; verify the matching device release.",
+          "version": "Release-specific applicability needs review"
+        },
+        {
+          "publisher": "CISA",
+          "url": "https://media.defense.gov/2024/Dec/03/2003596322/-1/-1/0/JOINT-GUIDANCE-ENHANCED-VISIBILITY-HARDENING-GUIDE-FOR-COMMS-INFRASTRUCTURE.PDF",
+          "mapping": "Harden systems and devices: secure management protocols and reduce exposed services; original topic mapping, not full compliance",
+          "version": "Joint agency guidance, December 3, 2024"
+        }
+      ],
+      "id": "IOS-VTY-TRANSPORT",
+      "scope": "vty-0-4",
+      "title": "VTY input excludes Telnet",
+      "status": "fail",
+      "severity": "high",
+      "evidence": "This VTY range explicitly permits Telnet or all input transports.",
+      "lines": [
+        7
+      ],
+      "remediation": "Allow only approved encrypted management transports or disable VTY input; test an alternate recovery session first.",
+      "reference": "https://sec.cloudapps.cisco.com/security/center/resources/IOS_XE_hardening",
+      "fingerprint": "582f74585fe63ed6c6e7b50948aac23f80df9b564e5bfe29835eb775bec3b61a"
+    },
+    {
+      "evaluation": "automated_configuration",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "Manufacturer",
+          "url": "https://sec.cloudapps.cisco.com/security/center/resources/IOS_XE_hardening",
+          "mapping": "ZDS explicit-setting predicate aligned to this guidance topic. Numeric thresholds are ZDS policy unless an exact DISA procedure is identified; verify the matching device release.",
+          "version": "Release-specific applicability needs review"
+        },
+        {
+          "publisher": "CISA",
+          "url": "https://media.defense.gov/2024/Dec/03/2003596322/-1/-1/0/JOINT-GUIDANCE-ENHANCED-VISIBILITY-HARDENING-GUIDE-FOR-COMMS-INFRASTRUCTURE.PDF",
+          "mapping": "Harden systems and devices: secure management protocols and reduce exposed services; original topic mapping, not full compliance",
+          "version": "Joint agency guidance, December 3, 2024"
+        }
+      ],
+      "id": "IOS-VTY-TIMEOUT",
+      "scope": "vty-0-4",
+      "title": "VTY idle timeout is nonzero",
+      "status": "fail",
+      "severity": "medium",
+      "evidence": "This VTY range has an explicit zero-minute, zero-second idle timeout.",
+      "lines": [
+        8
+      ],
+      "remediation": "Set an organization-approved nonzero exec-timeout. This check does not enforce a maximum duration.",
+      "reference": "https://sec.cloudapps.cisco.com/security/center/resources/IOS_XE_hardening",
+      "fingerprint": "4b3b2db0d25cd16daa365c5b548b0fc162588ccbf84bdc8c49089260c993bfa1"
+    },
+    {
+      "evaluation": "automated_configuration",
+      "category": "management",
+      "references": [
+        {
+          "publisher": "Manufacturer",
+          "url": "https://sec.cloudapps.cisco.com/security/center/resources/IOS_XE_hardening",
+          "mapping": "ZDS explicit-setting predicate aligned to this guidance topic. Numeric thresholds are ZDS policy unless an exact DISA procedure is identified; verify the matching device release.",
+          "version": "Release-specific applicability needs review"
+        },
+        {
+          "publisher": "CISA",
+          "url": "https://media.defense.gov/2024/Dec/03/2003596322/-1/-1/0/JOINT-GUIDANCE-ENHANCED-VISIBILITY-HARDENING-GUIDE-FOR-COMMS-INFRASTRUCTURE.PDF",
+          "mapping": "Harden systems and devices: secure management protocols and reduce exposed services; original topic mapping, not full compliance",
+          "version": "Joint agency guidance, December 3, 2024"
+        }
+      ],
+      "id": "IOS-VTY-ACL",
+      "scope": "vty-0-4",
+      "title": "Inbound IPv4 VTY ACL reference present",
+      "status": "not_assessed",
+      "severity": "medium",
+      "evidence": "No supported explicit setting was available; defaults are not inferred.",
+      "lines": [],
+      "remediation": "Configure and independently review a management-source access-class. This check verifies only the reference, not its definition, permissiveness or IPv6 coverage.",
+      "reference": "https://sec.cloudapps.cisco.com/security/center/resources/IOS_XE_hardening",
+      "fingerprint": "91f4dea9276aa93a1be28d30ec3a1c686aef307e56e72f0535646fad2397f6dd"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "guidance_review",
+      "references": [
+        {
+          "publisher": "CISA",
+          "url": "https://media.defense.gov/2024/Dec/03/2003596322/-1/-1/0/JOINT-GUIDANCE-ENHANCED-VISIBILITY-HARDENING-GUIDE-FOR-COMMS-INFRASTRUCTURE.PDF",
+          "mapping": "Pages 2–3; original ZDS review topic, not a publisher-assigned control ID",
+          "version": "Joint agency guidance, December 3, 2024"
+        }
+      ],
+      "id": "ZDS-CISA-CHANGE",
+      "scope": "assessment",
+      "title": "Configuration change monitoring",
+      "status": "not_assessed",
+      "severity": "info",
+      "evidence": "Configuration checks alone do not establish this review topic. Additional evidence has not been supplied.",
+      "lines": [],
+      "remediation": "Verify approved baselines and alerts for unauthorized changes.",
+      "reference": "https://media.defense.gov/2024/Dec/03/2003596322/-1/-1/0/JOINT-GUIDANCE-ENHANCED-VISIBILITY-HARDENING-GUIDE-FOR-COMMS-INFRASTRUCTURE.PDF",
+      "fingerprint": "cdd4bab99fa0e1b7ac9e903a3bebabb3529b62d9e5d711a8f27607c89b36eb4b"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "guidance_review",
+      "references": [
+        {
+          "publisher": "CISA",
+          "url": "https://media.defense.gov/2024/Dec/03/2003596322/-1/-1/0/JOINT-GUIDANCE-ENHANCED-VISIBILITY-HARDENING-GUIDE-FOR-COMMS-INFRASTRUCTURE.PDF",
+          "mapping": "Page 3; original ZDS review topic, not a publisher-assigned control ID",
+          "version": "Joint agency guidance, December 3, 2024"
+        }
+      ],
+      "id": "ZDS-CISA-LOGGING",
+      "scope": "assessment",
+      "title": "Protected centralized event collection",
+      "status": "not_assessed",
+      "severity": "info",
+      "evidence": "Configuration checks alone do not establish this review topic. Additional evidence has not been supplied.",
+      "lines": [],
+      "remediation": "Verify encrypted log delivery, off-site copies and investigation workflows.",
+      "reference": "https://media.defense.gov/2024/Dec/03/2003596322/-1/-1/0/JOINT-GUIDANCE-ENHANCED-VISIBILITY-HARDENING-GUIDE-FOR-COMMS-INFRASTRUCTURE.PDF",
+      "fingerprint": "22cb5b12cf4242330f5406273c6cdc4509927376c9fdf51a9769c9565fdbe30a"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "guidance_review",
+      "references": [
+        {
+          "publisher": "CISA",
+          "url": "https://media.defense.gov/2024/Dec/03/2003596322/-1/-1/0/JOINT-GUIDANCE-ENHANCED-VISIBILITY-HARDENING-GUIDE-FOR-COMMS-INFRASTRUCTURE.PDF",
+          "mapping": "Page 4; original ZDS review topic, not a publisher-assigned control ID",
+          "version": "Joint agency guidance, December 3, 2024"
+        }
+      ],
+      "id": "ZDS-CISA-MANAGEMENT",
+      "scope": "assessment",
+      "title": "Isolated administrative access",
+      "status": "not_assessed",
+      "severity": "info",
+      "evidence": "Configuration checks alone do not establish this review topic. Additional evidence has not been supplied.",
+      "lines": [],
+      "remediation": "Verify management-network isolation and trusted administrative workstations.",
+      "reference": "https://media.defense.gov/2024/Dec/03/2003596322/-1/-1/0/JOINT-GUIDANCE-ENHANCED-VISIBILITY-HARDENING-GUIDE-FOR-COMMS-INFRASTRUCTURE.PDF",
+      "fingerprint": "81ed74fb05e6aaac373771af9b2585bccb07bc695077af6054c607bf326b9d54"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "guidance_review",
+      "references": [
+        {
+          "publisher": "CISA",
+          "url": "https://media.defense.gov/2024/Dec/03/2003596322/-1/-1/0/JOINT-GUIDANCE-ENHANCED-VISIBILITY-HARDENING-GUIDE-FOR-COMMS-INFRASTRUCTURE.PDF",
+          "mapping": "Page 4; original ZDS review topic, not a publisher-assigned control ID",
+          "version": "Joint agency guidance, December 3, 2024"
+        }
+      ],
+      "id": "ZDS-CISA-POLICY",
+      "scope": "assessment",
+      "title": "Default denial and segmentation",
+      "status": "not_assessed",
+      "severity": "info",
+      "evidence": "Configuration checks alone do not establish this review topic. Additional evidence has not been supplied.",
+      "lines": [],
+      "remediation": "Test ingress and egress restrictions, segmentation and denied-traffic logging.",
+      "reference": "https://media.defense.gov/2024/Dec/03/2003596322/-1/-1/0/JOINT-GUIDANCE-ENHANCED-VISIBILITY-HARDENING-GUIDE-FOR-COMMS-INFRASTRUCTURE.PDF",
+      "fingerprint": "2d4461f532f90acfac07d1fbe7bbfc4679e848e616fbb9b8b9a7e80f66971d30"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "guidance_review",
+      "references": [
+        {
+          "publisher": "CISA",
+          "url": "https://media.defense.gov/2024/Dec/03/2003596322/-1/-1/0/JOINT-GUIDANCE-ENHANCED-VISIBILITY-HARDENING-GUIDE-FOR-COMMS-INFRASTRUCTURE.PDF",
+          "mapping": "Pages 4–5; original ZDS review topic, not a publisher-assigned control ID",
+          "version": "Joint agency guidance, December 3, 2024"
+        }
+      ],
+      "id": "ZDS-CISA-CRYPTO",
+      "scope": "assessment",
+      "title": "Secure management and VPN cryptography",
+      "status": "not_assessed",
+      "severity": "info",
+      "evidence": "Configuration checks alone do not establish this review topic. Additional evidence has not been supplied.",
+      "lines": [],
+      "remediation": "Verify actual negotiated algorithms, certificates and disabled obsolete protocols.",
+      "reference": "https://media.defense.gov/2024/Dec/03/2003596322/-1/-1/0/JOINT-GUIDANCE-ENHANCED-VISIBILITY-HARDENING-GUIDE-FOR-COMMS-INFRASTRUCTURE.PDF",
+      "fingerprint": "08458e51c3bbdfee09bc390bb59151081025c9e9fcf5f4b86220405868a52328"
+    },
+    {
+      "evaluation": "manual_review",
+      "category": "guidance_review",
+      "references": [
+        {
+          "publisher": "CISA",
+          "url": "https://media.defense.gov/2024/Dec/03/2003596322/-1/-1/0/JOINT-GUIDANCE-ENHANCED-VISIBILITY-HARDENING-GUIDE-FOR-COMMS-INFRASTRUCTURE.PDF",
+          "mapping": "Page 6; original ZDS review topic, not a publisher-assigned control ID",
+          "version": "Joint agency guidance, December 3, 2024"
+        }
+      ],
+      "id": "ZDS-CISA-INTEGRITY",
+      "scope": "assessment",
+      "title": "Device image integrity",
+      "status": "not_assessed",
+      "severity": "info",
+      "evidence": "Configuration checks alone do not establish this review topic. Additional evidence has not been supplied.",
+      "lines": [],
+      "remediation": "Compare the running image with authenticated manufacturer integrity evidence.",
+      "reference": "https://media.defense.gov/2024/Dec/03/2003596322/-1/-1/0/JOINT-GUIDANCE-ENHANCED-VISIBILITY-HARDENING-GUIDE-FOR-COMMS-INFRASTRUCTURE.PDF",
+      "fingerprint": "65510df9506f7c99beb7ef05efbfc921e1bfc216452dab31a5ad2fdab2a7afe0"
+    }
+  ],
+  "limitations": [
+    "Partial management-plane assessment of an exported IOS XE configuration; no overall security or compliance verdict.",
+    "Missing settings and version-dependent defaults are not assessed. Pass applies only to the named explicit setting.",
+    "ACL contents, AAA server behavior, SSH keys, routing, NAT, IPv6 policy, CVEs and live reachability are not assessed.",
+    "Configuration hash identifies input bytes; it is not a signature or proof of origin. No raw configuration text is included.",
+    "Original ZDS selection: explicit configuration predicates plus manual review topics. Not a complete publisher benchmark or compliance verdict. Numeric thresholds remain ZDS policy unless explicitly attributed."
+  ]
+}

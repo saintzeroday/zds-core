@@ -1,0 +1,26 @@
+{{define "content"}}
+<link rel="stylesheet" href="/static/intelligence.css">
+<section id="intelligence" data-asset="{{.AssetID}}" data-csrf="{{.CSRFToken}}">
+  <a href="/easm" class="underline">← Attack Surface</a>
+  <h2 class="text-2xl font-semibold mt-4">Asset investigation</h2>
+  <p class="text-zds-muted mt-2">Evidence and history for EASM asset #{{.AssetID}}. Capture the saved record to inspect its relationships. Capturing makes no external requests.</p>
+  <div class="intel-toolbar">
+    <button id="intel-capture" class="zds-btn zds-btn-primary">Capture saved record</button>
+    <label>History <select id="intel-history"><option value="">All saved history</option></select></label>
+    <label>Find an entity <input id="intel-search" type="search" placeholder="IP, hostname, service…"></label>
+    <button id="intel-fit" class="zds-btn">Fit graph</button>
+  </div>
+  <p id="intel-status" role="status" aria-live="polite">Loading saved evidence…</p>
+  <p id="intel-counts" class="text-zds-muted"></p>
+  <div class="intel-workspace">
+    <div>
+      <div id="intel-canvas" role="img" aria-label="Asset relationship graph; use the entity list below for keyboard access"></div>
+      <h3 class="text-lg mt-4">Entities</h3>
+      <div id="intel-entities" aria-label="Graph entities"></div>
+    </div>
+    <aside id="intel-detail" aria-label="Entity evidence"><p>Select an entity to inspect its observations and sources.</p></aside>
+  </div>
+</section>
+<script src="/static/cytoscape.min.js"></script>
+<script defer src="/static/intelligence.js"></script>
+{{end}}
