@@ -10,6 +10,7 @@ import (
 	"net/smtp"
 	"net/textproto"
 	"strings"
+	"time"
 )
 
 // SMTPMailer sends the two transactional emails over SMTP with STARTTLS, using
@@ -54,6 +55,11 @@ func (m *SMTPMailer) send(ctx context.Context, to, subject, htmlBody, pdfName st
 	conn, err := d.DialContext(ctx, "tcp", addr)
 	if err != nil {
 		return fmt.Errorf("email dial: %w", err)
+	}
+	if deadline, ok := ctx.Deadline(); ok {
+		_ = conn.SetDeadline(deadline)
+	} else {
+		_ = conn.SetDeadline(time.Now().Add(30 * time.Second))
 	}
 
 	c, err := smtp.NewClient(conn, m.Host)

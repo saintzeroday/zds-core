@@ -89,14 +89,27 @@ func NewLogger(db *store.DB) *Logger {
 	return &Logger{db: db}
 }
 
-// Record logs an audit event with common fields. Success defaults to true,
-// and timestamp is set to the current time.
+// Record logs an audit event with common fields and anchors it in the ledger.
+// Success defaults to true, and timestamp is set to the current UTC time.
 func (l *Logger) Record(tenantID int64, action UserAction, userID, username, detail string) (int64, error) {
-	return l.db.InsertAuditEvent(tenantID, string(action), userID, username, "", "", "", detail, true, "{}")
+	return l.RecordFull(&AuditEvent{
+		TenantID:  tenantID,
+		Timestamp: time.Now().UTC().Truncate(time.Second),
+		Action:    action,
+		UserID:    userID,
+		Username:  username,
+		Detail:    detail,
+		Success:   true,
+	})
 }
 
 // RecordFull logs an audit event with all fields populated from the given AuditEvent.
 func (l *Logger) RecordFull(evt *AuditEvent) (int64, error) {
+	if evt.Timestamp.IsZero() {
+		evt.Timestamp = time.Now().UTC().Truncate(time.Second)
+	} else {
+		evt.Timestamp = evt.Timestamp.UTC().Truncate(time.Second)
+	}
 	meta := "{}"
 	if len(evt.Metadata) > 0 {
 		b, err := json.Marshal(evt.Metadata)
@@ -105,8 +118,9 @@ func (l *Logger) RecordFull(evt *AuditEvent) (int64, error) {
 		}
 		meta = string(b)
 	}
-	id, err := l.db.InsertAuditEvent(
+	id, err := l.db.InsertAuditEventWithTime(
 		evt.TenantID,
+		evt.Timestamp,
 		string(evt.Action),
 		evt.UserID,
 		evt.Username,
@@ -132,9 +146,19 @@ func (l *Logger) RecordFull(evt *AuditEvent) (int64, error) {
 	return id, nil
 }
 
-// AnchorContent is the canonical byte string hashed into the ledger for an audit
-// event. Verification recomputes it from the stored row, so it must stay stable.
+// AnchorContent is the canonical v2 byte string hashed into the ledger for an
+// audit event, covering username, IP address, and UTC timestamp in addition to
+// core event fields.
 func AnchorContent(evt *AuditEvent, meta string) string {
+	return fmt.Sprintf("v2|%d|%d|%s|%s|%s|%s|%s|%s|%s|%t|%s",
+		evt.TenantID, evt.Timestamp.UTC().Unix(), evt.Action,
+		evt.UserID, evt.Username, evt.IPAddress,
+		evt.Resource, evt.ResourceID, evt.Detail, evt.Success, meta)
+}
+
+// AnchorContentV1 computes the legacy v1 canonical audit hash string for
+// verifying audit rows recorded before v1.0.1.
+func AnchorContentV1(evt *AuditEvent, meta string) string {
 	return fmt.Sprintf("%d|%s|%s|%s|%s|%s|%t|%s", evt.TenantID, evt.Action,
 		evt.UserID, evt.Resource, evt.ResourceID, evt.Detail, evt.Success, meta)
 }

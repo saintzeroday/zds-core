@@ -5,11 +5,13 @@ package storage
 
 import (
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 
 	"go.etcd.io/bbolt"
 )
@@ -35,8 +37,11 @@ func OpenStorage(dataDir string) (*Storage, error) {
 	}
 
 	dbPath := filepath.Join(dataDir, "saintchain.db")
-	db, err := bbolt.Open(dbPath, 0o600, nil)
+	db, err := bbolt.Open(dbPath, 0o600, &bbolt.Options{Timeout: 3 * time.Second})
 	if err != nil {
+		if errors.Is(err, bbolt.ErrTimeout) {
+			return nil, fmt.Errorf("opening database: ledger is locked by another process (stop zds-core serve or use --chain-endpoint): %w", err)
+		}
 		return nil, fmt.Errorf("opening database: %w", err)
 	}
 
@@ -65,6 +70,82 @@ func OpenStorage(dataDir string) (*Storage, error) {
 // Close closes the underlying bbolt database.
 func (s *Storage) Close() error {
 	return s.db.Close()
+}
+
+// BlockRecordIndex represents a record-id -> (blockHeight, entrySeq) index entry.
+type BlockRecordIndex struct {
+	RecordID string
+	OrgID    string
+	EntrySeq uint64
+}
+
+// BlockCommit bundles a block, its indexes, and updated chain metadata into one
+// atomic bbolt write transaction so a crash partway through cannot leave the
+// ledger out of sync.
+type BlockCommit struct {
+	Height    uint64
+	BlockData []byte
+	Records   []BlockRecordIndex
+	Meta      map[string]string
+}
+
+// CommitBlock atomically persists the block, record/org indexes, and metadata
+// in a single bbolt transaction.
+func (s *Storage) CommitBlock(c BlockCommit) error {
+	return s.db.Update(func(tx *bbolt.Tx) error {
+		if err := tx.Bucket(bucketBlocks).Put(uint64Key(c.Height), c.BlockData); err != nil {
+			return err
+		}
+		recBucket := tx.Bucket(bucketRecordIndex)
+		orgBucket := tx.Bucket(bucketOrgIndex)
+		for _, r := range c.Records {
+			val := fmt.Sprintf("%d:%d", c.Height, r.EntrySeq)
+			if err := recBucket.Put([]byte(r.RecordID), []byte(val)); err != nil {
+				return err
+			}
+			orgKey := fmt.Sprintf("%s:%016x", r.OrgID, r.EntrySeq)
+			if err := orgBucket.Put([]byte(orgKey), uint64Key(r.EntrySeq)); err != nil {
+				return err
+			}
+		}
+		metaBucket := tx.Bucket(bucketMeta)
+		for k, v := range c.Meta {
+			if err := metaBucket.Put([]byte(k), []byte(v)); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
+// MaxBlockHeight returns the highest block height stored in bucketBlocks.
+func (s *Storage) MaxBlockHeight() (uint64, bool, error) {
+	var maxH uint64
+	var found bool
+	err := s.db.View(func(tx *bbolt.Tx) error {
+		k, _ := tx.Bucket(bucketBlocks).Cursor().Last()
+		if k == nil || len(k) != 8 {
+			return nil
+		}
+		maxH = binary.BigEndian.Uint64(k)
+		found = true
+		return nil
+	})
+	return maxH, found, err
+}
+
+// ListRecordIDsByPrefix returns all indexed record IDs beginning with prefix.
+func (s *Storage) ListRecordIDsByPrefix(prefix string) ([]string, error) {
+	var ids []string
+	pref := []byte(prefix)
+	err := s.db.View(func(tx *bbolt.Tx) error {
+		c := tx.Bucket(bucketRecordIndex).Cursor()
+		for k, _ := c.Seek(pref); k != nil && strings.HasPrefix(string(k), prefix); k, _ = c.Next() {
+			ids = append(ids, string(k))
+		}
+		return nil
+	})
+	return ids, err
 }
 
 // --- Block operations ---

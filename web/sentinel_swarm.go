@@ -7,11 +7,11 @@ import (
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/saintzeroday/zds-core/agent"
 	"github.com/saintzeroday/zds-core/agenthub"
 	"github.com/saintzeroday/zds-core/sentinel"
 	"github.com/saintzeroday/zds-core/store"
-	"github.com/google/uuid"
 )
 
 type sentinelSwarmPageData struct {
@@ -66,7 +66,7 @@ func (s *Server) handleSentinelSwarm(w http.ResponseWriter, r *http.Request) {
 	case "barrier_blocked":
 		errMsg = "Containment blocked by Control Barrier Function safety envelope (blast radius or protected host shield)."
 	case "invalid_action":
-		errMsg = "Unsupported containment action or missing target."
+		errMsg = "Unsupported containment action, missing target, or single PID broadcast across multiple hosts."
 	}
 
 	// Reconstruct tenant's polymorphic kill-chain graph from recent persisted bulletins.
@@ -133,34 +133,52 @@ func (s *Server) handleWebDecideSentinelCampaign(w http.ResponseWriter, r *http.
 
 	tid := s.currentTenant(r)
 	if status == "approved_for_containment" {
-		if existing, gErr := s.db.GetSentinelCampaign(tid, campaignID); gErr == nil {
-			allAgents, _ := s.db.ListAgents(tid)
-			hostByID := make(map[string]string, len(allAgents))
-			for _, ag := range allAgents {
-				hostByID[ag.AgentID] = ag.Hostname
+		existing, gErr := s.db.GetSentinelCampaign(tid, campaignID)
+		if gErr != nil {
+			http.Redirect(w, r, "/edr/sentinel?error=barrier_blocked", http.StatusSeeOther)
+			return
+		}
+		if action == sentinel.ActionTerminatePID && len(existing.AffectedAgents) > 1 {
+			http.Redirect(w, r, "/edr/sentinel?error=invalid_action", http.StatusSeeOther)
+			return
+		}
+		allAgents, aErr := s.db.ListAgents(tid)
+		if aErr != nil {
+			http.Redirect(w, r, "/edr/sentinel?error=barrier_blocked", http.StatusSeeOther)
+			return
+		}
+		hostByID := make(map[string]string, len(allAgents))
+		for _, ag := range allAgents {
+			hostByID[ag.AgentID] = ag.Hostname
+		}
+		affectedHosts := make([]string, 0, len(existing.AffectedAgents))
+		for _, aid := range existing.AffectedAgents {
+			if h := hostByID[aid]; h != "" {
+				affectedHosts = append(affectedHosts, h)
 			}
-			affectedHosts := make([]string, 0, len(existing.AffectedAgents))
-			for _, aid := range existing.AffectedAgents {
-				if h := hostByID[aid]; h != "" {
-					affectedHosts = append(affectedHosts, h)
-				}
-			}
-			verdict := sentinel.EvaluateContainmentBarrier(
-				sentinel.DefaultBarrierConfig(),
-				existing.CorrelatedCampaign,
-				len(allAgents),
-				affectedHosts,
-			)
-			if !verdict.Allowed {
-				http.Redirect(w, r, "/edr/sentinel?error=barrier_blocked", http.StatusSeeOther)
-				return
-			}
+		}
+		barrierCfg := s.sentinelBarrier
+		if barrierCfg.MaxFleetFraction <= 0 {
+			barrierCfg = sentinel.DefaultBarrierConfig()
+		}
+		verdict := sentinel.EvaluateContainmentBarrier(
+			barrierCfg,
+			existing.CorrelatedCampaign,
+			len(allAgents),
+			affectedHosts,
+		)
+		if !verdict.Allowed {
+			http.Redirect(w, r, "/edr/sentinel?error=barrier_blocked", http.StatusSeeOther)
+			return
 		}
 	}
 
 	rec, err := s.db.DecideSentinelCampaign(tid, campaignID, status, "web_operator", "approved via dashboard")
 	if err == nil && status == "approved_for_containment" {
-		signer := sentinel.NewContainmentSigner([]byte(os.Getenv("ZDS_SENTINEL_SWARM_SECRET")))
+		var hmacSigner *sentinel.ContainmentSigner
+		if s.sentinelAuthority == nil {
+			hmacSigner = sentinel.NewContainmentSigner([]byte(os.Getenv("ZDS_SENTINEL_SWARM_SECRET")))
+		}
 		for _, agentID := range rec.AffectedAgents {
 			taskID := uuid.NewString()
 			var tRow *store.AgentTask
@@ -175,7 +193,11 @@ func (s *Server) handleWebDecideSentinelCampaign(w http.ResponseWriter, r *http.
 					RollbackToken: "rb-" + taskID[:8],
 					ApprovedBy:    "web_operator",
 				}
-				signer.Sign(&order)
+				if s.sentinelAuthority != nil {
+					s.sentinelAuthority.SignContainmentOrder(&order)
+				} else {
+					hmacSigner.Sign(&order)
+				}
 				orderBytes, _ := json.Marshal(order)
 				tRow = &store.AgentTask{
 					TaskID:  taskID,
@@ -233,8 +255,12 @@ func (s *Server) handleWebRollbackSentinelCampaign(w http.ResponseWriter, r *htt
 		RollbackToken: token,
 		ApprovedBy:    "web_operator",
 	}
-	signer := sentinel.NewContainmentSigner([]byte(os.Getenv("ZDS_SENTINEL_SWARM_SECRET")))
-	signer.Sign(&order)
+	if s.sentinelAuthority != nil {
+		s.sentinelAuthority.SignContainmentOrder(&order)
+	} else {
+		signer := sentinel.NewContainmentSigner([]byte(os.Getenv("ZDS_SENTINEL_SWARM_SECRET")))
+		signer.Sign(&order)
+	}
 	orderBytes, _ := json.Marshal(order)
 	tRow := &store.AgentTask{
 		TaskID:  taskID,

@@ -88,7 +88,7 @@ func TestNewCustodyEntry(t *testing.T) {
 	}
 
 	// deterministic: same inputs same hash
-	hash := computeEntryHash(42, "collected", "analyst1", e1.Timestamp, "")
+	hash := computeEntryHash(42, "collected", "analyst1", "initial collection", false, e1.Timestamp, "")
 	if e1.EntryHash != hash {
 		t.Errorf("EntryHash = %s, want %s", e1.EntryHash, hash)
 	}
@@ -99,7 +99,7 @@ func TestValidateCustodyChain(t *testing.T) {
 
 	makeEntry := func(evidenceID int64, action, actor string, ts time.Time, prevHash string) CustodyEntry {
 		t.Helper()
-		hash := computeEntryHash(evidenceID, action, actor, ts, prevHash)
+		hash := computeEntryHash(evidenceID, action, actor, "", false, ts, prevHash)
 		return CustodyEntry{
 			EvidenceID:   evidenceID,
 			Action:       action,

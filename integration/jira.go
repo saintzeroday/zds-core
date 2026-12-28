@@ -6,9 +6,21 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"strings"
 	"time"
+
+	"github.com/saintzeroday/zds-core/internal/netsec"
 )
+
+const maxIntegrationResponseBytes = 4 << 20 // 4 MB
+
+func defaultOutboundClient() *http.Client {
+	if os.Getenv("ZDS_ALLOW_PRIVATE_INTEGRATIONS") == "1" {
+		return &http.Client{Timeout: 30 * time.Second}
+	}
+	return netsec.NewSafeClient(30 * time.Second)
+}
 
 // JiraClient defines the interface for creating Jira tickets.
 type JiraClient interface {
@@ -16,11 +28,18 @@ type JiraClient interface {
 	TestConnection(intg *Integration) error
 }
 
-// NewJiraClient returns a real HTTP-based Jira client.
+// NewJiraClient returns an SSRF-safe HTTP-based Jira client.
+// Set ZDS_ALLOW_PRIVATE_INTEGRATIONS=1 to allow self-hosted internal Jira instances.
 func NewJiraClient() JiraClient {
-	return &jiraHTTPClient{
-		client: &http.Client{Timeout: 30 * time.Second},
+	return NewJiraClientWithHTTP(defaultOutboundClient())
+}
+
+// NewJiraClientWithHTTP returns a Jira client using the supplied *http.Client (useful in tests).
+func NewJiraClientWithHTTP(c *http.Client) JiraClient {
+	if c == nil {
+		c = defaultOutboundClient()
 	}
+	return &jiraHTTPClient{client: c}
 }
 
 type jiraHTTPClient struct {
@@ -118,7 +137,7 @@ func (c *jiraHTTPClient) CreateTicket(intg *Integration, title, description, sev
 	}
 	defer resp.Body.Close()
 
-	respBody, _ := io.ReadAll(resp.Body)
+	respBody, _ := io.ReadAll(io.LimitReader(resp.Body, maxIntegrationResponseBytes))
 
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		err := fmt.Errorf("jira api returned %d: %s", resp.StatusCode, string(respBody))

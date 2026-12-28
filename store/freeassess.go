@@ -199,3 +199,27 @@ func (db *DB) PurgeOldResults(ctx context.Context, olderThan time.Time) (int64, 
 	}
 	return res.RowsAffected()
 }
+
+// PurgeOldIPs clears requester IP addresses older than the IP retention window
+// (90 days) as documented in the free-assessment privacy policy.
+func (db *DB) PurgeOldIPs(ctx context.Context, olderThan time.Time) (int64, error) {
+	res, err := db.conn.ExecContext(ctx,
+		`UPDATE free_assessment SET requester_ip = '' WHERE requester_ip != '' AND submitted_at < ?`,
+		olderThan)
+	if err != nil {
+		return 0, err
+	}
+	return res.RowsAffected()
+}
+
+// RequeueStaleRunning returns rows stuck in 'running' (e.g. after a crash or
+// restart) back to 'confirmed' so the worker picks them up again.
+func (db *DB) RequeueStaleRunning(ctx context.Context, olderThan time.Time) (int64, error) {
+	res, err := db.conn.ExecContext(ctx,
+		`UPDATE free_assessment SET state = 'confirmed' WHERE state = 'running' AND submitted_at < ?`,
+		olderThan)
+	if err != nil {
+		return 0, err
+	}
+	return res.RowsAffected()
+}

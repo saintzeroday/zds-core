@@ -57,7 +57,7 @@ func (s *Server) handleRunDiscovery(w http.ResponseWriter, r *http.Request) {
 	}
 
 	scope := tenantID(r)
-	jobID, err := s.jobs.Start("discovery", req.Target)
+	jobID, err := s.jobs.StartForTenant(tenantID(r), "discovery", req.Target)
 	if err != nil {
 		writeError(w, http.StatusServiceUnavailable, "job tracking unavailable")
 		return
@@ -142,7 +142,7 @@ func (s *Server) handleRunPortScan(w http.ResponseWriter, r *http.Request) {
 	}
 
 	scope := tenantID(r)
-	jobID, err := s.jobs.Start("portscan", req.Target)
+	jobID, err := s.jobs.StartForTenant(tenantID(r), "portscan", req.Target)
 	if err != nil {
 		writeError(w, http.StatusServiceUnavailable, "job tracking unavailable")
 		return
@@ -248,7 +248,7 @@ func (s *Server) handleRunPipeline(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	scope := tenantID(r)
-	jobID, err := s.jobs.Start("pipeline", req.Target)
+	jobID, err := s.jobs.StartForTenant(tenantID(r), "pipeline", req.Target)
 	if err != nil {
 		writeError(w, http.StatusServiceUnavailable, "job tracking unavailable")
 		return
@@ -470,7 +470,7 @@ func (s *Server) handleSyncKEV(w http.ResponseWriter, r *http.Request) {
 	if !s.authorizePrivilegedAction(w, r) {
 		return
 	}
-	jobID, err := s.jobs.Start("vuln-sync", "CISA KEV")
+	jobID, err := s.jobs.StartForTenant(tenantID(r), "vuln-sync", "CISA KEV")
 	if err != nil {
 		writeError(w, http.StatusServiceUnavailable, "job tracking unavailable")
 		return
@@ -504,7 +504,7 @@ func (s *Server) handleSyncEPSS(w http.ResponseWriter, r *http.Request) {
 	if !s.authorizePrivilegedAction(w, r) {
 		return
 	}
-	jobID, err := s.jobs.Start("vuln-sync", "EPSS")
+	jobID, err := s.jobs.StartForTenant(tenantID(r), "vuln-sync", "EPSS")
 	if err != nil {
 		writeError(w, http.StatusServiceUnavailable, "job tracking unavailable")
 		return
@@ -538,7 +538,7 @@ func (s *Server) handleSyncNVD(w http.ResponseWriter, r *http.Request) {
 	if !s.authorizePrivilegedAction(w, r) {
 		return
 	}
-	jobID, err := s.jobs.Start("vuln-sync", "NVD")
+	jobID, err := s.jobs.StartForTenant(tenantID(r), "vuln-sync", "NVD")
 	if err != nil {
 		writeError(w, http.StatusServiceUnavailable, "job tracking unavailable")
 		return
@@ -572,7 +572,7 @@ func (s *Server) handleVulnCorrelate(w http.ResponseWriter, r *http.Request) {
 	if !s.authorizePrivilegedAction(w, r) {
 		return
 	}
-	jobID, err := s.jobs.Start("vuln-sync", "correlate")
+	jobID, err := s.jobs.StartForTenant(tenantID(r), "vuln-sync", "correlate")
 	if err != nil {
 		writeError(w, http.StatusServiceUnavailable, "job tracking unavailable")
 		return
@@ -635,7 +635,7 @@ func (s *Server) handleSyncIOCBlocklist(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	jobID, err := s.jobs.Start("ioc-sync", req.Source)
+	jobID, err := s.jobs.StartForTenant(tenantID(r), "ioc-sync", req.Source)
 	if err != nil {
 		writeError(w, http.StatusServiceUnavailable, "job tracking unavailable")
 		return
@@ -687,7 +687,7 @@ func (s *Server) handleSyncIOCBlocklist(w http.ResponseWriter, r *http.Request) 
 
 func (s *Server) handleGetJob(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
-	job := s.jobs.Get(id)
+	job := s.jobs.GetForTenant(id, tenantID(r))
 	if job == nil {
 		writeError(w, http.StatusNotFound, "job not found")
 		return
@@ -696,5 +696,5 @@ func (s *Server) handleGetJob(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleListJobs(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, http.StatusOK, s.jobs.List())
+	writeJSON(w, http.StatusOK, s.jobs.ListForTenant(tenantID(r)))
 }

@@ -168,18 +168,33 @@ func (svc *Service) Submit(ctx context.Context, rawDomain, rawEmail, requesterIP
 	}
 	emailHash := hashString(email)
 
-	// Suppression: an unsubscribed address never gets mailed again.
-	if suppressed, _ := svc.store.IsSuppressed(ctx, emailHash); suppressed {
+	// Suppression: an unsubscribed address never gets mailed again (fail closed on DB errors).
+	suppressed, err := svc.store.IsSuppressed(ctx, emailHash)
+	if err != nil {
+		svc.logf("free-assessment suppression lookup error: %v", err)
+		return nil, fmt.Errorf("checking suppression: %w", err)
+	}
+	if suppressed {
 		return nil, ErrSuppressed
 	}
 
-	// Rate limits (defense in depth alongside the HTTP-layer per-IP limiter).
+	// Rate limits (defense in depth alongside the HTTP-layer per-IP limiter; fail closed on DB errors).
 	now := svc.now()
-	if n, _ := svc.store.CountByIPSince(ctx, requesterIP, now.Add(-time.Hour)); n >= svc.cfg.Limits.PerIPPerHour {
-		svc.logf("free-assessment rejected: ip=%s reason=ip_rate_limit count=%d", requesterIP, n)
+	ipCount, err := svc.store.CountByIPSince(ctx, requesterIP, now.Add(-time.Hour))
+	if err != nil {
+		svc.logf("free-assessment ip rate-limit lookup error: %v", err)
+		return nil, fmt.Errorf("checking ip rate limit: %w", err)
+	}
+	if ipCount >= svc.cfg.Limits.PerIPPerHour {
+		svc.logf("free-assessment rejected: ip=%s reason=ip_rate_limit count=%d", requesterIP, ipCount)
 		return nil, ErrRateLimited
 	}
-	if n, _ := svc.store.CountByEmailHashSince(ctx, emailHash, now.Add(-24*time.Hour)); n >= svc.cfg.Limits.PerEmailPerDay {
+	emailCount, err := svc.store.CountByEmailHashSince(ctx, emailHash, now.Add(-24*time.Hour))
+	if err != nil {
+		svc.logf("free-assessment email rate-limit lookup error: %v", err)
+		return nil, fmt.Errorf("checking email rate limit: %w", err)
+	}
+	if emailCount >= svc.cfg.Limits.PerEmailPerDay {
 		svc.logf("free-assessment rejected: ip=%s reason=email_rate_limit", requesterIP)
 		return nil, ErrRateLimited
 	}

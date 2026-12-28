@@ -62,12 +62,11 @@ func VerifyEvidence(item EvidenceItem) error {
 	return nil
 }
 
-// computeEntryHash produces a deterministic SHA-256 hash for a custody entry.
-// The field order and "|" delimiter are part of the on-disk contract: changing
-// them invalidates every previously stored custody chain. Timestamp is pinned to
-// UTC RFC3339Nano so re-validation is timezone-independent.
-func computeEntryHash(evidenceID int64, action, actor string, ts time.Time, previousHash string) string {
-	data := fmt.Sprintf("%d|%s|%s|%s|%s", evidenceID, action, actor, ts.UTC().Format(time.RFC3339Nano), previousHash)
+// computeEntryHash produces a deterministic SHA-256 hash for a custody entry,
+// covering notes and hashVerified in addition to core chain fields.
+func computeEntryHash(evidenceID int64, action, actor, notes string, hashVerified bool, ts time.Time, previousHash string) string {
+	data := fmt.Sprintf("%d|%s|%s|%s|%t|%s|%s",
+		evidenceID, action, actor, notes, hashVerified, ts.UTC().Format(time.RFC3339Nano), previousHash)
 	sum := sha256.Sum256([]byte(data))
 	return hex.EncodeToString(sum[:])
 }
@@ -75,13 +74,14 @@ func computeEntryHash(evidenceID int64, action, actor string, ts time.Time, prev
 // NewCustodyEntry creates a new chain of custody entry with a computed hash.
 func NewCustodyEntry(evidenceID int64, action, actor, notes string, previousHash string) CustodyEntry {
 	now := time.Now().UTC()
-	entryHash := computeEntryHash(evidenceID, action, actor, now, previousHash)
+	entryHash := computeEntryHash(evidenceID, action, actor, notes, false, now, previousHash)
 	return CustodyEntry{
 		EvidenceID:   evidenceID,
 		Action:       action,
 		Actor:        actor,
 		Timestamp:    now,
 		Notes:        notes,
+		HashVerified: false,
 		PreviousHash: previousHash,
 		EntryHash:    entryHash,
 	}
@@ -103,7 +103,7 @@ func ValidateCustodyChain(entries []CustodyEntry) error {
 		}
 
 		// verify entry hash is correct
-		expected := computeEntryHash(e.EvidenceID, e.Action, e.Actor, e.Timestamp, e.PreviousHash)
+		expected := computeEntryHash(e.EvidenceID, e.Action, e.Actor, e.Notes, e.HashVerified, e.Timestamp, e.PreviousHash)
 		if e.EntryHash != expected {
 			return fmt.Errorf("entry %d: entry hash mismatch", i)
 		}

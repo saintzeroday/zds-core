@@ -45,8 +45,10 @@ import (
 	"context"
 	"encoding/xml"
 	"fmt"
+	"log"
 	"os"
 	"os/exec"
+	"strings"
 	"time"
 
 	"github.com/saintzeroday/zds-core/model"
@@ -197,6 +199,21 @@ func RunDiscoveryContext(ctx context.Context, target, context string, noPing ...
 	assets, err := ParseDiscoveryXML(data, context)
 	if err != nil {
 		return sr, nil, err
+	}
+	// Warn if a full subnet (including network .0 and broadcast .255) came back live,
+	// which is a common artifact of Docker Desktop's virtual network returning synthetic TCP RSTs.
+	if len(assets) >= 64 {
+		hasZero, hasBcast := false, false
+		for _, a := range assets {
+			if strings.HasSuffix(a.IPAddress, ".0") {
+				hasZero = true
+			} else if strings.HasSuffix(a.IPAddress, ".255") {
+				hasBcast = true
+			}
+		}
+		if hasZero && hasBcast {
+			log.Printf("[!] discovery warning for %s: %d addresses (including .0 and .255) responded live; if running inside Docker Desktop, run discovery natively on the host for accurate results", target, len(assets))
+		}
 	}
 
 	return sr, assets, nil

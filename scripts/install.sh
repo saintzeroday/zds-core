@@ -30,9 +30,45 @@ else
   else
     BASE_URL="https://github.com/${REPO}/releases/download/${VERSION}"
   fi
-  curl -fsSL "${BASE_URL}/zds-core-${OS}-${ARCH}" -o "${INSTALL_DIR}/zds-core"
-  chmod +x "${INSTALL_DIR}/zds-core"
-  curl -fsSL "${BASE_URL}/zds-agent-${OS}-${ARCH}" -o "${INSTALL_DIR}/zds-agent" 2>/dev/null && chmod +x "${INSTALL_DIR}/zds-agent" || true
+  TMP_DIR="$(mktemp -d)"
+  trap 'rm -rf "$TMP_DIR"' EXIT
+
+  verify_sha256() {
+    local file="$1"
+    local name="$2"
+    local expected actual
+    expected="$(grep -E "[[:space:]]${name}\$" "${TMP_DIR}/SHA256SUMS.txt" | awk '{print $1}' | head -n1)"
+    if [ -z "$expected" ]; then
+      echo "[!] Refusing install: ${name} missing from SHA256SUMS.txt" >&2
+      exit 1
+    fi
+    if command -v sha256sum >/dev/null 2>&1; then
+      actual="$(sha256sum "$file" | awk '{print $1}')"
+    elif command -v shasum >/dev/null 2>&1; then
+      actual="$(shasum -a 256 "$file" | awk '{print $1}')"
+    else
+      echo "[!] sha256sum or shasum is required to verify release integrity" >&2
+      exit 1
+    fi
+    if [ "$actual" != "$expected" ]; then
+      echo "[!] SHA-256 mismatch for ${name}: expected ${expected}, got ${actual}" >&2
+      exit 1
+    fi
+    echo "[+] Verified SHA-256 for ${name}"
+  }
+
+  curl -fsSL "${BASE_URL}/SHA256SUMS.txt" -o "${TMP_DIR}/SHA256SUMS.txt"
+
+  CORE_ASSET="zds-core-${OS}-${ARCH}"
+  curl -fsSL "${BASE_URL}/${CORE_ASSET}" -o "${TMP_DIR}/${CORE_ASSET}"
+  verify_sha256 "${TMP_DIR}/${CORE_ASSET}" "${CORE_ASSET}"
+  install -m 0755 "${TMP_DIR}/${CORE_ASSET}" "${INSTALL_DIR}/zds-core"
+
+  AGENT_ASSET="zds-agent-${OS}-${ARCH}"
+  if curl -fsSL "${BASE_URL}/${AGENT_ASSET}" -o "${TMP_DIR}/${AGENT_ASSET}" 2>/dev/null; then
+    verify_sha256 "${TMP_DIR}/${AGENT_ASSET}" "${AGENT_ASSET}"
+    install -m 0755 "${TMP_DIR}/${AGENT_ASSET}" "${INSTALL_DIR}/zds-agent"
+  fi
 fi
 
 if [ "$SKIP_NMAP" != "1" ] && ! command -v nmap >/dev/null 2>&1; then

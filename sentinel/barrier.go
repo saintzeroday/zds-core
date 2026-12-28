@@ -2,6 +2,7 @@ package sentinel
 
 import (
 	"fmt"
+	"os"
 	"strings"
 )
 
@@ -15,11 +16,22 @@ type ContainmentBarrierConfig struct {
 }
 
 // DefaultBarrierConfig returns conservative production safety barrier bounds.
+// Set ZDS_SENTINEL_PROTECTED_HOSTS to a comma-separated list of agent IDs or
+// hostnames that must be shielded from fleet-wide containment.
 func DefaultBarrierConfig() ContainmentBarrierConfig {
+	protected := map[string]struct{}{}
+	if raw := strings.TrimSpace(os.Getenv("ZDS_SENTINEL_PROTECTED_HOSTS")); raw != "" {
+		for _, item := range strings.Split(raw, ",") {
+			if v := strings.TrimSpace(item); v != "" {
+				protected[v] = struct{}{}
+				protected[strings.ToLower(v)] = struct{}{}
+			}
+		}
+	}
 	return ContainmentBarrierConfig{
 		MaxFleetFraction: 0.25,
 		MinQuorumTrust:   1.5,
-		ProtectedAgents:  map[string]struct{}{},
+		ProtectedAgents:  protected,
 	}
 }
 

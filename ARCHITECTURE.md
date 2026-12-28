@@ -3,7 +3,7 @@
 A new-engineer orientation to the codebase: what the pieces are, how they fit
 together, and where to look when something breaks. Pair this with the package doc
 comments (`go doc ./<pkg>`) for detail. For coding rules see `AGENTS.md`; for
-security posture see `SECURITY-AUDIT.md`.
+vulnerability reporting see `SECURITY.md`.
 
 ZDS Core is a single self-contained Go binary (`zds-core`) — a security platform
 that discovers assets, scans them, manages vulnerabilities, runs detection/IR,

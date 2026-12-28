@@ -30,6 +30,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -45,6 +46,7 @@ import (
 	"github.com/saintzeroday/zds-core/redteam"
 	"github.com/saintzeroday/zds-core/report"
 	"github.com/saintzeroday/zds-core/scuba"
+	"github.com/saintzeroday/zds-core/sentinel"
 	"github.com/saintzeroday/zds-core/shadowai"
 	"github.com/saintzeroday/zds-core/store"
 )
@@ -73,8 +75,26 @@ type Server struct {
 	malcolmRuntimeMu  sync.Mutex
 	malcolmRuntimeJob malcolmRuntimeJob
 	malcolmRuntimeRun func(context.Context, string) error
+	sentinelAuthority *sentinel.SwarmAuthority
+	sentinelBarrier   sentinel.ContainmentBarrierConfig
+	version           string
 	stopCh            chan struct{}
 	stopOnce          sync.Once
+}
+
+// SetSentinelAuthority configures the server-only Ed25519 authority for signing dashboard containment orders.
+func (s *Server) SetSentinelAuthority(auth *sentinel.SwarmAuthority) {
+	s.sentinelAuthority = auth
+}
+
+// SetSentinelBarrierConfig configures the Control Barrier Function safety bounds used by dashboard approvals.
+func (s *Server) SetSentinelBarrierConfig(cfg sentinel.ContainmentBarrierConfig) {
+	s.sentinelBarrier = cfg
+}
+
+// SetVersion configures the running application version displayed in Settings.
+func (s *Server) SetVersion(v string) {
+	s.version = strings.TrimSpace(v)
 }
 
 // NewServer creates a web dashboard server with all routes registered.
@@ -1312,6 +1332,10 @@ func (s *Server) handleSettings(w http.ResponseWriter, r *http.Request) {
 	if v, err := s.db.SchemaVersion(); err == nil {
 		schemaVersion = v
 	}
+	appVer := s.version
+	if appVer == "" {
+		appVer = "dev"
+	}
 	data := map[string]interface{}{
 		"Title":         "Settings",
 		"Nav":           "settings",
@@ -1320,6 +1344,8 @@ func (s *Server) handleSettings(w http.ResponseWriter, r *http.Request) {
 		"TenantName":    tenantName,
 		"TenantID":      tid,
 		"SchemaVersion": schemaVersion,
+		"AppVersion":    appVer,
+		"GoVersion":     runtime.Version(),
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := s.render(w, r, "settings.html", data); err != nil {

@@ -43,9 +43,11 @@ type RegistrationRequest struct {
 
 // RegistrationResponse is returned after agent registration.
 type RegistrationResponse struct {
-	AgentID  string `json:"agent_id"` // UUID
-	Token    string `json:"token"`    // JWT or API key for future requests
-	Accepted bool   `json:"accepted"`
+	AgentID                 string `json:"agent_id"` // UUID
+	TenantID                int64  `json:"tenant_id,omitempty"`
+	Token                   string `json:"token"` // JWT or API key for future requests
+	Accepted                bool   `json:"accepted"`
+	SentinelAuthorityPubHex string `json:"sentinel_authority_pub_hex,omitempty"` // Server-only Ed25519 public key for verifying containment orders
 	// mTLS enrollment (present only when the server runs with --mtls). The agent
 	// stores these and presents ClientCert on every subsequent connection.
 	ClientCert string `json:"client_cert,omitempty"` // PEM, CN = AgentID

@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"crypto/ed25519"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -219,6 +221,31 @@ func runSentinelOnce(cfg sentinel.Config) error {
 	return sentinel.ValidateReport(report)
 }
 
+func (a *Agent) tenantID() int64 {
+	if a.state != nil && a.state.TenantID > 0 {
+		return a.state.TenantID
+	}
+	return 1
+}
+
+func (a *Agent) initContainmentExecutor() {
+	if a.state == nil || a.state.AgentID == "" {
+		return
+	}
+	tid := a.tenantID()
+	if pubHex := strings.TrimSpace(a.state.SentinelAuthorityPubHex); pubHex != "" {
+		if pub, err := hex.DecodeString(pubHex); err == nil && len(pub) == ed25519.PublicKeySize {
+			exec := sentinel.NewContainmentExecutor(a.state.AgentID, tid, nil, "")
+			exec.SetAuthorityPublicKey(ed25519.PublicKey(pub))
+			a.containment = exec
+			return
+		}
+	}
+	if secret := os.Getenv("ZDS_SENTINEL_SWARM_SECRET"); secret != "" {
+		a.containment = sentinel.NewContainmentExecutor(a.state.AgentID, tid, []byte(secret), "")
+	}
+}
+
 func (a *Agent) runSentinelSweep(ctx context.Context, rawBulletin string) (string, error) {
 	if a.state == nil {
 		return "", fmt.Errorf("agent state unavailable for sentinel sweep")
@@ -228,10 +255,11 @@ func (a *Agent) runSentinelSweep(ctx context.Context, rawBulletin string) (strin
 		if err := json.Unmarshal([]byte(rawBulletin), &bulletin); err != nil {
 			return "", fmt.Errorf("invalid swarm threat bulletin: %w", err)
 		}
-		if a.bulletinVerifier != nil {
-			if err := a.bulletinVerifier.VerifyAndAdvance(bulletin); err != nil {
-				return "", fmt.Errorf("rejected untrusted swarm bulletin: %w", err)
-			}
+		if a.bulletinVerifier == nil {
+			return "", fmt.Errorf("rejected swarm bulletin: ZDS_SENTINEL_SWARM_SECRET not configured to verify signatures")
+		}
+		if err := a.bulletinVerifier.VerifyAndAdvance(bulletin); err != nil {
+			return "", fmt.Errorf("rejected untrusted swarm bulletin: %w", err)
 		}
 	}
 	sysInfo, _ := collectSystemInfo()
@@ -293,11 +321,10 @@ func (a *Agent) runSentinelContain(rawOrder string) (string, error) {
 		return "", fmt.Errorf("agent state unavailable for sentinel containment")
 	}
 	if a.containment == nil {
-		secret := os.Getenv("ZDS_SENTINEL_SWARM_SECRET")
-		if secret == "" {
-			return "", fmt.Errorf("sentinel containment disabled: ZDS_SENTINEL_SWARM_SECRET not configured")
-		}
-		a.containment = sentinel.NewContainmentExecutor(a.state.AgentID, 1, []byte(secret), "")
+		a.initContainmentExecutor()
+	}
+	if a.containment == nil {
+		return "", fmt.Errorf("sentinel containment disabled: no Ed25519 authority key or ZDS_SENTINEL_SWARM_SECRET configured")
 	}
 	var order sentinel.ContainmentOrder
 	if err := json.Unmarshal([]byte(rawOrder), &order); err != nil {
@@ -348,7 +375,7 @@ func (a *Agent) startSentinelRuntime() {
 		if secret := os.Getenv("ZDS_SENTINEL_SWARM_SECRET"); secret != "" && a.state != nil {
 			gn, err := sentinel.NewGossipNode(
 				a.state.AgentID,
-				1,
+				a.tenantID(),
 				a.cfg.SentinelGossipListen,
 				a.cfg.SentinelGossipPeers,
 				[]byte(secret),
@@ -392,7 +419,7 @@ func (a *Agent) startSentinelRuntime() {
 				_, _ = a.gossip.Publish(sentinel.SwarmThreatBulletin{
 					BulletinID:      "p2p-" + report.EvidenceSHA256[:12],
 					Epoch:           time.Now().UnixNano(),
-					TenantID:        1,
+					TenantID:        a.tenantID(),
 					OriginAgentID:   report.AgentID,
 					OriginHostname:  report.Hostname,
 					Severity:        report.Severity,
@@ -429,6 +456,26 @@ func (a *Agent) startSentinelRuntime() {
 	go func() {
 		defer a.wg.Done()
 		watcher.Run(ctx)
+	}()
+
+	// Enforce temporary containment leases (auto-unwind expired blocks/quarantines).
+	a.wg.Add(1)
+	go func() {
+		defer a.wg.Done()
+		ticker := time.NewTicker(30 * time.Second)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				if a.containment != nil {
+					for _, rec := range a.containment.SweepExpiredLeases() {
+						_ = a.submitResult("sentinel_containment_receipt", rec)
+					}
+				}
+			}
+		}
 	}()
 }
 

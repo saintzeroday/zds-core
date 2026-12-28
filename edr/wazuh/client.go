@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"strings"
 	"sync"
+	"time"
 )
 
 // Client connects to the Wazuh Manager REST API (default port 55000).
@@ -52,6 +53,7 @@ func NewClient(baseURL, user, password string, insecure bool) *Client {
 		password: password,
 		httpClient: &http.Client{
 			Transport: transport,
+			Timeout:   30 * time.Second,
 		},
 	}
 }
@@ -74,7 +76,7 @@ func (c *Client) Authenticate() error {
 		return fmt.Errorf("wazuh auth failed with status %d", resp.StatusCode)
 	}
 
-	body, err := io.ReadAll(resp.Body)
+	body, err := io.ReadAll(io.LimitReader(resp.Body, 25<<20))
 	if err != nil {
 		return fmt.Errorf("reading auth response: %w", err)
 	}
@@ -281,7 +283,7 @@ func (c *Client) listAlertsFromIndexer(limit, offset int) ([]Alert, int, error) 
 	}
 	defer resp.Body.Close()
 
-	body, err := io.ReadAll(resp.Body)
+	body, err := io.ReadAll(io.LimitReader(resp.Body, 25<<20))
 	if err != nil {
 		return nil, 0, fmt.Errorf("reading indexer response: %w", err)
 	}

@@ -10,6 +10,38 @@ import (
 // is marked failed.
 const maxAttempts = 3
 
+type retentionStore interface {
+	PurgeOldResults(ctx context.Context, olderThan time.Time) (int64, error)
+}
+
+type ipPurgeStore interface {
+	PurgeOldIPs(ctx context.Context, olderThan time.Time) (int64, error)
+}
+
+type staleRequeueStore interface {
+	RequeueStaleRunning(ctx context.Context, olderThan time.Time) (int64, error)
+}
+
+// RunRetentionPurge enforces the documented privacy retention policy:
+// clears raw assessment result_json older than 30 days and requester IPs older than 90 days.
+func (svc *Service) RunRetentionPurge(ctx context.Context) {
+	now := svc.now()
+	if ps, ok := svc.store.(retentionStore); ok {
+		if n, err := ps.PurgeOldResults(ctx, now.AddDate(0, 0, -30)); err != nil {
+			svc.logf("free-assessment 30-day result purge error: %v", err)
+		} else if n > 0 {
+			svc.logf("free-assessment purged %d result payload(s) older than 30 days", n)
+		}
+	}
+	if ips, ok := svc.store.(ipPurgeStore); ok {
+		if n, err := ips.PurgeOldIPs(ctx, now.AddDate(0, 0, -90)); err != nil {
+			svc.logf("free-assessment 90-day IP cleanup error: %v", err)
+		} else if n > 0 {
+			svc.logf("free-assessment cleared requester IPs on %d row(s) older than 90 days", n)
+		}
+	}
+}
+
 // StartWorker runs the assessment queue: on each tick it claims confirmed
 // submissions and processes them. It blocks until ctx is cancelled, so callers
 // typically run it in a goroutine. This is the ONLY place recon executes, and it
@@ -21,12 +53,25 @@ func (svc *Service) StartWorker(ctx context.Context, interval time.Duration, bat
 	if batch <= 0 {
 		batch = 4
 	}
+	// Requeue any submissions left in 'running' from an unclean shutdown.
+	if rs, ok := svc.store.(staleRequeueStore); ok {
+		if n, err := rs.RequeueStaleRunning(ctx, svc.now().Add(-10*time.Minute)); err == nil && n > 0 {
+			svc.logf("free-assessment requeued %d stale running submission(s)", n)
+		}
+	}
+	// Run retention purge immediately on startup and daily thereafter.
+	svc.RunRetentionPurge(ctx)
+	purgeTicker := time.NewTicker(24 * time.Hour)
+	defer purgeTicker.Stop()
+
 	ticker := time.NewTicker(interval)
 	defer ticker.Stop()
 	for {
 		select {
 		case <-ctx.Done():
 			return
+		case <-purgeTicker.C:
+			svc.RunRetentionPurge(ctx)
 		case <-ticker.C:
 			_, _ = svc.ProcessDue(ctx, batch)
 		}
@@ -82,6 +127,19 @@ func (svc *Service) processOne(ctx context.Context, sub *Submission) {
 	htmlBody, err := RenderHTML(result, unsubURL)
 	if err != nil {
 		svc.failOrRetry(ctx, sub, "render html: "+err.Error())
+		return
+	}
+
+	// Re-check suppression right before sending in case the user unsubscribed while assessment was running.
+	if suppressed, err := svc.store.IsSuppressed(ctx, sub.EmailHash); err != nil {
+		svc.failOrRetry(ctx, sub, "check suppression before send: "+err.Error())
+		return
+	} else if suppressed {
+		sub.State = StateUnsubscribed
+		sub.ConsentState = ConsentUnsubscribed
+		sub.LastError = ""
+		_ = svc.store.UpdateSubmission(ctx, sub)
+		svc.logf("free-assessment delivery skipped (unsubscribed during run): id=%s", sub.ID)
 		return
 	}
 

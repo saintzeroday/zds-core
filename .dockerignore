@@ -4,6 +4,10 @@
 .github
 .claude
 **/.claude
+.env
+.env.*
+**/.env
+**/.env.*
 dist
 runs
 **/runs

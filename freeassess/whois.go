@@ -71,7 +71,11 @@ func defaultWhois(ctx context.Context, domain string) (*WhoisInfo, error) {
 				info.ExpiresAt = t
 			}
 		case matchKey(key, "name server", "nserver"):
-			ns := strings.ToLower(strings.Fields(val)[0])
+			fields := strings.Fields(val)
+			if len(fields) == 0 {
+				continue
+			}
+			ns := strings.ToLower(fields[0])
 			info.NameServers = appendUnique(info.NameServers, ns)
 		}
 	}

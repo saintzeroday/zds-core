@@ -15,13 +15,14 @@ import (
 	"strings"
 	"time"
 
+	"github.com/coder/websocket"
+	"github.com/google/uuid"
 	"github.com/saintzeroday/zds-core/agent"
 	"github.com/saintzeroday/zds-core/agenthub"
+	"github.com/saintzeroday/zds-core/auth"
 	"github.com/saintzeroday/zds-core/model"
 	"github.com/saintzeroday/zds-core/sentinel"
 	"github.com/saintzeroday/zds-core/store"
-	"github.com/coder/websocket"
-	"github.com/google/uuid"
 )
 
 // pushTask delivers a task to a connected agent over its live WebSocket for
@@ -166,8 +167,12 @@ func (s *Server) handleRegisterAgent(w http.ResponseWriter, r *http.Request) {
 
 	resp := agent.RegistrationResponse{
 		AgentID:  agentUUID,
+		TenantID: tid,
 		Token:    token,
 		Accepted: true,
+	}
+	if s.sentinelAuthority != nil && s.sentinelUseEd25519 {
+		resp.SentinelAuthorityPubHex = hex.EncodeToString(s.sentinelAuthority.PublicKey())
 	}
 
 	// mTLS: mint this agent its own client cert (CN = agent ID) and bind the
@@ -454,11 +459,15 @@ func (s *Server) decideSentinelCampaign(w http.ResponseWriter, r *http.Request, 
 		return
 	}
 	var body struct {
-		Operator        string `json:"operator"`
-		Note            string `json:"note"`
-		OverrideBarrier bool   `json:"override_barrier"`
-		Action          string `json:"action"`
-		Target          string `json:"target"`
+		Operator        string            `json:"operator"`
+		Note            string            `json:"note"`
+		OverrideBarrier bool              `json:"override_barrier"`
+		Action          string            `json:"action"`
+		Target          string            `json:"target"`
+		TargetsByAgent  map[string]string `json:"targets_by_agent"`
+		ProcessName     string            `json:"process_name"`
+		ProcessPath     string            `json:"process_path"`
+		LeaseSeconds    int64             `json:"lease_seconds"`
 	}
 	if r.Body != nil {
 		_ = json.NewDecoder(io.LimitReader(r.Body, 16<<10)).Decode(&body)
@@ -470,18 +479,48 @@ func (s *Server) decideSentinelCampaign(w http.ResponseWriter, r *http.Request, 
 			writeError(w, http.StatusBadRequest, "containment action must be quarantine_file, block_ip, or terminate_pid")
 			return
 		}
-		if target == "" {
-			writeError(w, http.StatusBadRequest, "containment target is required when action is specified")
+		if target == "" && len(body.TargetsByAgent) == 0 {
+			writeError(w, http.StatusBadRequest, "containment target (or targets_by_agent) is required when action is specified")
 			return
 		}
 	}
 	tid := tenantID(r)
 
-	// Robotarium-style Control Barrier Function (CBF) blast-radius check before approval.
-	if targetStatus == "approved_for_containment" && !body.OverrideBarrier {
+	// Load campaign before approval for both multi-host PID guard and CBF safety check.
+	if targetStatus == "approved_for_containment" {
 		existing, gErr := s.db.GetSentinelCampaign(tid, campaignID)
-		if gErr == nil {
-			allAgents, _ := s.db.ListAgents(tid)
+		if gErr != nil {
+			if errors.Is(gErr, store.ErrSentinelCampaignNotFound) {
+				writeError(w, http.StatusNotFound, "sentinel campaign not found")
+			} else {
+				writeError(w, http.StatusInternalServerError, "cannot verify containment safety barrier: campaign lookup failed")
+			}
+			return
+		}
+
+		// PIDs are host-local: refuse broadcasting one PID to multiple hosts.
+		if action == sentinel.ActionTerminatePID && len(existing.AffectedAgents) > 1 && len(body.TargetsByAgent) == 0 {
+			writeError(w, http.StatusBadRequest, "terminate_pid cannot broadcast one PID across multiple hosts; supply per-agent targets_by_agent")
+			return
+		}
+
+		if body.OverrideBarrier {
+			user := userFromContext(r)
+			if user == nil || user.Role != auth.RoleAdmin {
+				writeError(w, http.StatusForbidden, "override_barrier requires admin role")
+				return
+			}
+			if strings.TrimSpace(body.Note) == "" {
+				writeError(w, http.StatusBadRequest, "override_barrier requires a recorded reason in note")
+				return
+			}
+			log.Printf("[!] sentinel control barrier OVERRIDDEN for campaign %s by %s: %s", campaignID, body.Operator, body.Note)
+		} else {
+			allAgents, aErr := s.db.ListAgents(tid)
+			if aErr != nil {
+				writeError(w, http.StatusInternalServerError, "cannot verify containment safety barrier: agent list failed")
+				return
+			}
 			hostByID := make(map[string]string, len(allAgents))
 			for _, ag := range allAgents {
 				hostByID[ag.AgentID] = ag.Hostname
@@ -547,13 +586,23 @@ func (s *Server) decideSentinelCampaign(w http.ResponseWriter, r *http.Request, 
 			taskID := uuid.NewString()
 			var tRow *store.AgentTask
 			if action != "" {
+				agentTarget := target
+				if len(body.TargetsByAgent) > 0 {
+					agentTarget = strings.TrimSpace(body.TargetsByAgent[agentID])
+					if agentTarget == "" {
+						continue
+					}
+				}
 				order := sentinel.ContainmentOrder{
 					OrderID:       "ord-" + taskID[:8],
 					CampaignID:    rec.CampaignID,
 					TenantID:      tid,
 					AgentID:       agentID,
 					Action:        action,
-					Target:        target,
+					Target:        agentTarget,
+					ProcessName:   strings.TrimSpace(body.ProcessName),
+					ProcessPath:   strings.TrimSpace(body.ProcessPath),
+					LeaseSeconds:  body.LeaseSeconds,
 					RollbackToken: "rb-" + taskID[:8],
 					ApprovedBy:    op,
 				}

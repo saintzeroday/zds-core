@@ -101,36 +101,74 @@ var chainAuditVerifyCmd = &cobra.Command{
 			return err
 		}
 
-		rows, err := db.ListAuditEvents(1, 100000)
+		tenants, err := db.ListTenants()
 		if err != nil {
 			return err
 		}
-		var checked, ok, mismatched, missing int
-		for _, r := range rows {
-			checked++
-			evt := &auditlog.AuditEvent{
-				TenantID: r.TenantID, Action: auditlog.UserAction(r.Action), UserID: r.UserID,
-				Resource: r.Resource, ResourceID: r.ResourceID, Detail: r.Detail, Success: r.Success,
+		tenantIDs := make([]int64, 0, len(tenants)+1)
+		seenTenant := make(map[int64]bool)
+		for _, t := range tenants {
+			if !seenTenant[t.ID] {
+				seenTenant[t.ID] = true
+				tenantIDs = append(tenantIDs, t.ID)
 			}
-			recomputed := chain.Hash([]byte(auditlog.AnchorContent(evt, r.Metadata)))
-			anchored, found, lerr := anchor.LookupHash(fmt.Sprintf("audit:%d", r.ID))
+		}
+		if !seenTenant[1] {
+			tenantIDs = append(tenantIDs, 1)
+		}
+
+		seenAuditIDs := make(map[string]bool)
+		var checked, ok, mismatched, missing, deleted int
+		for _, tid := range tenantIDs {
+			rows, err := db.ListAuditEvents(tid, 0)
+			if err != nil {
+				return err
+			}
+			for _, r := range rows {
+				checked++
+				recID := fmt.Sprintf("audit:%d", r.ID)
+				seenAuditIDs[recID] = true
+				evt := &auditlog.AuditEvent{
+					TenantID: r.TenantID, Timestamp: r.Timestamp, Action: auditlog.UserAction(r.Action),
+					UserID: r.UserID, Username: r.Username, IPAddress: r.IPAddress,
+					Resource: r.Resource, ResourceID: r.ResourceID, Detail: r.Detail, Success: r.Success,
+				}
+				recomputedV2 := chain.Hash([]byte(auditlog.AnchorContent(evt, r.Metadata)))
+				recomputedV1 := chain.Hash([]byte(auditlog.AnchorContentV1(evt, r.Metadata)))
+				anchored, found, lerr := anchor.LookupHash(recID)
+				if lerr != nil {
+					return lerr
+				}
+				switch {
+				case !found:
+					missing++
+					fmt.Printf("  [missing] %s not anchored in the ledger\n", recID)
+				case anchored != recomputedV2 && anchored != recomputedV1:
+					mismatched++
+					fmt.Printf("  [TAMPERED] %s — SQLite row no longer matches the ledger\n", recID)
+				default:
+					ok++
+				}
+			}
+		}
+
+		// Reverse check: detect audit rows anchored in the ledger that were deleted from SQLite.
+		if lister, canList := anchor.(chain.RecordLister); canList {
+			anchoredIDs, lerr := lister.ListRecordIDs("audit:")
 			if lerr != nil {
 				return lerr
 			}
-			switch {
-			case !found:
-				missing++
-				fmt.Printf("  [missing] audit:%d not anchored in the ledger\n", r.ID)
-			case anchored != recomputed:
-				mismatched++
-				fmt.Printf("  [TAMPERED] audit:%d — SQLite row no longer matches the ledger\n", r.ID)
-			default:
-				ok++
+			for _, recID := range anchoredIDs {
+				if !seenAuditIDs[recID] {
+					deleted++
+					fmt.Printf("  [DELETED] %s exists in ledger but is missing from SQLite\n", recID)
+				}
 			}
 		}
-		fmt.Printf("\nchecked %d audit events: %d verified ✓, %d TAMPERED, %d not anchored\n",
-			checked, ok, mismatched, missing)
-		if mismatched > 0 {
+
+		fmt.Printf("\nchecked %d audit events across %d tenant(s): %d verified ✓, %d TAMPERED, %d deleted, %d not anchored\n",
+			checked, len(tenantIDs), ok, mismatched, deleted, missing)
+		if mismatched > 0 || deleted > 0 || missing > 0 {
 			os.Exit(1)
 		}
 		return nil

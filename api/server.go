@@ -97,6 +97,7 @@ type Server struct {
 	sentinelBlocklist     *sentinel.DecentralizedBlocklist
 	sentinelUseEd25519    bool
 	webServer             *web.Server
+	version               string
 
 	freeAssess        *freeassess.Service
 	freeAssessLimiter *rateLimiter
@@ -152,6 +153,9 @@ func WithSentinelAuthority(auth *sentinel.SwarmAuthority) Option {
 // WithAddr sets the listen address.
 func WithAddr(addr string) Option { return func(s *Server) { s.addr = addr } }
 
+// WithVersion sets the application version string displayed in the UI.
+func WithVersion(v string) Option { return func(s *Server) { s.version = v } }
+
 // WithWebEnabled enables the web dashboard at the root path.
 func WithWebEnabled() Option { return func(s *Server) { s.webEnabled = true } }
 
@@ -204,7 +208,11 @@ func NewServer(db *store.DB, opts ...Option) *Server {
 	s.jobs = NewPersistentJobTracker(db)
 	s.itdrDetector = itdr.NewDetector()
 	s.sentinelSwarm = sentinel.NewSwarmCoordinator(5 * time.Second)
+	if secret := os.Getenv("ZDS_SENTINEL_SWARM_SECRET"); secret != "" {
+		s.sentinelSwarm.SetSigningSecret([]byte(secret))
+	}
 	s.sentinelBarrier = sentinel.DefaultBarrierConfig()
+	explicitHMAC := s.sentinelContainSigner != nil
 	if s.sentinelContainSigner == nil {
 		s.sentinelContainSigner = sentinel.NewContainmentSigner([]byte(os.Getenv("ZDS_SENTINEL_SWARM_SECRET")))
 	}
@@ -214,6 +222,9 @@ func NewServer(db *store.DB, opts ...Option) *Server {
 		}
 	}
 	if s.sentinelAuthority != nil {
+		if !explicitHMAC {
+			s.sentinelUseEd25519 = true
+		}
 		s.sentinelAttest = sentinel.NewAttestationRegistry(s.sentinelAuthority.PublicKey())
 		s.sentinelBlocklist = sentinel.NewDecentralizedBlocklist(s.sentinelAuthority.PublicKey(), 2)
 	}
@@ -249,7 +260,9 @@ func (s *Server) registerRoutes() {
 		// into the emails, or the opt-in links 404. All are burst-rate-limited.
 		s.mux.HandleFunc("GET /free-assessment", s.handleFreeAssessLanding)
 		s.mux.HandleFunc("GET /free-assessment/confirm", s.freeAssessRateLimit(s.handleFreeAssessConfirm))
+		s.mux.HandleFunc("POST /free-assessment/confirm", s.freeAssessRateLimit(s.handleFreeAssessConfirm))
 		s.mux.HandleFunc("GET /free-assessment/unsubscribe", s.freeAssessRateLimit(s.handleFreeAssessUnsubscribe))
+		s.mux.HandleFunc("POST /free-assessment/unsubscribe", s.freeAssessRateLimit(s.handleFreeAssessUnsubscribe))
 		s.mux.HandleFunc("POST /api/v1/free-assessment", s.freeAssessRateLimit(s.handleFreeAssessSubmit))
 		s.mux.HandleFunc("GET /api/v1/free-assessment/status", s.freeAssessRateLimit(s.handleFreeAssessStatus))
 	}
@@ -311,9 +324,9 @@ func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("GET /api/v1/sentinel/swarm/status", s.requireAuth(s.handleSentinelSwarmStatus))
 	s.mux.HandleFunc("GET /api/v1/sentinel/swarm/timeline", s.requireAuth(s.handleSentinelSwarmTimeline))
 	s.mux.HandleFunc("GET /api/v1/sentinel/swarm/authority", s.requireAuth(s.handleSentinelAuthorityInfo))
-	s.mux.HandleFunc("POST /api/v1/sentinel/swarm/campaigns/{id}/approve", s.requireAuth(s.handleApproveSentinelCampaign))
-	s.mux.HandleFunc("POST /api/v1/sentinel/swarm/campaigns/{id}/dismiss", s.requireAuth(s.handleDismissSentinelCampaign))
-	s.mux.HandleFunc("POST /api/v1/sentinel/swarm/campaigns/{id}/rollback", s.requireAuth(s.handleRollbackSentinelCampaign))
+	s.mux.HandleFunc("POST /api/v1/sentinel/swarm/campaigns/{id}/approve", s.requireAuth(s.requireRoleIfAuth(auth.RoleAnalyst, s.handleApproveSentinelCampaign)))
+	s.mux.HandleFunc("POST /api/v1/sentinel/swarm/campaigns/{id}/dismiss", s.requireAuth(s.requireRoleIfAuth(auth.RoleAnalyst, s.handleDismissSentinelCampaign)))
+	s.mux.HandleFunc("POST /api/v1/sentinel/swarm/campaigns/{id}/rollback", s.requireAuth(s.requireRoleIfAuth(auth.RoleAnalyst, s.handleRollbackSentinelCampaign)))
 	s.mux.HandleFunc("GET /api/v1/agents/{id}", s.requireAuth(s.handleGetAgent))
 	s.mux.HandleFunc("POST /api/v1/agents/{id}/tasks", s.requireAuth(s.requireRole(auth.RoleAnalyst, s.handleDispatchAgentTask)))
 	s.mux.HandleFunc("GET /api/v1/agents/{id}/task-history", s.requireAuth(s.handleAgentTaskHistory))
@@ -367,7 +380,7 @@ func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("GET /api/v1/workflows/{id}", s.requireAuth(s.handleGetWorkflow))
 	s.mux.HandleFunc("PUT /api/v1/workflows/{id}/enable", s.requireAuth(s.handleEnableWorkflow))
 	s.mux.HandleFunc("PUT /api/v1/workflows/{id}/disable", s.requireAuth(s.handleDisableWorkflow))
-	s.mux.HandleFunc("POST /api/v1/workflows/{id}/execute", s.requireAuth(s.handleExecuteWorkflow))
+	s.mux.HandleFunc("POST /api/v1/workflows/{id}/execute", s.requireAuth(s.requireRoleIfAuth(auth.RoleAnalyst, s.handleExecuteWorkflow)))
 
 	// EASM
 	s.mux.HandleFunc("GET /api/v1/easm/assets/{id}/intelligence", s.requireAuth(s.handleGetIntelligence))
@@ -531,6 +544,13 @@ func (s *Server) registerRoutes() {
 
 func (s *Server) mountWeb() {
 	ws := web.NewServer(s.db, s.apiKey)
+	if s.sentinelAuthority != nil && s.sentinelUseEd25519 {
+		ws.SetSentinelAuthority(s.sentinelAuthority)
+	}
+	ws.SetSentinelBarrierConfig(s.sentinelBarrier)
+	if s.version != "" {
+		ws.SetVersion(s.version)
+	}
 	s.webServer = ws // lets requireAuth accept a logged-in dashboard session
 	h := ws.Handler()
 

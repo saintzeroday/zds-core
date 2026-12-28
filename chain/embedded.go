@@ -19,10 +19,10 @@ type embedded struct {
 }
 
 // Open opens the embedded ledger at dir, initializing genesis on first use. The
-// dir is locked to 0700: the Ed25519 signing key lives in the ledger storage, so
-// keeping the dir owner-only is the cheapest defense against an attacker reading
-// the key and rebuilding an alternate chain (true tamper-proofing additionally
-// needs external anchoring — see SECURITY-AUDIT.md).
+// dir is locked to 0700. Embedded mode catches accidental corruption and simple
+// edits; for full tamper-proofing against local file access, pin the genesis
+// public key with ZDS_CHAIN_ROOT_PUBKEY and anchor checkpoints off-host or run
+// a separate remote SaintChain daemon (--chain-endpoint).
 func Open(dir string) (Anchor, error) {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return nil, fmt.Errorf("creating chain dir %s: %w", dir, err)
@@ -84,6 +84,13 @@ func (e *embedded) LookupHash(recordID string) ([32]byte, bool, error) {
 
 // Enabled reports the embedded ledger is active.
 func (e *embedded) Enabled() bool { return true }
+
+// ListRecordIDs returns all record IDs in the local ledger starting with prefix.
+func (e *embedded) ListRecordIDs(prefix string) ([]string, error) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	return e.c.ListRecordIDsByPrefix(prefix)
+}
 
 // Close closes the underlying ledger storage.
 func (e *embedded) Close() error {

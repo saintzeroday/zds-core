@@ -28,12 +28,14 @@ type Config struct {
 	SentinelGossipPeers  []string        `json:"sentinel_gossip_peers,omitempty"`
 }
 
-// AgentState persists between restarts (agent ID, token, mTLS client cert).
+// AgentState persists between restarts (agent ID, tenant ID, token, mTLS client cert, authority key).
 type AgentState struct {
-	AgentID    string `json:"agent_id"`
-	Token      string `json:"token"`
-	ClientCert string `json:"client_cert,omitempty"` // PEM, issued at enrollment (mTLS)
-	ClientKey  string `json:"client_key,omitempty"`  // PEM
+	AgentID                 string `json:"agent_id"`
+	TenantID                int64  `json:"tenant_id,omitempty"`
+	Token                   string `json:"token"`
+	SentinelAuthorityPubHex string `json:"sentinel_authority_pub_hex,omitempty"`
+	ClientCert              string `json:"client_cert,omitempty"` // PEM, issued at enrollment (mTLS)
+	ClientKey               string `json:"client_key,omitempty"`  // PEM
 }
 
 func agentStateFile() string {

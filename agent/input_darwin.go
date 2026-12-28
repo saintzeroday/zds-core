@@ -177,16 +177,18 @@ func buildAppleScript(key string, mods Modifiers) string {
 		return fmt.Sprintf(`tell application "System Events" to key code %d%s`, code, modString)
 	}
 
-	// Regular character keystroke.
-	escaped := strings.ReplaceAll(key, `"`, `\"`)
+	// Regular character keystroke: escape backslashes before double quotes so
+	// crafted values cannot break out of the AppleScript string literal.
+	escaped := strings.ReplaceAll(key, `\`, `\\`)
+	escaped = strings.ReplaceAll(escaped, `"`, `\"`)
 	return fmt.Sprintf(`tell application "System Events" to keystroke "%s"%s`, escaped, modString)
 }
 
 // macKeyCodeMap maps key names to macOS virtual key codes.
 var macKeyCodeMap = map[string]int{
 	"return": 36, "enter": 36,
-	"tab": 48,
-	"space": 49,
+	"tab":    48,
+	"space":  49,
 	"delete": 51, "backspace": 51,
 	"escape": 53, "esc": 53,
 	"f1": 122, "f2": 120, "f3": 99, "f4": 118,

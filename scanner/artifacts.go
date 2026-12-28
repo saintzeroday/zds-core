@@ -22,5 +22,3 @@ func requireTool(name, installHint string) error {
 	}
 	return nil
 }
-
-const nmapInstallHint = "Windows: https://nmap.org/download.html and ensure nmap.exe is on PATH; Linux: apt/dnf install nmap; macOS: brew install nmap"

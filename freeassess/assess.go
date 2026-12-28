@@ -3,6 +3,7 @@ package freeassess
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net"
 	"sync"
 	"time"
@@ -185,11 +186,20 @@ func (a *Assessor) Assess(ctx context.Context, rawDomain string) (*Result, error
 
 // timed runs fn under a per-check timeout and records the outcome. Sentinel
 // "unavailable"/"disabled" errors are marked skipped rather than failed.
-func (a *Assessor) timed(ctx context.Context, name string, fn func(context.Context) error) *CheckStatus {
-	cs := &CheckStatus{Name: name}
+// Panics in any check are recovered so a malformed external response never
+// brings down the server.
+func (a *Assessor) timed(ctx context.Context, name string, fn func(context.Context) error) (cs *CheckStatus) {
+	cs = &CheckStatus{Name: name}
 	start := time.Now()
 	cctx, cancel := context.WithTimeout(ctx, a.perCheckTimeout())
 	defer cancel()
+	defer func() {
+		if r := recover(); r != nil {
+			cs.OK = false
+			cs.Duration = time.Since(start)
+			cs.Error = fmt.Sprintf("check panicked: %v", r)
+		}
+	}()
 
 	err := fn(cctx)
 	cs.Duration = time.Since(start)

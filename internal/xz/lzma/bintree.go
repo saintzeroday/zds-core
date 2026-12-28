@@ -6,7 +6,6 @@ package lzma
 
 import (
 	"errors"
-	"unicode"
 )
 
 // node represents a node in the binary tree.
@@ -330,20 +329,6 @@ func xval(a []byte) uint32 {
 	case 0:
 	}
 	return x
-}
-
-// dumpX converts value x into a four-letter string.
-func dumpX(x uint32) string {
-	a := make([]byte, 4)
-	for i := 0; i < 4; i++ {
-		c := byte(x >> uint((3-i)*8))
-		if unicode.IsGraphic(rune(c)) {
-			a[i] = c
-		} else {
-			a[i] = '.'
-		}
-	}
-	return string(a)
 }
 
 /*

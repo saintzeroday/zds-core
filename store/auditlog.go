@@ -20,10 +20,19 @@ type AuditEventRow struct {
 
 // InsertAuditEvent inserts a new audit event and returns its ID.
 func (db *DB) InsertAuditEvent(tenantID int64, action, userID, username, ipAddr, resource, resourceID, detail string, success bool, metadata string) (int64, error) {
+	return db.InsertAuditEventWithTime(tenantID, time.Now().UTC().Truncate(time.Second), action, userID, username, ipAddr, resource, resourceID, detail, success, metadata)
+}
+
+// InsertAuditEventWithTime inserts a new audit event with an explicit UTC timestamp.
+func (db *DB) InsertAuditEventWithTime(tenantID int64, ts time.Time, action, userID, username, ipAddr, resource, resourceID, detail string, success bool, metadata string) (int64, error) {
+	if ts.IsZero() {
+		ts = time.Now().UTC()
+	}
+	ts = ts.UTC().Truncate(time.Second)
 	res, err := db.conn.Exec(`
-		INSERT INTO audit_events (tenant_id, action, user_id, username, ip_address, resource, resource_id, detail, success, metadata)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		tenantID, action, userID, username, ipAddr, resource, resourceID, detail, success, metadata,
+		INSERT INTO audit_events (tenant_id, timestamp, action, user_id, username, ip_address, resource, resource_id, detail, success, metadata)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		tenantID, ts, action, userID, username, ipAddr, resource, resourceID, detail, success, metadata,
 	)
 	if err != nil {
 		return 0, err

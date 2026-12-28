@@ -102,16 +102,13 @@ type PatchStore interface {
 // The patchStore and edrProvider parameters are optional; when nil the
 // corresponding actions gracefully degrade to logging intent.
 func DefaultRegistry(slack integration.SlackClient, jira integration.JiraClient, httpClient *http.Client, patchStore PatchStore, edrProvider edr.EDRProvider) *ActionRegistry {
-	if httpClient == nil {
-		httpClient = &http.Client{Timeout: 30 * time.Second}
-	}
-
 	reg := NewActionRegistry()
 	reg.Register("notify", &SendSlackAction{Client: slack})
 	reg.Register("create_ticket", &CreateJiraTicketAction{Client: jira})
 	reg.Register("isolate_host", &IsolateHostAction{Provider: edrProvider})
 	reg.Register("deploy_patch", &DeployPatchAction{Store: patchStore})
 	reg.Register("run_scan", &RunScanAction{})
+	// Pass httpClient through without replacing nil so WebhookAction uses netsec.NewSafeClient by default.
 	reg.Register("webhook", &WebhookAction{HTTPClient: httpClient})
 	return reg
 }

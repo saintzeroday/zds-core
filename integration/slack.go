@@ -15,11 +15,17 @@ type SlackClient interface {
 	TestConnection(intg *Integration) error
 }
 
-// NewSlackClient returns a real webhook-based Slack client.
+// NewSlackClient returns an SSRF-safe webhook-based Slack client.
 func NewSlackClient() SlackClient {
-	return &slackWebhookClient{
-		client: &http.Client{Timeout: 30 * time.Second},
+	return NewSlackClientWithHTTP(defaultOutboundClient())
+}
+
+// NewSlackClientWithHTTP returns a Slack client using the supplied *http.Client.
+func NewSlackClientWithHTTP(c *http.Client) SlackClient {
+	if c == nil {
+		c = defaultOutboundClient()
 	}
+	return &slackWebhookClient{client: c}
 }
 
 type slackWebhookClient struct {

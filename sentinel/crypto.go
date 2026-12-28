@@ -60,31 +60,40 @@ func (s *BulletinSigner) Verify(b SwarmThreatBulletin) error {
 }
 
 // BulletinVerifier runs inside zds-agent to verify both cryptographic signature
-// and strictly monotonic swarm epochs (rmader replay/fencing protection).
+// and strictly monotonic swarm epochs per sender (replay/fencing protection).
 type BulletinVerifier struct {
-	mu        sync.Mutex
-	signer    *BulletinSigner
-	lastEpoch int64
+	mu               sync.Mutex
+	signer           *BulletinSigner
+	lastEpochByScope map[string]int64
 }
 
 // NewBulletinVerifier constructs a monotonic cryptographic verifier for an endpoint agent.
 func NewBulletinVerifier(secret []byte) *BulletinVerifier {
 	return &BulletinVerifier{
-		signer: NewBulletinSigner(secret),
+		signer:           NewBulletinSigner(secret),
+		lastEpochByScope: make(map[string]int64),
 	}
 }
 
-// VerifyAndAdvance validates signature and rejects stale or replayed epochs.
+// VerifyAndAdvance validates signature and rejects stale or replayed epochs per sender scope
+// so server bulletins (monotonic counter) and peer gossip bulletins (clock-based) never collide.
 func (v *BulletinVerifier) VerifyAndAdvance(b SwarmThreatBulletin) error {
 	if err := v.signer.Verify(b); err != nil {
 		return err
 	}
+	scope := "server"
+	if strings.HasPrefix(b.BulletinID, "p2p-") && strings.TrimSpace(b.OriginAgentID) != "" {
+		scope = "p2p:" + b.OriginAgentID
+	}
 	v.mu.Lock()
 	defer v.mu.Unlock()
-	if b.Epoch <= v.lastEpoch {
-		return fmt.Errorf("stale or replayed bulletin epoch %d <= %d", b.Epoch, v.lastEpoch)
+	if v.lastEpochByScope == nil {
+		v.lastEpochByScope = make(map[string]int64)
 	}
-	v.lastEpoch = b.Epoch
+	if b.Epoch <= v.lastEpochByScope[scope] {
+		return fmt.Errorf("stale or replayed bulletin epoch %d <= %d (scope=%s)", b.Epoch, v.lastEpochByScope[scope], scope)
+	}
+	v.lastEpochByScope[scope] = b.Epoch
 	return nil
 }
 

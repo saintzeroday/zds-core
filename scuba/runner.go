@@ -12,13 +12,13 @@ import (
 
 // RunnerOptions configures an invocation of ScubaGear or ScubaGoggles.
 type RunnerOptions struct {
-	Suite       string   // SuiteM365 or SuiteGWS
-	OutDir      string   // where the tool should drop its ScubaResults.json
-	Tenant      string   // M365 tenant or GWS organization name
-	Products    []string // optional product filter ("*" means all)
-	ExtraArgs   []string // pass-through extra args
-	Executable  string   // override path to the tool binary (pwsh, scubagoggles)
-	ConfigFile  string   // path to a tool-specific config (yaml)
+	Suite      string   // SuiteM365 or SuiteGWS
+	OutDir     string   // where the tool should drop its ScubaResults.json
+	Tenant     string   // M365 tenant or GWS organization name
+	Products   []string // optional product filter ("*" means all)
+	ExtraArgs  []string // pass-through extra args
+	Executable string   // override path to the tool binary (pwsh, scubagoggles)
+	ConfigFile string   // path to a tool-specific config (yaml)
 }
 
 // ErrToolNotInstalled is returned when ScubaGear/Goggles isn't on PATH.
@@ -45,6 +45,33 @@ func Run(ctx context.Context, opts RunnerOptions) (*Report, error) {
 	}
 }
 
+func psSingleQuote(s string) string {
+	return "'" + strings.ReplaceAll(s, "'", "''") + "'"
+}
+
+func validateScubaProducts(products []string) (string, error) {
+	if len(products) == 0 {
+		return "'*'", nil
+	}
+	quoted := make([]string, 0, len(products))
+	for _, p := range products {
+		p = strings.TrimSpace(p)
+		if p == "" {
+			continue
+		}
+		for _, r := range p {
+			if !((r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') || r == '*' || r == '_' || r == '-') {
+				return "", fmt.Errorf("scuba: invalid product name %q", p)
+			}
+		}
+		quoted = append(quoted, psSingleQuote(p))
+	}
+	if len(quoted) == 0 {
+		return "'*'", nil
+	}
+	return strings.Join(quoted, ","), nil
+}
+
 func runScubaGear(ctx context.Context, opts RunnerOptions) (*Report, error) {
 	pwsh := opts.Executable
 	if pwsh == "" {
@@ -53,19 +80,20 @@ func runScubaGear(ctx context.Context, opts RunnerOptions) (*Report, error) {
 	if _, err := exec.LookPath(pwsh); err != nil {
 		return nil, ErrToolNotInstalled
 	}
-	products := strings.Join(opts.Products, ",")
-	if products == "" {
-		products = "*"
+	products, err := validateScubaProducts(opts.Products)
+	if err != nil {
+		return nil, err
 	}
+	// Single-quoted PowerShell strings prevent $(...) subexpression evaluation.
 	script := fmt.Sprintf(
-		"Import-Module ScubaGear; Invoke-SCuBA -ProductNames %s -OutPath %q",
-		products, opts.OutDir,
+		"Import-Module ScubaGear; Invoke-SCuBA -ProductNames @(%s) -OutPath %s",
+		products, psSingleQuote(opts.OutDir),
 	)
 	if opts.Tenant != "" {
-		script += fmt.Sprintf(" -Organization %q", opts.Tenant)
+		script += fmt.Sprintf(" -Organization %s", psSingleQuote(opts.Tenant))
 	}
 	if opts.ConfigFile != "" {
-		script += fmt.Sprintf(" -ConfigFilePath %q", opts.ConfigFile)
+		script += fmt.Sprintf(" -ConfigFilePath %s", psSingleQuote(opts.ConfigFile))
 	}
 	args := append([]string{"-Command", script}, opts.ExtraArgs...)
 	cmd := exec.CommandContext(ctx, pwsh, args...)

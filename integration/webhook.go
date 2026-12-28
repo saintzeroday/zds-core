@@ -13,11 +13,17 @@ type WebhookClient struct {
 	client *http.Client
 }
 
-// NewWebhookClient returns a webhook client with a 30-second timeout.
+// NewWebhookClient returns an SSRF-safe webhook client with a 30-second timeout.
 func NewWebhookClient() *WebhookClient {
-	return &WebhookClient{
-		client: &http.Client{Timeout: 30 * time.Second},
+	return NewWebhookClientWithHTTP(defaultOutboundClient())
+}
+
+// NewWebhookClientWithHTTP returns a webhook client using the supplied *http.Client.
+func NewWebhookClientWithHTTP(c *http.Client) *WebhookClient {
+	if c == nil {
+		c = defaultOutboundClient()
 	}
+	return &WebhookClient{client: c}
 }
 
 // SendAlert posts a JSON alert to the configured webhook URL.

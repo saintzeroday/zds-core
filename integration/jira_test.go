@@ -97,7 +97,7 @@ func TestJiraCreateTicketWithServer(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	client := NewJiraClient()
+	client := NewJiraClientWithHTTP(srv.Client())
 	intg := &Integration{
 		ID:       1,
 		Provider: ProviderJira,
@@ -134,7 +134,7 @@ func TestJiraCreateTicketBasicAuth(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	client := NewJiraClient()
+	client := NewJiraClientWithHTTP(srv.Client())
 	intg := &Integration{
 		ID:       2,
 		Provider: ProviderJira,

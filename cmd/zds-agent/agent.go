@@ -15,9 +15,9 @@ import (
 	"sync"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/saintzeroday/zds-core/agent"
 	"github.com/saintzeroday/zds-core/sentinel"
-	"github.com/google/uuid"
 )
 
 // Agent is the main agent process that handles registration, heartbeats, and collection.
@@ -68,10 +68,8 @@ func NewAgent(cfg *Config) (*Agent, error) {
 	}
 	if secret := os.Getenv("ZDS_SENTINEL_SWARM_SECRET"); secret != "" {
 		a.bulletinVerifier = sentinel.NewBulletinVerifier([]byte(secret))
-		if state != nil && state.AgentID != "" {
-			a.containment = sentinel.NewContainmentExecutor(state.AgentID, 1, []byte(secret), "")
-		}
 	}
+	a.initContainmentExecutor()
 	if cfg.Sentinel.Enabled {
 		if manifestPath := strings.TrimSpace(os.Getenv("ZDS_SENTINEL_MODEL_MANIFEST")); manifestPath != "" {
 			modelPath := strings.TrimSpace(os.Getenv("ZDS_SENTINEL_MODEL_PATH"))
@@ -220,11 +218,14 @@ func (a *Agent) register() error {
 	}
 
 	a.state = &AgentState{
-		AgentID:    resp.AgentID,
-		Token:      resp.Token,
-		ClientCert: resp.ClientCert,
-		ClientKey:  resp.ClientKey,
+		AgentID:                 resp.AgentID,
+		TenantID:                resp.TenantID,
+		Token:                   resp.Token,
+		SentinelAuthorityPubHex: resp.SentinelAuthorityPubHex,
+		ClientCert:              resp.ClientCert,
+		ClientKey:               resp.ClientKey,
 	}
+	a.initContainmentExecutor()
 
 	// mTLS: load the issued client cert so every subsequent call presents it
 	// (the server now identifies us by cert).

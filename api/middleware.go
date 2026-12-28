@@ -172,6 +172,19 @@ func (s *Server) requireRole(role string, next http.HandlerFunc) http.HandlerFun
 	}
 }
 
+// requireRoleIfAuth enforces the specified role whenever authentication is
+// configured (authMgr or apiKey), while preserving --no-auth dev/test behavior
+// without fabricating a privileged user in context.
+func (s *Server) requireRoleIfAuth(role string, next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if s.apiKey == "" && s.authMgr == nil {
+			next(w, r)
+			return
+		}
+		s.requireRole(role, next)(w, r)
+	}
+}
+
 // tenantID returns the tenant scope for the request — the customer whose data the
 // handler may read or write. It is resolved once by requireAuth (see resolveTenant)
 // and stored in the request context; this reads it back, defaulting to tenant 1
@@ -426,7 +439,7 @@ func (s *Server) securityHeaders(next http.Handler) http.Handler {
 		// 'unsafe-eval' is GONE — Alpine (the only eval user) was replaced by a
 		// vanilla nav toggle. 'unsafe-inline' remains for the per-page inline
 		// <script> blocks and inline event handlers; externalizing those is the
-		// remaining step to drop it (tracked in SECURITY-AUDIT.md).
+		// remaining step to drop it.
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'")
 		w.Header().Set("Strict-Transport-Security", "max-age=63072000; includeSubDomains")
 		if strings.HasPrefix(r.URL.Path, "/static/") {

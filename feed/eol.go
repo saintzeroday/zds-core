@@ -95,7 +95,7 @@ func FetchEOLProduct(slug string) ([]EOLCycle, error) {
 		return nil, fmt.Errorf("eol api returned status %d for %s", resp.StatusCode, slug)
 	}
 
-	data, err := io.ReadAll(resp.Body)
+	data, err := io.ReadAll(io.LimitReader(resp.Body, 10<<20))
 	if err != nil {
 		return nil, fmt.Errorf("reading eol response: %w", err)
 	}
@@ -137,28 +137,28 @@ type productInfo struct {
 
 // productMap maps lowercase software name prefixes to endoflife.date product info.
 var productMap = map[string]productInfo{
-	"google chrome":           {Slug: "google-chrome", VersionStrategy: "major"},
-	"mozilla firefox":         {Slug: "firefox", VersionStrategy: "major"},
-	"microsoft edge":          {Slug: "microsoft-edge", VersionStrategy: "major"},
-	"python":                  {Slug: "python", VersionStrategy: "major.minor"},
-	"node.js":                 {Slug: "nodejs", VersionStrategy: "major"},
-	"nodejs":                  {Slug: "nodejs", VersionStrategy: "major"},
-	"java":                    {Slug: "java", VersionStrategy: "major"},
-	"openjdk":                 {Slug: "java", VersionStrategy: "major"},
-	"windows server":          {Slug: "windows-server", VersionStrategy: "year"},
+	"google chrome":            {Slug: "google-chrome", VersionStrategy: "major"},
+	"mozilla firefox":          {Slug: "firefox", VersionStrategy: "major"},
+	"microsoft edge":           {Slug: "microsoft-edge", VersionStrategy: "major"},
+	"python":                   {Slug: "python", VersionStrategy: "major.minor"},
+	"node.js":                  {Slug: "nodejs", VersionStrategy: "major"},
+	"nodejs":                   {Slug: "nodejs", VersionStrategy: "major"},
+	"java":                     {Slug: "java", VersionStrategy: "major"},
+	"openjdk":                  {Slug: "java", VersionStrategy: "major"},
+	"windows server":           {Slug: "windows-server", VersionStrategy: "year"},
 	"microsoft windows server": {Slug: "windows-server", VersionStrategy: "year"},
-	".net framework":          {Slug: "dotnet-framework", VersionStrategy: "major.minor"},
-	".net":                    {Slug: "dotnet", VersionStrategy: "major"},
-	"openssh":                 {Slug: "openssh", VersionStrategy: "major.minor"},
-	"openssl":                 {Slug: "openssl", VersionStrategy: "major.minor"},
-	"apache http server":      {Slug: "apache-http-server", VersionStrategy: "major.minor"},
-	"nginx":                   {Slug: "nginx", VersionStrategy: "major.minor"},
-	"postgresql":              {Slug: "postgresql", VersionStrategy: "major"},
-	"mysql":                   {Slug: "mysql", VersionStrategy: "major.minor"},
-	"microsoft sql server":    {Slug: "mssqlserver", VersionStrategy: "year"},
-	"microsoft office":        {Slug: "microsoft-office", VersionStrategy: "year"},
-	"adobe acrobat reader":    {Slug: "adobe-acrobat", VersionStrategy: "year"},
-	"7-zip":                   {Slug: "7-zip", VersionStrategy: "major.minor"},
+	".net framework":           {Slug: "dotnet-framework", VersionStrategy: "major.minor"},
+	".net":                     {Slug: "dotnet", VersionStrategy: "major"},
+	"openssh":                  {Slug: "openssh", VersionStrategy: "major.minor"},
+	"openssl":                  {Slug: "openssl", VersionStrategy: "major.minor"},
+	"apache http server":       {Slug: "apache-http-server", VersionStrategy: "major.minor"},
+	"nginx":                    {Slug: "nginx", VersionStrategy: "major.minor"},
+	"postgresql":               {Slug: "postgresql", VersionStrategy: "major"},
+	"mysql":                    {Slug: "mysql", VersionStrategy: "major.minor"},
+	"microsoft sql server":     {Slug: "mssqlserver", VersionStrategy: "year"},
+	"microsoft office":         {Slug: "microsoft-office", VersionStrategy: "year"},
+	"adobe acrobat reader":     {Slug: "adobe-acrobat", VersionStrategy: "year"},
+	"7-zip":                    {Slug: "7-zip", VersionStrategy: "major.minor"},
 }
 
 // MapProductSlug maps a software name to an endoflife.date product slug.

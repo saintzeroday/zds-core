@@ -98,14 +98,30 @@ func (s *Server) handleFreeAssessStatus(w http.ResponseWriter, r *http.Request) 
 	writeJSON(w, http.StatusOK, map[string]any{"id": id, "state": state})
 }
 
-// handleFreeAssessConfirm handles the opt-in click. GET so it works from an
-// email link. On success it enqueues the assessment.
+// handleFreeAssessConfirm renders a confirmation button on GET (so automated
+// email security link scanners cannot accidentally confirm a request) and
+// enqueues the assessment on POST.
 func (s *Server) handleFreeAssessConfirm(w http.ResponseWriter, r *http.Request) {
 	if s.freeAssess == nil {
 		writeError(w, http.StatusServiceUnavailable, "free assessment is not enabled")
 		return
 	}
-	token := r.URL.Query().Get("token")
+	if r.Method == http.MethodGet {
+		token := strings.TrimSpace(r.URL.Query().Get("token"))
+		if token == "" {
+			writeError(w, http.StatusBadRequest, "missing token")
+			return
+		}
+		writeFreeAssessActionPage(w, "Confirm your security snapshot",
+			"Click below to confirm your email address and start your passive external security snapshot.",
+			"/free-assessment/confirm", token, "Confirm and run my snapshot")
+		return
+	}
+	_ = r.ParseForm()
+	token := strings.TrimSpace(r.FormValue("token"))
+	if token == "" {
+		token = strings.TrimSpace(r.URL.Query().Get("token"))
+	}
 	if token == "" {
 		writeError(w, http.StatusBadRequest, "missing token")
 		return
@@ -121,13 +137,29 @@ func (s *Server) handleFreeAssessConfirm(w http.ResponseWriter, r *http.Request)
 		"Thanks — your report is being generated and will arrive by email shortly.")
 }
 
-// handleFreeAssessUnsubscribe removes an email from future contact.
+// handleFreeAssessUnsubscribe renders a button on GET (defeating link scanners)
+// and removes the email from future contact on POST.
 func (s *Server) handleFreeAssessUnsubscribe(w http.ResponseWriter, r *http.Request) {
 	if s.freeAssess == nil {
 		writeError(w, http.StatusServiceUnavailable, "free assessment is not enabled")
 		return
 	}
-	token := r.URL.Query().Get("token")
+	if r.Method == http.MethodGet {
+		token := strings.TrimSpace(r.URL.Query().Get("token"))
+		if token == "" {
+			writeError(w, http.StatusBadRequest, "missing token")
+			return
+		}
+		writeFreeAssessActionPage(w, "Unsubscribe",
+			"Click below to stop receiving any further emails from us.",
+			"/free-assessment/unsubscribe", token, "Confirm unsubscribe")
+		return
+	}
+	_ = r.ParseForm()
+	token := strings.TrimSpace(r.FormValue("token"))
+	if token == "" {
+		token = strings.TrimSpace(r.URL.Query().Get("token"))
+	}
 	if token == "" {
 		writeError(w, http.StatusBadRequest, "missing token")
 		return
@@ -141,6 +173,24 @@ func (s *Server) handleFreeAssessUnsubscribe(w http.ResponseWriter, r *http.Requ
 	writeFreeAssessPage(w, http.StatusOK,
 		"Unsubscribed",
 		"You won't receive any further emails from us. Sorry to see you go.")
+}
+
+func writeFreeAssessActionPage(w http.ResponseWriter, title, body, actionPath, token, buttonLabel string) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write([]byte(`<!doctype html><html lang="en"><head><meta charset="utf-8">` +
+		`<meta name="viewport" content="width=device-width, initial-scale=1">` +
+		`<title>` + htmlEscape(title) + `</title>` +
+		`<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1220;color:#e6edf3;` +
+		`display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;padding:24px}` +
+		`.card{max-width:480px;background:#111a2e;border:1px solid #1f2a44;border-radius:12px;padding:32px;text-align:center}` +
+		`h1{font-size:20px;margin:0 0 12px}p{color:#9fb0c7;line-height:1.5;margin:0 0 20px}` +
+		`button{background:#0969da;color:#fff;border:none;border-radius:8px;padding:12px 22px;font-size:15px;font-weight:600;cursor:pointer}` +
+		`button:hover{background:#1f7ae0}</style></head>` +
+		`<body><div class="card"><h1>` + htmlEscape(title) + `</h1><p>` + htmlEscape(body) + `</p>` +
+		`<form method="POST" action="` + htmlEscape(actionPath) + `">` +
+		`<input type="hidden" name="token" value="` + htmlEscape(token) + `">` +
+		`<button type="submit">` + htmlEscape(buttonLabel) + `</button></form></div></body></html>`))
 }
 
 // publicReason returns the validation detail when safe, else a fallback. The

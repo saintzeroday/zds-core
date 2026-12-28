@@ -17,7 +17,6 @@ import (
 	"strconv"
 	"strings"
 	"sync"
-	"syscall"
 	"time"
 
 	"github.com/saintzeroday/zds-core/internal/textutil"
@@ -38,19 +37,22 @@ const (
 // ContainmentOrder is a short-lived, single-use, HMAC-SHA256 signed directive
 // minted by zds-core strictly after operator approval and Control Barrier verification.
 type ContainmentOrder struct {
-	OrderID       string `json:"order_id"`
-	CampaignID    string `json:"campaign_id"`
-	TenantID      int64  `json:"tenant_id"`
-	AgentID       string `json:"agent_id"`
-	Action        string `json:"action"`
-	Target        string `json:"target"`
-	RollbackToken string `json:"rollback_token,omitempty"`
-	LeaseSeconds  int64  `json:"lease_seconds,omitempty"` // optional auto-expiring containment lease (Shirudo)
-	ApprovedBy    string `json:"approved_by"`
-	IssuedAt      int64  `json:"issued_at"`
-	ExpiresAt     int64  `json:"expires_at"`
-	SignatureAlg  string `json:"signature_alg,omitempty"` // ""|"hmac-sha256"|"ed25519"
-	SignatureHex  string `json:"signature_hex"`
+	OrderID          string `json:"order_id"`
+	CampaignID       string `json:"campaign_id"`
+	TenantID         int64  `json:"tenant_id"`
+	AgentID          string `json:"agent_id"`
+	Action           string `json:"action"`
+	Target           string `json:"target"`
+	ProcessName      string `json:"process_name,omitempty"`
+	ProcessPath      string `json:"process_path,omitempty"`
+	ProcessStartTime string `json:"process_start_time,omitempty"`
+	RollbackToken    string `json:"rollback_token,omitempty"`
+	LeaseSeconds     int64  `json:"lease_seconds,omitempty"` // optional auto-expiring containment lease (Shirudo)
+	ApprovedBy       string `json:"approved_by"`
+	IssuedAt         int64  `json:"issued_at"`
+	ExpiresAt        int64  `json:"expires_at"`
+	SignatureAlg     string `json:"signature_alg,omitempty"` // ""|"hmac-sha256"|"ed25519"
+	SignatureHex     string `json:"signature_hex"`
 }
 
 // ContainmentReceipt is the cryptographic evidence returned by zds-agent after
@@ -84,6 +86,7 @@ type QuarantineManifest struct {
 	SHA256         string      `json:"sha256,omitempty"`
 	LeaseExpiresAt int64       `json:"lease_expires_at,omitempty"`
 	QuarantinedAt  string      `json:"quarantined_at"`
+	ManifestMAC    string      `json:"manifest_mac,omitempty"`
 }
 
 // FirewallController abstracts reversible OS egress blocking (macOS pfctl / Linux nft)
@@ -98,23 +101,68 @@ type osFirewallController struct{}
 func (osFirewallController) BlockIP(ip string) error {
 	switch runtime.GOOS {
 	case "darwin":
-		// Ensure ZDS sentinel pf anchor rule exists idempotently before inserting IP.
+		// Verify pf is actually enabled and the com.zds.sentinel anchor is referenced in the main ruleset.
+		infoOut, err := exec.Command("pfctl", "-s", "info").CombinedOutput()
+		if err != nil {
+			return fmt.Errorf("pfctl status check failed: %w (%s)", err, strings.TrimSpace(string(infoOut)))
+		}
+		if !strings.Contains(string(infoOut), "Status: Enabled") {
+			return fmt.Errorf("pf firewall is not enabled on macOS; enable pf and load anchor com.zds.sentinel before blocking")
+		}
+		rulesOut, err := exec.Command("pfctl", "-s", "rules").CombinedOutput()
+		if err != nil || !strings.Contains(string(rulesOut), `com.zds.sentinel`) {
+			return fmt.Errorf("pf anchor com.zds.sentinel is not loaded in the main ruleset; add 'anchor \"com.zds.sentinel\"' to /etc/pf.conf")
+		}
+
+		// Load the ZDS sentinel pf anchor rule idempotently and fail on error.
 		anchorRule := "table <zds_blocked> persist\nblock drop out quick to <zds_blocked>\n"
 		initCmd := exec.Command("pfctl", "-a", "com.zds.sentinel", "-f", "-")
 		initCmd.Stdin = strings.NewReader(anchorRule)
-		_, _ = initCmd.CombinedOutput()
+		if out, err := initCmd.CombinedOutput(); err != nil {
+			return fmt.Errorf("pfctl load anchor com.zds.sentinel: %w (%s)", err, strings.TrimSpace(string(out)))
+		}
 
 		cmd := exec.Command("pfctl", "-a", "com.zds.sentinel", "-t", "zds_blocked", "-T", "add", ip)
 		if out, err := cmd.CombinedOutput(); err != nil {
 			return fmt.Errorf("pfctl block %s: %w (%s)", ip, err, strings.TrimSpace(string(out)))
 		}
+
+		// Read back table contents to verify the IP is actively present.
+		verifyOut, err := exec.Command("pfctl", "-a", "com.zds.sentinel", "-t", "zds_blocked", "-T", "show").CombinedOutput()
+		if err != nil || !strings.Contains(string(verifyOut), ip) {
+			return fmt.Errorf("pfctl readback verification failed for %s", ip)
+		}
 		return nil
 	case "linux":
-		// Idempotently bootstrap dedicated inet zds_sentinel nftables table, sets, and drop hook.
-		_ = exec.Command("nft", "add", "table", "inet", "zds_sentinel").Run()
-		_ = exec.Command("nft", "add", "set", "inet", "zds_sentinel", "blocked_v4", "{", "type", "ipv4_addr;", "}").Run()
-		_ = exec.Command("nft", "add", "set", "inet", "zds_sentinel", "blocked_v6", "{", "type", "ipv6_addr;", "}").Run()
-		_ = exec.Command("nft", "add", "chain", "inet", "zds_sentinel", "output", "{", "type", "filter", "hook", "output", "priority", "0;", "}").Run()
+		// Idempotently bootstrap dedicated inet zds_sentinel nftables table, sets, chain, and drop rules.
+		setupCmds := [][]string{
+			{"add", "table", "inet", "zds_sentinel"},
+			{"add", "set", "inet", "zds_sentinel", "blocked_v4", "{", "type", "ipv4_addr;", "}"},
+			{"add", "set", "inet", "zds_sentinel", "blocked_v6", "{", "type", "ipv6_addr;", "}"},
+			{"add", "chain", "inet", "zds_sentinel", "output", "{", "type", "filter", "hook", "output", "priority", "0;", "}"},
+		}
+		for _, args := range setupCmds {
+			if out, err := exec.Command("nft", args...).CombinedOutput(); err != nil {
+				return fmt.Errorf("nft setup (%s): %w (%s)", strings.Join(args, " "), err, strings.TrimSpace(string(out)))
+			}
+		}
+
+		// Ensure drop rules referencing the sets exist in the output chain.
+		chainOut, err := exec.Command("nft", "list", "chain", "inet", "zds_sentinel", "output").CombinedOutput()
+		if err != nil {
+			return fmt.Errorf("nft list output chain: %w (%s)", err, strings.TrimSpace(string(chainOut)))
+		}
+		chainStr := string(chainOut)
+		if !strings.Contains(chainStr, "@blocked_v4 drop") {
+			if out, err := exec.Command("nft", "add", "rule", "inet", "zds_sentinel", "output", "ip", "daddr", "@blocked_v4", "drop").CombinedOutput(); err != nil {
+				return fmt.Errorf("nft add v4 drop rule: %w (%s)", err, strings.TrimSpace(string(out)))
+			}
+		}
+		if !strings.Contains(chainStr, "@blocked_v6 drop") {
+			if out, err := exec.Command("nft", "add", "rule", "inet", "zds_sentinel", "output", "ip6", "daddr", "@blocked_v6", "drop").CombinedOutput(); err != nil {
+				return fmt.Errorf("nft add v6 drop rule: %w (%s)", err, strings.TrimSpace(string(out)))
+			}
+		}
 
 		setName := "blocked_v4"
 		if strings.Contains(ip, ":") {
@@ -123,6 +171,13 @@ func (osFirewallController) BlockIP(ip string) error {
 		cmd := exec.Command("nft", "add", "element", "inet", "zds_sentinel", setName, fmt.Sprintf("{ %s }", ip))
 		if out, err := cmd.CombinedOutput(); err != nil {
 			return fmt.Errorf("nft block %s: %w (%s)", ip, err, strings.TrimSpace(string(out)))
+		}
+
+		// Read back the active table to verify both the element and drop rule are enforced.
+		verifyOut, err := exec.Command("nft", "list", "table", "inet", "zds_sentinel").CombinedOutput()
+		verifyStr := string(verifyOut)
+		if err != nil || !strings.Contains(verifyStr, ip) || !strings.Contains(verifyStr, "@"+setName+" drop") {
+			return fmt.Errorf("nft readback verification failed for %s", ip)
 		}
 		return nil
 	default:
@@ -206,14 +261,18 @@ func (s *ContainmentSigner) Verify(order ContainmentOrder) error {
 }
 
 func canonicalContainmentInput(o ContainmentOrder) string {
-	return fmt.Sprintf("zds-sentinel-contain-v1|%s|%s|%d|%s|%s|%s|%s|%s|%d|%d",
+	return fmt.Sprintf("zds-sentinel-contain-v2|%s|%s|%d|%s|%s|%s|%s|%s|%s|%s|%d|%s|%d|%d",
 		o.OrderID,
 		o.CampaignID,
 		o.TenantID,
 		o.AgentID,
 		o.Action,
 		o.Target,
+		o.ProcessName,
+		o.ProcessPath,
+		o.ProcessStartTime,
 		o.RollbackToken,
+		o.LeaseSeconds,
 		o.ApprovedBy,
 		o.IssuedAt,
 		o.ExpiresAt,
@@ -227,28 +286,34 @@ type ContainmentExecutor struct {
 	tenantID      int64
 	signer        *ContainmentSigner
 	authorityPub  ed25519.PublicKey // when set, ONLY server Ed25519 orders are accepted (eliminates shared-secret forgery)
+	manifestKey   []byte            // local HMAC key authenticating quarantine manifests on disk
 	quarantineDir string
 	firewall      FirewallController
 	nowFn         func() time.Time
 
 	mu     sync.Mutex
-	usedID map[string]struct{}
+	usedID map[string]int64 // order_id -> expires_at unix seconds (persisted across restarts)
 }
 
 // NewContainmentExecutor builds a verified endpoint executor for an agent.
 func NewContainmentExecutor(agentID string, tenantID int64, secret []byte, quarantineDir string) *ContainmentExecutor {
 	if strings.TrimSpace(quarantineDir) == "" {
-		quarantineDir = filepath.Join(os.TempDir(), "zds-sentinel-quarantine")
+		quarantineDir = defaultQuarantineVaultDir()
 	}
-	return &ContainmentExecutor{
+	signer := NewContainmentSigner(secret)
+	mKey := sha256.Sum256(append([]byte("zds-manifest-v1:"), signer.secret...))
+	e := &ContainmentExecutor{
 		agentID:       agentID,
 		tenantID:      tenantID,
-		signer:        NewContainmentSigner(secret),
+		signer:        signer,
+		manifestKey:   mKey[:],
 		quarantineDir: quarantineDir,
 		firewall:      osFirewallController{},
 		nowFn:         time.Now,
-		usedID:        make(map[string]struct{}),
+		usedID:        make(map[string]int64),
 	}
+	e.loadReplayGuard()
+	return e
 }
 
 // SetFirewallController overrides the OS firewall backend (used in tests or custom hosts).
@@ -265,6 +330,110 @@ func (e *ContainmentExecutor) SetAuthorityPublicKey(pub ed25519.PublicKey) {
 		cp := make(ed25519.PublicKey, len(pub))
 		copy(cp, pub)
 		e.authorityPub = cp
+		mKey := sha256.Sum256(append([]byte("zds-manifest-ed25519-v1:"+e.agentID+":"), cp...))
+		e.manifestKey = mKey[:]
+	}
+}
+
+func (e *ContainmentExecutor) ensureSafeQuarantineDir() error {
+	dir := filepath.Clean(e.quarantineDir)
+	if info, err := os.Lstat(dir); err == nil {
+		if info.Mode()&os.ModeSymlink != 0 {
+			return fmt.Errorf("refused symlink quarantine directory %q", dir)
+		}
+		if !info.IsDir() {
+			return fmt.Errorf("quarantine path %q is not a directory", dir)
+		}
+		if err := verifyDirOwner(dir, info); err != nil {
+			return err
+		}
+		if runtime.GOOS != "windows" {
+			perm := info.Mode().Perm()
+			if perm&0o022 != 0 {
+				return fmt.Errorf("quarantine directory %q permissions %o are group/world writable", dir, perm)
+			}
+			if perm&0o077 != 0 {
+				// Owned by current user and not writable by others: tighten to 0700.
+				if err := os.Chmod(dir, 0o700); err != nil {
+					return fmt.Errorf("tighten quarantine directory %q permissions: %w", dir, err)
+				}
+			}
+		}
+		return nil
+	} else if !os.IsNotExist(err) {
+		return fmt.Errorf("stat quarantine directory: %w", err)
+	}
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return fmt.Errorf("create quarantine directory: %w", err)
+	}
+	_ = os.Chmod(dir, 0o700)
+	info, err := os.Lstat(dir)
+	if err != nil {
+		return fmt.Errorf("verify quarantine directory: %w", err)
+	}
+	if info.Mode()&os.ModeSymlink != 0 {
+		return fmt.Errorf("refused symlink quarantine directory %q", dir)
+	}
+	return verifyDirOwner(dir, info)
+}
+
+func (e *ContainmentExecutor) manifestMAC(m QuarantineManifest) string {
+	mac := hmac.New(sha256.New, e.manifestKey)
+	fmt.Fprintf(mac, "zds-qmanifest-v1|%s|%s|%s|%s|%s|%o|%s|%s|%d|%s",
+		m.Kind, m.RollbackToken, m.OrderID, m.CampaignID, m.OriginalPath,
+		m.OriginalMode, m.BlockedIP, m.SHA256, m.LeaseExpiresAt, m.QuarantinedAt)
+	return hex.EncodeToString(mac.Sum(nil))
+}
+
+func (e *ContainmentExecutor) verifyManifestMAC(m QuarantineManifest) error {
+	if strings.TrimSpace(m.ManifestMAC) == "" {
+		return fmt.Errorf("unsigned quarantine manifest; refusing restore")
+	}
+	want := e.manifestMAC(m)
+	gotBytes, err := hex.DecodeString(strings.TrimSpace(m.ManifestMAC))
+	wantBytes, _ := hex.DecodeString(want)
+	if err != nil || !hmac.Equal(gotBytes, wantBytes) {
+		return fmt.Errorf("quarantine manifest integrity check failed; refusing restore")
+	}
+	return nil
+}
+
+func (e *ContainmentExecutor) replayGuardPath() string {
+	return filepath.Join(e.quarantineDir, ".replay-guard.json")
+}
+
+func (e *ContainmentExecutor) loadReplayGuard() {
+	raw, err := os.ReadFile(e.replayGuardPath())
+	if err != nil {
+		return
+	}
+	var saved map[string]int64
+	if json.Unmarshal(raw, &saved) != nil {
+		return
+	}
+	nowUnix := e.nowFn().UTC().Unix()
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	for id, exp := range saved {
+		if exp > nowUnix {
+			e.usedID[id] = exp
+		}
+	}
+}
+
+func (e *ContainmentExecutor) saveReplayGuardLocked(nowUnix int64) {
+	if e.ensureSafeQuarantineDir() != nil {
+		return
+	}
+	pruned := make(map[string]int64, len(e.usedID))
+	for id, exp := range e.usedID {
+		if exp >= nowUnix {
+			pruned[id] = exp
+		}
+	}
+	e.usedID = pruned
+	if raw, err := json.Marshal(pruned); err == nil {
+		_ = os.WriteFile(e.replayGuardPath(), raw, 0o600)
 	}
 }
 
@@ -278,7 +447,7 @@ func (e *ContainmentExecutor) SweepExpiredLeases() []ContainmentReceipt {
 	nowUnix := e.nowFn().UTC().Unix()
 	var receipts []ContainmentReceipt
 	for _, entry := range entries {
-		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".json") {
+		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".json") || strings.HasPrefix(entry.Name(), ".") {
 			continue
 		}
 		mPath := filepath.Join(e.quarantineDir, entry.Name())
@@ -288,6 +457,9 @@ func (e *ContainmentExecutor) SweepExpiredLeases() []ContainmentReceipt {
 		}
 		var m QuarantineManifest
 		if json.Unmarshal(raw, &m) != nil || m.LeaseExpiresAt <= 0 || nowUnix < m.LeaseExpiresAt {
+			continue
+		}
+		if e.verifyManifestMAC(m) != nil {
 			continue
 		}
 		rec := ContainmentReceipt{
@@ -374,13 +546,32 @@ func (e *ContainmentExecutor) validateOrder(order ContainmentOrder) error {
 	if _, seen := e.usedID[order.OrderID]; seen {
 		return fmt.Errorf("replayed containment order %q", order.OrderID)
 	}
-	e.usedID[order.OrderID] = struct{}{}
+	e.usedID[order.OrderID] = order.ExpiresAt
+	e.saveReplayGuardLocked(nowUnix)
 	return nil
 }
 
 // isProtectedPath refuses critical OS binaries/directories so containment cannot brick a host.
 func isProtectedPath(cleanPath string) bool {
-	if !filepath.IsAbs(cleanPath) || strings.Contains(cleanPath, "..") {
+	if strings.Contains(cleanPath, "..") {
+		return true
+	}
+	// Check Windows protected paths case-insensitively on all platforms so policy tests & cross-OS orders are consistent.
+	winNorm := strings.ToLower(strings.ReplaceAll(cleanPath, "\\", "/"))
+	winPrefixes := []string{
+		"c:/windows/",
+		"c:/windows",
+		"c:/program files/",
+		"c:/program files (x86)/",
+		"c:/programdata/microsoft/",
+		"c:/system volume information/",
+	}
+	for _, wp := range winPrefixes {
+		if winNorm == wp || strings.HasPrefix(winNorm, wp) {
+			return true
+		}
+	}
+	if !filepath.IsAbs(cleanPath) {
 		return true
 	}
 	protectedExact := map[string]struct{}{
@@ -390,6 +581,8 @@ func isProtectedPath(cleanPath string) bool {
 		"/etc/shadow":  {},
 		"/etc/sudoers": {},
 		"/etc/hosts":   {},
+		"/etc/crontab": {},
+		"/root":        {},
 	}
 	if _, hit := protectedExact[cleanPath]; hit {
 		return true
@@ -404,6 +597,11 @@ func isProtectedPath(cleanPath string) bool {
 		"/boot/",
 		"/proc/",
 		"/sys/",
+		"/etc/cron.d/",
+		"/etc/systemd/",
+		"/etc/ssh/",
+		"/root/",
+		"/var/spool/cron/",
 	}
 	for _, pref := range protectedPrefixes {
 		if strings.HasPrefix(cleanPath, pref) {
@@ -438,7 +636,7 @@ func (e *ContainmentExecutor) quarantineFile(order ContainmentOrder, receipt Con
 		return receipt
 	}
 
-	if err := os.MkdirAll(e.quarantineDir, 0o700); err != nil {
+	if err := e.ensureSafeQuarantineDir(); err != nil {
 		receipt.Error = fmt.Sprintf("prepare quarantine vault: %v", err)
 		return receipt
 	}
@@ -481,6 +679,7 @@ func (e *ContainmentExecutor) quarantineFile(order ContainmentOrder, receipt Con
 		LeaseExpiresAt: leaseExp,
 		QuarantinedAt:  receipt.ExecutedAt,
 	}
+	manifest.ManifestMAC = e.manifestMAC(manifest)
 	mBytes, _ := json.MarshalIndent(manifest, "", "  ")
 	if err := os.WriteFile(manifestPath, mBytes, 0o600); err != nil {
 		receipt.Error = fmt.Sprintf("write quarantine manifest: %v", err)
@@ -505,6 +704,10 @@ func (e *ContainmentExecutor) restoreOrUnblock(order ContainmentOrder, receipt C
 		receipt.Error = "missing rollback_token for restore_file"
 		return receipt
 	}
+	if err := e.ensureSafeQuarantineDir(); err != nil {
+		receipt.Error = fmt.Sprintf("unsafe quarantine vault: %v", err)
+		return receipt
+	}
 	manifestPath := filepath.Join(e.quarantineDir, token+".json")
 	raw, err := os.ReadFile(manifestPath)
 	if err != nil {
@@ -514,6 +717,10 @@ func (e *ContainmentExecutor) restoreOrUnblock(order ContainmentOrder, receipt C
 	var manifest QuarantineManifest
 	if err := json.Unmarshal(raw, &manifest); err != nil {
 		receipt.Error = fmt.Sprintf("corrupt quarantine manifest: %v", err)
+		return receipt
+	}
+	if err := e.verifyManifestMAC(manifest); err != nil {
+		receipt.Error = err.Error()
 		return receipt
 	}
 	if manifest.Kind == "ip_block" {
@@ -530,12 +737,15 @@ func (e *ContainmentExecutor) restoreFileManifest(manifest QuarantineManifest, m
 		return receipt
 	}
 
-	blobHash, err := fileSHA256(manifest.BlobPath)
+	// Derive blob path strictly from the rollback token inside our verified vault;
+	// never trust an arbitrary BlobPath from the manifest file.
+	blobPath := filepath.Join(e.quarantineDir, sanitizeToken(token)+".blob")
+	blobHash, err := fileSHA256(blobPath)
 	if err != nil || blobHash != manifest.SHA256 {
 		receipt.Error = "quarantined blob integrity mismatch; refusing restore"
 		return receipt
 	}
-	if err := moveFileVerified(manifest.BlobPath, manifest.OriginalPath); err != nil {
+	if err := moveFileVerified(blobPath, manifest.OriginalPath); err != nil {
 		receipt.Error = fmt.Sprintf("restore quarantined file: %v", err)
 		return receipt
 	}
@@ -568,13 +778,8 @@ func (e *ContainmentExecutor) terminatePID(order ContainmentOrder, receipt Conta
 		receipt.Error = fmt.Sprintf("refused self-termination of pid %d", pid)
 		return receipt
 	}
-	proc, err := os.FindProcess(pid)
-	if err != nil {
-		receipt.Error = fmt.Sprintf("find process %d: %v", pid, err)
-		return receipt
-	}
-	if err := proc.Signal(syscall.SIGTERM); err != nil {
-		receipt.Error = fmt.Sprintf("terminate pid %d: %v", pid, err)
+	if err := terminateProcessVerified(pid, order.ProcessName, order.ProcessPath, order.ProcessStartTime); err != nil {
+		receipt.Error = err.Error()
 		return receipt
 	}
 	receipt.Executed = true
@@ -611,7 +816,7 @@ func (e *ContainmentExecutor) blockIP(order ContainmentOrder, receipt Containmen
 		receipt.Error = err.Error()
 		return receipt
 	}
-	if err := os.MkdirAll(e.quarantineDir, 0o700); err != nil {
+	if err := e.ensureSafeQuarantineDir(); err != nil {
 		receipt.Error = fmt.Sprintf("prepare quarantine vault: %v", err)
 		return receipt
 	}
@@ -637,17 +842,19 @@ func (e *ContainmentExecutor) blockIP(order ContainmentOrder, receipt Containmen
 		LeaseExpiresAt: leaseExp,
 		QuarantinedAt:  receipt.ExecutedAt,
 	}
+	manifest.ManifestMAC = e.manifestMAC(manifest)
 	mBytes, _ := json.MarshalIndent(manifest, "", "  ")
 	if err := os.WriteFile(filepath.Join(e.quarantineDir, safeToken+".json"), mBytes, 0o600); err != nil {
 		receipt.Error = fmt.Sprintf("write ip block manifest: %v", err)
 		return receipt
 	}
 
+	afterSum := sha256.Sum256([]byte("ip_block_verified:" + canonical + ":" + safeToken))
 	receipt.Target = canonical
 	receipt.Executed = true
 	receipt.EvidenceVerified = true
 	receipt.SHA256Before = digest
-	receipt.SHA256After = digest
+	receipt.SHA256After = hex.EncodeToString(afterSum[:])
 	receipt.RollbackToken = safeToken
 	return receipt
 }

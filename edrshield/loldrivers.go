@@ -41,7 +41,7 @@ func FetchLOLDrivers(client *http.Client) ([]byte, error) {
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("loldrivers returned status %d", resp.StatusCode)
 	}
-	return io.ReadAll(resp.Body)
+	return io.ReadAll(io.LimitReader(resp.Body, 50<<20))
 }
 
 // ParseLOLDrivers parses the LOLDrivers.io JSON feed into LOLDriver structs.

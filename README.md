@@ -46,6 +46,13 @@ go build -ldflags="-s -w" -o zds-core .
 
 Open the printed dashboard URL (`http://127.0.0.1:8443/` or `https://127.0.0.1:8443/`) and sign in with the key from `zds-core apikey show`.
 
+### Deployment & Security Notes
+
+- **Authentication model:** Current releases authenticate operators with one shared admin API key (`zds-core apikey show`) and dashboard session cookies; multi-user RBAC and MFA are tracked on the roadmap (`ROADMAP.md`).
+- **Docker Compose & remote agents:** `docker-compose.yml` binds `127.0.0.1:8443:8443` by default so only the local host can reach it. To allow remote `zds-agent` endpoints on other machines to connect, change the port mapping to `8443:8443` and keep `--tls` enabled.
+- **Docker Desktop network discovery:** Running LAN host discovery from inside Docker Desktop (Windows/macOS) can return false-positive live hosts (including `.0` and `.255`) because Docker Desktop's virtual networking synthesizes TCP RST replies. Run network discovery natively on the host or via Linux host networking for accurate LAN results.
+- **Tamper-evident ledger:** Embedded mode detects accidental corruption and simple edits. For strong tamper resistance against local file access, pin the genesis public key via `ZDS_CHAIN_ROOT_PUBKEY` and anchor checkpoints externally (`zds-core chain checkpoint`) or run a separate remote ledger daemon (`--chain-endpoint`).
+
 ---
 
 ## Core Capabilities

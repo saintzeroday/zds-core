@@ -10,10 +10,11 @@
 // integrity, evidence custody) call chain.Default.Append with a content hash.
 // When no ledger is configured, Default is a no-op, so callers never branch.
 //
-// Threat model: a local ledger detects tampering; it is not, by itself, tamper-
-// PROOF (an attacker with the data dir AND the signing key could rebuild an
-// alternate chain). Protect the chain dir, and for true tamper-proofing anchor
-// the chain head externally — see SECURITY-AUDIT.md / the integration plan.
+// Threat model: embedded mode catches accidental corruption and simple edits;
+// an attacker with write access to the local ledger file could rebuild an
+// alternate chain unless the genesis root key is pinned via ZDS_CHAIN_ROOT_PUBKEY
+// and chain checkpoints are anchored externally (zds-core chain checkpoint) or
+// served by a separate remote SaintChain daemon (--chain-endpoint).
 package chain
 
 import (
@@ -53,6 +54,12 @@ type Anchor interface {
 	LookupHash(recordID string) (hash [32]byte, found bool, err error)
 	// Enabled reports whether a real ledger is wired (false for the no-op).
 	Enabled() bool
+}
+
+// RecordLister is an optional interface implemented by local ledgers so
+// audit-verify can detect SQLite rows that were deleted after anchoring.
+type RecordLister interface {
+	ListRecordIDs(prefix string) ([]string, error)
 }
 
 // Default is the process-wide anchor. It is a no-op until SetDefault wires a real

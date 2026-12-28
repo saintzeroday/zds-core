@@ -24,6 +24,7 @@ import (
 // JobStatus tracks an async operation.
 type JobStatus struct {
 	ID        string    `json:"id"`
+	TenantID  int64     `json:"tenant_id,omitempty"`
 	Type      string    `json:"type"`   // "discovery", "portscan", "pipeline", "vuln-sync", "ad-scan", "edr-sync", "ioc-sync"
 	Status    string    `json:"status"` // "running", "completed", "failed", "interrupted"
 	Target    string    `json:"target"`
@@ -87,8 +88,16 @@ func NewPersistentJobTracker(db *store.DB) *JobTracker {
 	return jt
 }
 
-// Start registers a new running job and returns its ID.
+// Start registers a new running job for tenant 1 and returns its ID.
 func (jt *JobTracker) Start(jobType, target string) (string, error) {
+	return jt.StartForTenant(1, jobType, target)
+}
+
+// StartForTenant registers a new running job scoped to tenantID and returns its ID.
+func (jt *JobTracker) StartForTenant(tenantID int64, jobType, target string) (string, error) {
+	if tenantID <= 0 {
+		tenantID = 1
+	}
 	jt.mu.Lock()
 	defer jt.mu.Unlock()
 	if jt.initError != nil {
@@ -109,6 +118,7 @@ func (jt *JobTracker) Start(jobType, target string) (string, error) {
 	}
 	job := &JobStatus{
 		ID:        id,
+		TenantID:  tenantID,
 		Type:      jobType,
 		Status:    "running",
 		Target:    target,
@@ -200,6 +210,22 @@ func (jt *JobTracker) Get(id string) *JobStatus {
 	return nil
 }
 
+// GetForTenant returns a copy of the job status only if it belongs to tenantID.
+func (jt *JobTracker) GetForTenant(id string, tenantID int64) *JobStatus {
+	j := jt.Get(id)
+	if j == nil {
+		return nil
+	}
+	jobTID := j.TenantID
+	if jobTID <= 0 {
+		jobTID = 1
+	}
+	if tenantID > 0 && jobTID != tenantID {
+		return nil
+	}
+	return j
+}
+
 // List returns a snapshot of all jobs.
 func (jt *JobTracker) List() []JobStatus {
 	jt.mu.RLock()
@@ -207,6 +233,23 @@ func (jt *JobTracker) List() []JobStatus {
 	list := make([]JobStatus, 0, len(jt.jobs))
 	for _, j := range jt.jobs {
 		list = append(list, *j)
+	}
+	return list
+}
+
+// ListForTenant returns a snapshot of jobs belonging to tenantID.
+func (jt *JobTracker) ListForTenant(tenantID int64) []JobStatus {
+	jt.mu.RLock()
+	defer jt.mu.RUnlock()
+	list := make([]JobStatus, 0, len(jt.jobs))
+	for _, j := range jt.jobs {
+		jobTID := j.TenantID
+		if jobTID <= 0 {
+			jobTID = 1
+		}
+		if tenantID <= 0 || jobTID == tenantID {
+			list = append(list, *j)
+		}
 	}
 	return list
 }

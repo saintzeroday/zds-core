@@ -15,6 +15,9 @@ package cmd
 
 import (
 	"context"
+	"crypto/ed25519"
+	"crypto/rand"
+	"encoding/hex"
 	"fmt"
 	"net"
 	"os"
@@ -32,10 +35,30 @@ import (
 	"github.com/saintzeroday/zds-core/enrichment"
 	"github.com/saintzeroday/zds-core/freeassess"
 	"github.com/saintzeroday/zds-core/notify"
+	"github.com/saintzeroday/zds-core/pkg/secfile"
+	"github.com/saintzeroday/zds-core/sentinel"
 	"github.com/saintzeroday/zds-core/store"
 	"github.com/saintzeroday/zds-core/threatintel"
 	"github.com/spf13/cobra"
 )
+
+func loadOrCreateSentinelAuthority(dataDir string) (*sentinel.SwarmAuthority, error) {
+	keyPath := filepath.Join(dataDir, "sentinel-authority.key")
+	if raw, err := os.ReadFile(keyPath); err == nil {
+		seed, decErr := hex.DecodeString(strings.TrimSpace(string(raw)))
+		if decErr == nil && len(seed) == ed25519.SeedSize {
+			return sentinel.NewSwarmAuthority(seed)
+		}
+	}
+	seed := make([]byte, ed25519.SeedSize)
+	if _, err := rand.Read(seed); err != nil {
+		return nil, fmt.Errorf("generate sentinel authority seed: %w", err)
+	}
+	if err := secfile.Write(keyPath, []byte(hex.EncodeToString(seed)+"\n")); err != nil {
+		return nil, fmt.Errorf("persist sentinel authority key: %w", err)
+	}
+	return sentinel.NewSwarmAuthority(seed)
+}
 
 var serveCmd = &cobra.Command{
 	Use:   "serve",
@@ -171,6 +194,14 @@ func buildServerRuntime(cmd *cobra.Command) (*serverRuntime, error) {
 
 	addr := net.JoinHostPort(bind, strconv.Itoa(port))
 	opts := []api.Option{api.WithAddr(addr)}
+	if rootCmd.Version != "" {
+		opts = append(opts, api.WithVersion(rootCmd.Version))
+	}
+	if sa, saErr := loadOrCreateSentinelAuthority(filepath.Dir(dbPath)); saErr == nil {
+		opts = append(opts, api.WithSentinelAuthority(sa))
+	} else {
+		log.Printf("[!] sentinel authority persistence warning: %v", saErr)
+	}
 	if apiKey != "" {
 		opts = append(opts, api.WithAPIKey(apiKey))
 	}

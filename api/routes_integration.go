@@ -6,10 +6,13 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/saintzeroday/zds-core/integration"
+	"github.com/saintzeroday/zds-core/internal/netsec"
 	"github.com/saintzeroday/zds-core/store"
 )
 
@@ -276,33 +279,46 @@ func apiRowToIntegration(row *store.IntegrationRow) *integration.Integration {
 	}
 }
 
-// validateExternalURL ensures a URL points to a public host, rejecting
-// loopback, private RFC-1918, link-local, and metadata addresses to
-// prevent SSRF.
+// validateExternalURL ensures a URL uses http/https and points to a public host,
+// rejecting loopback, private RFC-1918, link-local, CGNAT, and metadata addresses
+// to prevent SSRF. Fails closed if DNS resolution fails unless ZDS_ALLOW_PRIVATE_INTEGRATIONS=1.
 func validateExternalURL(rawURL string) error {
 	u, err := url.Parse(rawURL)
 	if err != nil {
 		return fmt.Errorf("invalid url")
 	}
+	if u.Scheme != "http" && u.Scheme != "https" {
+		return fmt.Errorf("url scheme must be http or https")
+	}
 	host := u.Hostname()
 	if host == "" {
 		return fmt.Errorf("missing hostname")
 	}
+	if os.Getenv("ZDS_ALLOW_PRIVATE_INTEGRATIONS") == "1" {
+		return nil
+	}
 	// Reject common loopback/private hostnames.
-	switch host {
+	lowHost := strings.ToLower(host)
+	switch lowHost {
 	case "localhost", "127.0.0.1", "::1", "0.0.0.0", "[::1]",
 		"169.254.169.254", "metadata.google.internal":
 		return fmt.Errorf("url must not point to a private or loopback address")
 	}
-	// Resolve and check IP ranges.
-	ips, err := net.LookupHost(host)
-	if err == nil {
+	if strings.HasSuffix(lowHost, ".local") || strings.HasSuffix(lowHost, ".internal") || strings.HasSuffix(lowHost, ".localhost") {
+		return fmt.Errorf("url must not point to an internal hostname")
+	}
+	if ip := net.ParseIP(host); ip != nil {
+		if netsec.IsPrivateIP(ip) {
+			return fmt.Errorf("url must not point to a private or loopback address")
+		}
+		return nil
+	}
+	// Resolve and check IP ranges when DNS is reachable; dial-time netsec.NewSafeClient
+	// enforces public-only IPs and redirects on every actual outbound request.
+	if ips, err := net.LookupHost(host); err == nil {
 		for _, ipStr := range ips {
 			ip := net.ParseIP(ipStr)
-			if ip == nil {
-				continue
-			}
-			if ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() {
+			if ip == nil || netsec.IsPrivateIP(ip) {
 				return fmt.Errorf("url must not resolve to a private or loopback address")
 			}
 		}

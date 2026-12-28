@@ -31,13 +31,49 @@ if ($localCore -and (Test-Path $localCore)) {
     Write-Host "[+] Installed local zds-core.exe -> $InstallDir" -ForegroundColor Green
 } else {
     $baseUrl = if ($Version -eq "latest") { "https://github.com/$Repo/releases/latest/download" } else { "https://github.com/$Repo/releases/download/$Version" }
-    Write-Host "[*] Downloading zds-core-windows-amd64.exe..."
-    Invoke-WebRequest -UseBasicParsing -Uri "$baseUrl/zds-core-windows-amd64.exe" -OutFile (Join-Path $InstallDir "zds-core.exe")
-    Write-Host "[*] Downloading zds-agent-windows-amd64.exe..."
+    $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) ("zds-install-" + [System.Guid]::NewGuid().ToString("N"))
+    New-Item -ItemType Directory -Force -Path $tmpDir | Out-Null
     try {
-        Invoke-WebRequest -UseBasicParsing -Uri "$baseUrl/zds-agent-windows-amd64.exe" -OutFile (Join-Path $InstallDir "zds-agent.exe")
-    } catch {
-        Write-Host "[!] zds-agent binary not found in release (continuing with zds-core.exe)" -ForegroundColor Yellow
+        $sumsFile = Join-Path $tmpDir "SHA256SUMS.txt"
+        Write-Host "[*] Downloading SHA256SUMS.txt..."
+        Invoke-WebRequest -UseBasicParsing -Uri "$baseUrl/SHA256SUMS.txt" -OutFile $sumsFile
+        $sumsLines = Get-Content -Path $sumsFile
+
+        function Verify-AssetHash($filePath, $assetName) {
+            $match = $sumsLines | Where-Object { $_ -match ("^([0-9a-fA-F]{64})\s+\*?" + [regex]::Escape($assetName) + "$") } | Select-Object -First 1
+            if (-not $match) {
+                throw "Refusing install: $assetName missing from SHA256SUMS.txt"
+            }
+            $expected = ($match -split "\s+")[0].ToLowerInvariant()
+            $actual = (Get-FileHash -Path $filePath -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actual -ne $expected) {
+                throw "SHA-256 mismatch for $assetName (expected $expected, got $actual)"
+            }
+            Write-Host "[+] Verified SHA-256 for $assetName" -ForegroundColor Green
+        }
+
+        $coreAsset = "zds-core-windows-amd64.exe"
+        $coreTmp = Join-Path $tmpDir $coreAsset
+        Write-Host "[*] Downloading $coreAsset..."
+        Invoke-WebRequest -UseBasicParsing -Uri "$baseUrl/$coreAsset" -OutFile $coreTmp
+        Verify-AssetHash $coreTmp $coreAsset
+        Move-Item -Force $coreTmp (Join-Path $InstallDir "zds-core.exe")
+
+        $agentAsset = "zds-agent-windows-amd64.exe"
+        $agentTmp = Join-Path $tmpDir $agentAsset
+        Write-Host "[*] Downloading $agentAsset..."
+        try {
+            Invoke-WebRequest -UseBasicParsing -Uri "$baseUrl/$agentAsset" -OutFile $agentTmp
+            Verify-AssetHash $agentTmp $agentAsset
+            Move-Item -Force $agentTmp (Join-Path $InstallDir "zds-agent.exe")
+        } catch {
+            if ($_.Exception.Message -like "*SHA-256*" -or $_.Exception.Message -like "*SHA256SUMS*") {
+                throw
+            }
+            Write-Host "[!] zds-agent binary not found in release (continuing with zds-core.exe)" -ForegroundColor Yellow
+        }
+    } finally {
+        Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $tmpDir
     }
 }
 

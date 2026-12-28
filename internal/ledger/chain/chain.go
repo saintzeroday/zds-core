@@ -10,7 +10,9 @@ package chain
 import (
 	"encoding/json"
 	"fmt"
+	"os"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -84,42 +86,23 @@ func InitChain(dataDir string) (*Chain, error) {
 		return nil, fmt.Errorf("marshaling genesis block: %w", err)
 	}
 
-	if err := store.PutBlock(0, blockData); err != nil {
+	tipHash := [32]byte(genesis.BlockHash)
+	seed := km.Seed()
+
+	if err := store.CommitBlock(storage.BlockCommit{
+		Height:    0,
+		BlockData: blockData,
+		Meta: map[string]string{
+			metaKeyTipHeight:    "0",
+			metaKeyTipHash:      crypto.HexEncode(tipHash),
+			metaKeyTotalEntries: "0",
+			metaKeySeed:         crypto.HexEncode(seed),
+			metaKeyGeneration:   strconv.FormatUint(km.Generation, 10),
+			metaKeyPendingStart: "0",
+		},
+	}); err != nil {
 		store.Close()
 		return nil, fmt.Errorf("persisting genesis block: %w", err)
-	}
-
-	tipHash := [32]byte(genesis.BlockHash)
-
-	// Persist metadata.
-	if err := store.PutMeta(metaKeyTipHeight, "0"); err != nil {
-		store.Close()
-		return nil, fmt.Errorf("persisting tip height: %w", err)
-	}
-	if err := store.PutMeta(metaKeyTipHash, crypto.HexEncode(tipHash)); err != nil {
-		store.Close()
-		return nil, fmt.Errorf("persisting tip hash: %w", err)
-	}
-	if err := store.PutMeta(metaKeyTotalEntries, "0"); err != nil {
-		store.Close()
-		return nil, fmt.Errorf("persisting total entries: %w", err)
-	}
-
-	// Persist key seed and generation.
-	seed := km.Seed()
-	if err := store.PutMeta(metaKeySeed, crypto.HexEncode(seed)); err != nil {
-		store.Close()
-		return nil, fmt.Errorf("persisting key seed: %w", err)
-	}
-	if err := store.PutMeta(metaKeyGeneration, strconv.FormatUint(km.Generation, 10)); err != nil {
-		store.Close()
-		return nil, fmt.Errorf("persisting key generation: %w", err)
-	}
-
-	// No pending entries yet — pending start seq is 0.
-	if err := store.PutMeta(metaKeyPendingStart, "0"); err != nil {
-		store.Close()
-		return nil, fmt.Errorf("persisting pending start: %w", err)
 	}
 
 	return &Chain{
@@ -297,53 +280,41 @@ func (c *Chain) SealBlock() (uint64, error) {
 		return 0, fmt.Errorf("marshaling block: %w", err)
 	}
 
-	if err := c.storage.PutBlock(newHeight, blockData); err != nil {
-		return 0, fmt.Errorf("persisting block: %w", err)
-	}
-
-	// Index all entries in this block.
+	records := make([]storage.BlockRecordIndex, 0, len(c.pending))
 	for _, entry := range c.pending {
-		if err := c.storage.PutRecordIndex(entry.RecordID, newHeight, entry.Seq); err != nil {
-			return 0, fmt.Errorf("indexing entry: %w", err)
-		}
-		if err := c.storage.PutOrgIndex(entry.OrgID, entry.Seq); err != nil {
-			return 0, fmt.Errorf("indexing org entry: %w", err)
-		}
+		records = append(records, storage.BlockRecordIndex{
+			RecordID: entry.RecordID,
+			OrgID:    entry.OrgID,
+			EntrySeq: entry.Seq,
+		})
 	}
 
-	c.totalEntries += uint64(len(c.pending))
-	c.tipHeight = newHeight
-	c.tipHash = [32]byte(block.BlockHash)
+	nextTotal := c.totalEntries + uint64(len(c.pending))
+	nextTipHash := [32]byte(block.BlockHash)
 
-	// Rotate key.
+	// Rotate key before atomic commit so persisted seed/gen match the next block.
 	c.keyManager.Rotate()
-
-	// Persist all metadata.
-	if err := c.storage.PutMeta(metaKeyTipHeight, strconv.FormatUint(c.tipHeight, 10)); err != nil {
-		return 0, fmt.Errorf("persisting tip height: %w", err)
-	}
-	if err := c.storage.PutMeta(metaKeyTipHash, crypto.HexEncode(c.tipHash)); err != nil {
-		return 0, fmt.Errorf("persisting tip hash: %w", err)
-	}
-	if err := c.storage.PutMeta(metaKeyTotalEntries, strconv.FormatUint(c.totalEntries, 10)); err != nil {
-		return 0, fmt.Errorf("persisting total entries: %w", err)
-	}
-
-	// Persist rotated key.
 	seed := c.keyManager.Seed()
-	if err := c.storage.PutMeta(metaKeySeed, crypto.HexEncode(seed)); err != nil {
-		return 0, fmt.Errorf("persisting key seed: %w", err)
-	}
-	if err := c.storage.PutMeta(metaKeyGeneration, strconv.FormatUint(c.keyManager.Generation, 10)); err != nil {
-		return 0, fmt.Errorf("persisting key generation: %w", err)
+
+	if err := c.storage.CommitBlock(storage.BlockCommit{
+		Height:    newHeight,
+		BlockData: blockData,
+		Records:   records,
+		Meta: map[string]string{
+			metaKeyTipHeight:    strconv.FormatUint(newHeight, 10),
+			metaKeyTipHash:      crypto.HexEncode(nextTipHash),
+			metaKeyTotalEntries: strconv.FormatUint(nextTotal, 10),
+			metaKeySeed:         crypto.HexEncode(seed),
+			metaKeyGeneration:   strconv.FormatUint(c.keyManager.Generation, 10),
+			metaKeyPendingStart: strconv.FormatUint(c.nextSeq, 10),
+		},
+	}); err != nil {
+		return 0, fmt.Errorf("committing sealed block: %w", err)
 	}
 
-	// Update pending start to current nextSeq (all previous entries are now sealed).
-	if err := c.storage.PutMeta(metaKeyPendingStart, strconv.FormatUint(c.nextSeq, 10)); err != nil {
-		return 0, fmt.Errorf("persisting pending start: %w", err)
-	}
-
-	// Clear in-memory pending.
+	c.totalEntries = nextTotal
+	c.tipHeight = newHeight
+	c.tipHash = nextTipHash
 	c.pending = nil
 
 	return newHeight, nil
@@ -357,11 +328,26 @@ func (c *Chain) PendingCount() int {
 }
 
 // Verify walks all blocks from genesis to tip and checks linkage, hash,
-// Merkle root, and signature integrity.
+// Merkle root, signature integrity, optional pinned genesis root key,
+// tip-height consistency (preventing hidden truncated blocks), and entry-index
+// consistency.
 func (c *Chain) Verify() (*VerifyResult, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
+	if maxH, hasBlocks, err := c.storage.MaxBlockHeight(); err != nil {
+		return nil, fmt.Errorf("checking max block height: %w", err)
+	} else if hasBlocks && maxH != c.tipHeight {
+		h := c.tipHeight
+		return &VerifyResult{
+			Valid:         false,
+			BlocksChecked: 0,
+			BrokenAt:      &h,
+			Error:         fmt.Sprintf("tip height metadata (%d) does not match highest stored block (%d)", c.tipHeight, maxH),
+		}, nil
+	}
+
+	pinnedRootHex := strings.ToLower(strings.TrimSpace(os.Getenv("ZDS_CHAIN_ROOT_PUBKEY")))
 	var prevHash [32]byte
 	for h := uint64(0); h <= c.tipHeight; h++ {
 		blockData, err := c.storage.GetBlock(h)
@@ -393,6 +379,20 @@ func (c *Chain) Verify() (*VerifyResult, error) {
 				BrokenAt:      &height,
 				Error:         fmt.Sprintf("block %d: invalid json: %v", h, err),
 			}, nil
+		}
+
+		// Optional pinned genesis signer public key check (prevents full chain rebuild with attacker keys).
+		if h == 0 && pinnedRootHex != "" {
+			gotRoot := strings.ToLower(crypto.HexEncode([32]byte(block.SignerPubKey)))
+			if gotRoot != pinnedRootHex {
+				height := h
+				return &VerifyResult{
+					Valid:         false,
+					BlocksChecked: h,
+					BrokenAt:      &height,
+					Error:         fmt.Sprintf("block 0: signer public key %s does not match pinned root key", gotRoot),
+				}, nil
+			}
 		}
 
 		// Check linkage.
@@ -439,7 +439,53 @@ func (c *Chain) Verify() (*VerifyResult, error) {
 			}, nil
 		}
 
+		// Verify secondary entry/index buckets agree with the signed block.
+		for _, bEntry := range block.Entries {
+			idxH, idxSeq, found, iErr := c.storage.GetRecordIndex(bEntry.RecordID)
+			if iErr != nil || !found || idxH != h || idxSeq != bEntry.Seq {
+				height := h
+				return &VerifyResult{
+					Valid:         false,
+					BlocksChecked: h,
+					BrokenAt:      &height,
+					Error:         fmt.Sprintf("block %d: record index mismatch for %s", h, bEntry.RecordID),
+				}, nil
+			}
+			rawEntry, eErr := c.storage.GetEntry(bEntry.Seq)
+			if eErr != nil || rawEntry == nil {
+				height := h
+				return &VerifyResult{
+					Valid:         false,
+					BlocksChecked: h,
+					BrokenAt:      &height,
+					Error:         fmt.Sprintf("block %d: missing entry seq %d in entries table", h, bEntry.Seq),
+				}, nil
+			}
+			var storedEntry LogEntry
+			if json.Unmarshal(rawEntry, &storedEntry) != nil ||
+				storedEntry.RecordID != bEntry.RecordID ||
+				[32]byte(storedEntry.ContentHash) != [32]byte(bEntry.ContentHash) {
+				height := h
+				return &VerifyResult{
+					Valid:         false,
+					BlocksChecked: h,
+					BrokenAt:      &height,
+					Error:         fmt.Sprintf("block %d: entries table tampered for %s", h, bEntry.RecordID),
+				}, nil
+			}
+		}
+
 		prevHash = [32]byte(block.BlockHash)
+	}
+
+	if prevHash != c.tipHash {
+		h := c.tipHeight
+		return &VerifyResult{
+			Valid:         false,
+			BlocksChecked: c.tipHeight + 1,
+			BrokenAt:      &h,
+			Error:         "tip hash metadata does not match verified tip block hash",
+		}, nil
 	}
 
 	return &VerifyResult{
@@ -522,7 +568,8 @@ func (c *Chain) GetBlock(height uint64) (*Block, error) {
 }
 
 // GetEntry returns the entry with the given record ID and the block height
-// it was sealed into.
+// it was sealed into, reading directly from the cryptographically verified block
+// rather than trusting the separate unverified entries bucket.
 func (c *Chain) GetEntry(recordID string) (*LogEntry, uint64, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -535,20 +582,31 @@ func (c *Chain) GetEntry(recordID string) (*LogEntry, uint64, error) {
 		return nil, 0, fmt.Errorf("%w: %s", ErrRecordNotFound, recordID)
 	}
 
-	entryData, err := c.storage.GetEntry(entrySeq)
-	if err != nil {
-		return nil, 0, fmt.Errorf("reading entry: %w", err)
+	blockData, err := c.storage.GetBlock(blockHeight)
+	if err != nil || blockData == nil {
+		return nil, 0, fmt.Errorf("%w: block %d", ErrBlockNotFound, blockHeight)
 	}
-	if entryData == nil {
-		return nil, 0, fmt.Errorf("%w: seq %d", ErrRecordNotFound, entrySeq)
+	var block Block
+	if err := json.Unmarshal(blockData, &block); err != nil {
+		return nil, 0, fmt.Errorf("unmarshaling block %d: %w", blockHeight, err)
 	}
+	if !block.VerifyHash() || !block.VerifyMerkle() || !block.VerifySignature() {
+		return nil, 0, fmt.Errorf("block %d failed cryptographic verification", blockHeight)
+	}
+	for i := range block.Entries {
+		if block.Entries[i].RecordID == recordID && block.Entries[i].Seq == entrySeq {
+			cp := block.Entries[i]
+			return &cp, blockHeight, nil
+		}
+	}
+	return nil, 0, fmt.Errorf("record %s missing from verified block %d", recordID, blockHeight)
+}
 
-	var entry LogEntry
-	if err := json.Unmarshal(entryData, &entry); err != nil {
-		return nil, 0, fmt.Errorf("unmarshaling entry: %w", err)
-	}
-
-	return &entry, blockHeight, nil
+// ListRecordIDsByPrefix returns all indexed record IDs beginning with prefix.
+func (c *Chain) ListRecordIDsByPrefix(prefix string) ([]string, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.storage.ListRecordIDsByPrefix(prefix)
 }
 
 // Latest returns the current chain tip.
