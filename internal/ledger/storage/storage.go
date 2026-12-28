@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"go.etcd.io/bbolt"
+	bbolterrors "go.etcd.io/bbolt/errors"
 )
 
 var (
@@ -39,7 +40,7 @@ func OpenStorage(dataDir string) (*Storage, error) {
 	dbPath := filepath.Join(dataDir, "saintchain.db")
 	db, err := bbolt.Open(dbPath, 0o600, &bbolt.Options{Timeout: 3 * time.Second})
 	if err != nil {
-		if errors.Is(err, bbolt.ErrTimeout) {
+		if errors.Is(err, bbolterrors.ErrTimeout) {
 			return nil, fmt.Errorf("opening database: ledger is locked by another process (stop zds-core serve or use --chain-endpoint): %w", err)
 		}
 		return nil, fmt.Errorf("opening database: %w", err)
